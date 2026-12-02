@@ -78,20 +78,18 @@ test('fundo vazio: rejeita sequências acima do prémio disponível',()=>{
 test('fundos insuficientes durante bónus não permitem jogada impossível',()=>{
  const s=S.fresh();
  s.feature={left:8,played:0,totalU:0,symbols:[...E.NORMAL],retriggers:0};
- const pendingBefore=s.pending,sequenceBefore=s.sequence,leftBefore=s.feature.left;
- // Com todos os símbolos como expansivos e 0 créditos, nenhuma grelha pode
- // ser autorizada se tiver prémio a pagar.
- try{
-  const next=S.begin(s,rng(101));
-  assert.equal(U(next.result.total),0);
-  const out=S.settle(s);
-  assert.equal(out.prizeU,0);
- }catch(err){
-  assert.match(err.message,/Fundo de prémios insuficiente/);
-  assert.equal(s.pending,pendingBefore);
-  assert.equal(s.sequence,sequenceBefore);
-  assert.equal(s.feature.left,leftBefore);
- }
+ // Com todos os símbolos como expansivos e 0 créditos no fundo, nenhuma
+ // grelha pode pagar. V3: em vez de bloquear o jogo, faz-se um último giro
+ // limitado ao fundo (0) e as Free Spins terminam, sem pagar nada.
+ const balance=s.balanceU,fund=s.economy.prizeU;
+ S.begin(s,rng(101));
+ assert.equal(s.pending.fundCapU,0);
+ const out=S.settle(s);
+ assert.equal(out.prizeU,0);
+ assert.equal(s.feature,null,'As Free Spins terminam');
+ assert.ok(out.bonusDone,'Resumo do bónus disponível');
+ assert.equal(s.balanceU,balance);
+ assert.equal(s.economy.prizeU,fund);
 });
 test('técnico e comerciante podem levantar apenas a sua parte de lucros',()=>{
  const s=S.fresh();S.adjustCredits(s,'deposit',10);A.adjustFund(s,'add',100);
@@ -105,9 +103,10 @@ test('técnico e comerciante podem levantar apenas a sua parte de lucros',()=>{
  assert.equal(e.totals.merchantCollectedU,merchant);
  assert.throws(()=>A.collect(s,'merchant',1),/insuficiente/);
 });
-test('85 a 95 alteram o peso de símbolos premium e a verba das apostas',()=>{
+test('85 a 95 alteram a frequência das pirâmides e a verba das apostas',()=>{
  const low=A.weighted(85,false),high=A.weighted(95,false);
- assert.ok(low.KING<high.KING);
+ // V3: as figuras ficam iguais em todos os níveis; só as pirâmides mudam.
+ assert.equal(low.KING,high.KING);
  assert.ok(low.TOMB<high.TOMB);
  for(let value=85;value<=95;value++)assert.doesNotThrow(()=>A.setLevel(S.fresh(),value));
  assert.throws(()=>A.setLevel(S.fresh(),96),/85% e 95%/);

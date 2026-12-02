@@ -12,9 +12,10 @@ function seeded(seed=20261113){
 }
 function oldWeights(level,free){
  const original=free?E.FREE_WEIGHTS:E.WEIGHTS;
- const boost=.58+(level-85)*.145,w={...original};
+ // V3 (02-12-2026): figuras com reforço fixo; o nível só ajusta as pirâmides.
+ const boost=.58,w={...original};
  for(const k of ['HORUS','MASK','ANUBIS','KING'])w[k]=original[k]*boost;
- w.TOMB=original.TOMB*(.78+(level-85)*.065);
+ w.TOMB=original.TOMB*(.727+(level-85)*.0043);
  return w;
 }
 test('prémios e 10 linhas mantêm-se na tabela aprovada',()=>{
@@ -23,7 +24,7 @@ test('prémios e 10 linhas mantêm-se na tabela aprovada',()=>{
  assert.equal(E.LINES.length,10);
  assert.equal(E.upperLimit(1),5000);
 });
-test('Free Spins conservam integralmente pesos anteriores a esta alteração',()=>{
+test('Free Spins usam os pesos calibrados V3, sem o ajuste do jogo base',()=>{
  for(let level=85;level<=95;level++){
   assert.deepEqual(A.weighted(level,true),oldWeights(level,true));
  }

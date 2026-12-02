@@ -137,3 +137,35 @@ Comando: `node tests/simulate-real.cjs 1000000 20261202 NIVEL MODO` (`npm run si
 **Leitura:** na versão atual, o retorno é fixado pelo cofre e fica igual ao nível administrativo (85–95%). A matemática pura paga muito mais do que a aposta, sobretudo nas Free Spins, e é o cofre que a trava ao rejeitar as grelhas que o fundo não consegue pagar. Por isso, com o cofre, os prémios muito grandes praticamente não aparecem (maior ronda observada em 1 milhão: 104× a 256×, longe do teto de 5000×) e, ao contrário do que diz a secção anterior, **existe** regulação dinâmica: o fundo decide que grelhas são aceites. São estimativas de amostra, não certificação.
 
 **Correções no cofre (02-12-2026):** (1) uma grelha cujo prémio passa o teto de 5000× deixou de ser rejeitada; paga até ao teto e termina o bónus, como `S.settle` já fazia. Antes, perto do teto, o jogo podia bloquear com «Fundo de prémios insuficiente» mesmo com fundo. (2) Nas Free Spins com fundo baixo, a grelha fixa de recurso podia pagar por causa dos expansivos e bloquear o bónus; agora procura-se uma grelha sem prémio com um gerador próprio, validada pelo avaliador real. Testes: `tests/vault-cap.cjs`.
+
+
+## V3 — pagamentos das Free Spins recalibrados (02-12-2026)
+
+Objetivo: a matemática pura ficar perto do nível do cofre, para o cofre ser só uma rede de segurança. A margem da casa não muda: o fundo continua a receber *nível*% de cada aposta e nunca paga acima do que tem.
+
+**Regras novas (jogadas novas; as pendentes antigas mantêm as suas regras pelas versões guardadas):**
+1. **Símbolo expansivo paga uma vez** o valor da tabela × aposta por linha, repartido pelas linhas (`expansionPayVersion: 3`, modo `single`). Ex.: 5 Faraós, aposta 1, 10 linhas = 500, não 5000.
+2. **Vários expansivos:** cada linha paga só o maior (sem pagamento separado).
+3. **Pirâmides nas Free Spins** pagam como no jogo base: 3/4/5 = 2×/20×/200× a aposta; 2 pirâmides não pagam (`towerPayVersion: 2`).
+4. **Pesos por nível** (`economy.js`): figuras com reforço fixo 0,58; o nível só ajusta as pirâmides (`0,727 + 0,0043 × (nível − 85)`). Peso das torres nas Free Spins mantém-se em 6,5.
+5. **Fundo esgotado nas Free Spins:** se nenhuma grelha couber no fundo (por exemplo, com as 9 figuras a expandir num Super Scatter longo), faz-se um último giro limitado ao fundo e o bónus termina, em vez de o jogo bloquear com «Fundo de prémios insuficiente».
+
+**Simulação de 1 milhão de rondas** (`tests/simulate-real.cjs`, agora com o Super Scatter incluído; [dados](simulation-v3-1000000.json)).
+
+Com o cofre (como no jogo):
+
+| Nível | Retorno | IC 95% aprox. | Base | Bónus | 1 bónus a cada | Maior ronda |
+|---:|---:|---:|---:|---:|---:|---:|
+| 85 | 84,65% | 83,05–86,26% | 59,07% | 25,58% | 116 | 3590× |
+| 90 | 89,76% | 88,15–91,38% | 60,66% | 29,10% | 107 | 2726× |
+| 95 | 94,87% | 93,01–96,74% | 62,10% | 32,77% | 100 | 3428× |
+
+Sem o cofre (matemática pura):
+
+| Nível | Retorno | IC 95% aprox. | Base | Bónus | Maior ronda |
+|---:|---:|---:|---:|---:|---:|
+| 85 | 84,67% | 83,10–86,23% | 59,17% | 25,49% | 3044× |
+| 90 | 90,57% | 88,90–92,25% | 60,76% | 29,81% | 2372× |
+| 95 | 95,85% | 93,80–97,90% | 62,27% | 33,58% | 3810× |
+
+**Leitura:** com e sem cofre os valores praticamente coincidem — o cofre quase não intervém e os prémios grandes voltam a ser possíveis (até ~3.800× observados). A face do dado Super Scatter usa `Math.random`, por isso repetições do simulador variam ligeiramente. Estimativas de amostra, não certificação.

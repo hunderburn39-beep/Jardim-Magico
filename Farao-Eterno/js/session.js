@@ -20,7 +20,7 @@
     if(!s.stats||!['paid','free','stakeU','winU','features'].every(k=>integer(s.stats[k])))throw Error('Estatísticas inválidas');
     if(s.feature&&s.feature.totalU>units(E.upperLimit(stake(s))))throw Error('Bónus inválido');
     if(s.pending){const p=s.pending;
-      if(!gridOK(p.grid)||(p.paylinesVersion!==undefined&&p.paylinesVersion!==2)||(p.expansionPayVersion!==undefined&&p.expansionPayVersion!==2)||(p.towerPayVersion!==undefined&&p.towerPayVersion!==1)||p.id!==s.sequence||Math.abs(p.bet-stake(s))>1e-8||p.lines!==s.lines||typeof p.free!=='boolean'||(p.free&&!s.feature)||(!p.free&&s.feature)||!(p.nextSymbol===null||E.NORMAL.includes(p.nextSymbol)))throw Error('Jogada pendente inválida');
+      if(!gridOK(p.grid)||(p.paylinesVersion!==undefined&&p.paylinesVersion!==2)||(p.expansionPayVersion!==undefined&&![2,3].includes(p.expansionPayVersion))||(p.towerPayVersion!==undefined&&![1,2].includes(p.towerPayVersion))||p.id!==s.sequence||Math.abs(p.bet-stake(s))>1e-8||p.lines!==s.lines||typeof p.free!=='boolean'||(p.free&&!s.feature)||(!p.free&&s.feature)||!(p.nextSymbol===null||E.NORMAL.includes(p.nextSymbol)))throw Error('Jogada pendente inválida');
       const triggered=E.countScatters(p.grid)>=3,choices=p.free?E.NORMAL.filter(x=>!s.feature.symbols.includes(x)):E.NORMAL;
       if(triggered&&choices.length&&!choices.includes(p.nextSymbol)||!triggered&&p.nextSymbol!==null)throw Error('Seleção de bónus inválida');
     }
@@ -114,15 +114,16 @@
     if(!free&&s.balanceU<units(bet))throw Error('Saldo insuficiente');
     // Commit the entire outcome, including feature selection, before animation.
     const grid=E.makeGrid(rng,free?E.FREE_WEIGHTS:E.WEIGHTS),
+      modes=E.modesFor({free,expansionPayVersion:E.PAY_VERSIONS.expansion,towerPayVersion:E.PAY_VERSIONS.tower}),
       result=E.evaluate(grid,bet,s.lines,free?s.feature.symbols:[],E.LINES,
-        'separate',free?'free-anywhere':'base');
+        modes.expansionMode,modes.towerPayMode);
     let nextSymbol=null;
     if(result.trigger){const choices=free?E.NORMAL.filter(x=>!s.feature.symbols.includes(x)):E.NORMAL;
       if(choices.length)nextSymbol=choices[Math.floor(rng()*choices.length)];}
     if(free){if(!Number.isSafeInteger(s.feature.historyId))s.feature.historyId=s.sequence+1;
       s.feature.left--;s.feature.played++;s.stats.free++;}
     else{s.balanceU-=units(bet);s.gambles=0;s.lastBaseWinU=0;s.stats.paid++;s.stats.stakeU+=units(bet);}
-    s.pending={id:++s.sequence,grid,free,bet,lines:s.lines,nextSymbol,paylinesVersion:E.PAYLINES_VERSION,expansionPayVersion:2,...(free?{towerPayVersion:1}:{})};
+    s.pending={id:++s.sequence,grid,free,bet,lines:s.lines,nextSymbol,paylinesVersion:E.PAYLINES_VERSION,expansionPayVersion:E.PAY_VERSIONS.expansion,...(free?{towerPayVersion:E.PAY_VERSIONS.tower}:{})};
     return {pending:s.pending,result};
   }
   // Plano de sequências calculado exclusivamente a partir do resultado
@@ -187,10 +188,12 @@
     if(!s.pending)return null;validate(s);
     const p=s.pending,result=E.evaluate(p.grid,p.bet,p.lines,p.free?s.feature.symbols:[],
       p.paylinesVersion===E.PAYLINES_VERSION?E.LINES:E.LEGACY_LINES,
-      p.expansionPayVersion===2?'separate':'legacy',
-      p.free&&p.towerPayVersion===1?'free-anywhere':'base');
+      E.modesFor(p).expansionMode,E.modesFor(p).towerPayMode);
     const limitU=units(E.upperLimit(p.bet));
-    const prizeU=Math.max(0,Math.min(units(result.total),p.free?limitU-s.feature.totalU:limitU));
+    // fundCapU: último giro das Free Spins limitado ao fundo do cofre (economy.js).
+    const capped=p.free&&Number.isSafeInteger(p.fundCapU)&&p.fundCapU>=0;
+    const prizeU=Math.max(0,Math.min(units(result.total),p.free?limitU-s.feature.totalU:limitU,
+      capped?p.fundCapU:Infinity));
     const groups=p.free&&options?.defer?sequencePayouts(result,prizeU):[];
     // Cada linha vencedora nas Free Spins merece a sua apresentação,
     // mesmo que seja a única combinação da jogada. Continuar a usar
@@ -204,8 +207,8 @@
     let bonusDone=null;
     if(p.free){
       s.feature.totalU+=prizeU;
-      if(result.trigger){s.feature.left+=8;s.feature.retriggers++;if(p.nextSymbol)s.feature.symbols.push(p.nextSymbol);}
-      if(s.feature.totalU>=limitU)s.feature.left=0;
+      if(result.trigger&&!capped){s.feature.left+=8;s.feature.retriggers++;if(p.nextSymbol)s.feature.symbols.push(p.nextSymbol);}
+      if(s.feature.totalU>=limitU||capped)s.feature.left=0;
       if(s.feature.left===0){bonusDone=clone(s.feature);s.feature=null;}
     }else if(result.trigger){s.feature={left:8,played:0,totalU:0,symbols:[p.nextSymbol],retriggers:0};s.stats.features++;}
     const outcome={id:p.id,free:p.free,result,prizeU,bonusDone,nextSymbol:p.nextSymbol,bet:p.bet};

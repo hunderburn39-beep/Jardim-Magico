@@ -50,8 +50,7 @@
      const p=s.pending,e=s.economy;
      const outcome=E.evaluate(p.grid,p.bet,p.lines,p.free?s.feature.symbols:[],
        p.paylinesVersion===E.PAYLINES_VERSION?E.LINES:E.LEGACY_LINES,
-       p.expansionPayVersion===2?'separate':'legacy',
-       p.free&&p.towerPayVersion===1?'free-anywhere':'base');
+       E.modesFor(p).expansionMode,E.modesFor(p).towerPayMode);
      const remaining=p.free?E.upperLimit(p.bet)-CR(s.feature.totalU):E.upperLimit(p.bet);
      e.prizeU=Math.max(e.prizeU,U(Math.min(outcome.total,Math.max(0,remaining))));
    }
@@ -87,12 +86,19 @@
    if(bonus)e.totals.bonusesU+=amountU;
    return {prizeU,profitU};
  }
+ // Modos de pagamento das jogadas novas (iguais aos de S.begin).
+ const modesNow=free=>{const m=E.modesFor({free,expansionPayVersion:E.PAY_VERSIONS.expansion,
+   towerPayVersion:E.PAY_VERSIONS.tower});return [m.expansionMode,m.towerPayMode];};
  function weighted(level,free){
    const original=free?E.FREE_WEIGHTS:E.WEIGHTS;
-   const boost=.58+(level-85)*.145; // 85: jackpots raros; 95: mais frequentes
+   // V3 (02-12-2026): calibrado para que a matemática pura fique perto do
+   // nível escolhido (85 → ~85%, 95 → ~95%), sem depender do cofre.
+   // O nível ajusta só a frequência das pirâmides (WILD/SCATTER); antes
+   // também multiplicava as figuras e a matemática pura chegava a 185–858%.
+   const boost=.58;
    const w={...original};
    for(const k of ['HORUS','MASK','ANUBIS','KING'])w[k]=original[k]*boost;
-   w.TOMB=original.TOMB*(.78+(level-85)*.065);
+   w.TOMB=original.TOMB*(.727+(level-85)*.0043);
    // Equilíbrio V1.4 (exclusivamente jogo base):
    // ligeiramente mais Faraó e Anúbis para criar combinações grandes
    // sem alterar a tabela de pagamentos, os Wilds ou as Free Spins.
@@ -134,7 +140,7 @@
    for(let attempt=0;attempt<180;attempt++){
      const grid=E.makeGrid(rng,weights);
      const result=E.evaluate(grid,bet,s.lines,free?s.feature.symbols:[],E.LINES,
-       'separate',free?'free-anywhere':'base');
+       ...modesNow(free));
      // Nunca escolher uma grelha com uma promessa bruta acima do fundo.
      // O teto de 5000× continua a aplicar-se à liquidação depois do sorteio.
      const rawAwardU=U(result.total);
@@ -146,7 +152,7 @@
      const zero=[['10','J','Q'],['K','A','10'],['J','Q','K'],
        ['A','10','J'],['Q','K','A']];
      const evaluated=E.evaluate(zero,bet,s.lines,free?s.feature.symbols:[],E.LINES,
-       'separate',free?'free-anywhere':'base');
+       ...modesNow(free));
      if(owed(U(evaluated.total))<=available)chosen=zero;
    }
    // Nas Free Spins, a grelha fixa acima pode pagar por causa dos símbolos
@@ -154,6 +160,7 @@
    // expansivos (quando restam símbolos suficientes), com um gerador próprio
    // que não consome o sorteio do jogo. O resultado continua a ser validado
    // pelo avaliador real.
+   let cheapest=null;
    if(!chosen){
      const special=free?s.feature.symbols:[];
      const calm={...E.WEIGHTS,TOMB:0};
@@ -164,10 +171,17 @@
      for(let attempt=0;attempt<400&&!chosen;attempt++){
        const grid=E.makeGrid(local,calm);
        const r=E.evaluate(grid,bet,s.lines,special,E.LINES,
-         'separate',free?'free-anywhere':'base');
-       if(owed(U(r.total))<=available)chosen=grid;
+         ...modesNow(free));
+       const o=owed(U(r.total));
+       if(o<=available)chosen=grid;
+       else if(!cheapest||o<cheapest.owedU)cheapest={grid,owedU:o};
      }
    }
+   // Free Spins em que nenhuma grelha cabe no fundo (por exemplo, todas as
+   // figuras já expandem): em vez de bloquear o jogo, faz-se este último
+   // giro com o prémio limitado ao que o fundo tem e o bónus termina aqui.
+   let fundCapU=null;
+   if(!chosen&&free&&cheapest){chosen=cheapest.grid;fundCapU=Math.max(0,Math.min(cheapest.owedU,available));}
    if(!chosen)throw Error('Fundo de prémios insuficiente para continuar. Abastece o fundo de prémios no painel de administração.');
    // Reutilizar a transação original, preservando sorteio de novo expansivo,
    // contador de giros, saldo e recuperação de sessões no Safari.
@@ -179,6 +193,7 @@
      // valida a sessão e ensure() só pode financiar legados históricos.
      // Sem esta ordem, uma grelha atual poderia criar fundo fictício.
      begun.pending.economyVersion=1;
+     if(fundCapU!==null)begun.pending.fundCapU=fundCapU;
      if(!free)incoming(s,stakeU);
      return begun;
    }finally{E.makeGrid=normalMake;}
@@ -188,10 +203,10 @@
      const e=validateEconomy(s),p=s.pending;
      const result=E.evaluate(p.grid,p.bet,p.lines,p.free?s.feature.symbols:[],
        p.paylinesVersion===E.PAYLINES_VERSION?E.LINES:E.LEGACY_LINES,
-       p.expansionPayVersion===2?'separate':'legacy',
-       p.free&&p.towerPayVersion===1?'free-anywhere':'base');
+       E.modesFor(p).expansionMode,E.modesFor(p).towerPayMode);
      const maxPrize=U(E.upperLimit(p.bet))-(p.free?s.feature.totalU:0);
-     const owed=Math.max(0,Math.min(U(result.total),Math.max(0,maxPrize)));
+     let owed=Math.max(0,Math.min(U(result.total),Math.max(0,maxPrize)));
+     if(Number.isSafeInteger(p.fundCapU))owed=Math.min(owed,p.fundCapU);
      if(owed>e.prizeU)throw Error('Fundo de prémios insuficiente para pagar esta jogada');
    }
    const out=old.settle(s,...args);

@@ -17,6 +17,9 @@
 const E = require('../js/engine.js');
 const S = require('../js/session.js');
 require('../js/economy.js');
+// Super Scatter (figura SUPER e Free Spins multiplicadas) carrega como no browser.
+globalThis.TombEngine = E; globalThis.FaraoSession = S;
+require('../js/super-scatter-core.js');
 const fs = require('node:fs');
 
 const count = Number(process.argv[2] || 200000);
@@ -43,9 +46,13 @@ let sumU = 0, sqSum = 0, baseU = 0, bonusU = 0, hits = 0, features = 0, freeSpin
 const started = Date.now();
 const fundStart = s.economy.prizeU;
 
+let superFeatures = 0;
 function play() {
+  const before = s.balanceU;
   const begun = S.begin(s, rng);
+  const stakeU = before - s.balanceU;
   const out = S.settle(s);
+  out.prizeU = s.balanceU - before + stakeU;   // tudo o que entrou no saldo nesta jogada
   // Pagamentos faseados (Free Spins) já estão no saldo; limpar a apresentação.
   if (s.payout) throw Error("pagamento faseado inesperado sem defer");
   return { begun, out };
@@ -57,6 +64,7 @@ for (let n = 0; n < count; n++) {
   const b = out.prizeU || 0; roundU += b; baseU += b;
   if (s.feature) {
     features++;
+    if (s.feature.superMultiplier) superFeatures++;
     while (s.feature) {
       const leftBefore = s.feature.left;
       const r = play();
@@ -74,14 +82,14 @@ for (let n = 0; n < count; n++) {
 const mean = sumU / U1 / count;
 const variance = (sqSum - count * mean * mean) / (count - 1), se = Math.sqrt(variance / count);
 const report = {
-  model: 'Faraó Eterno V2.x — sessão + cofre reais (economy.js)',
+  model: 'Faraó Eterno V3 — sessão + cofre + Super Scatter reais',
   mode, level, seed, paidRounds: count, lines: 10, bet,
   rtpPercent: mean * 100,
   approx95CI: [(mean - 1.96 * se) * 100, (mean + 1.96 * se) * 100],
   baseRtpPercent: baseU / U1 / count * 100,
   bonusRtpPercent: bonusU / U1 / count * 100,
   paidRoundHitPercent: hits / count * 100,
-  features, featureFrequency: features ? count / features : null,
+  features, superFeatures, featureFrequency: features ? count / features : null,
   freeSpins, retriggers,
   largestObservedRound: maxRound,
   fundEndCredits: S.credits(s.economy.prizeU - (mode === 'raw' ? fundStart : 0)),

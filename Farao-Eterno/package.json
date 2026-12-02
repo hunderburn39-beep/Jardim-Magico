@@ -4,7 +4,7 @@
   "private": true,
   "description": "Jogo original de créditos fictícios — matemática V0.6 preservada",
   "scripts": {
-    "test": "node --test tests/engine-session.cjs tests/engine-v06.cjs tests/bonus-buy.cjs tests/bonus-buy-modes.cjs tests/retrigger-tease.cjs tests/free-spin-stop-order.cjs tests/admin-economy.cjs tests/base-balance.cjs tests/coin-celebrations.cjs tests/vault-cap.cjs",
+    "test": "node --test tests/engine-session.cjs tests/engine-v06.cjs tests/bonus-buy.cjs tests/bonus-buy-modes.cjs tests/retrigger-tease.cjs tests/free-spin-stop-order.cjs tests/admin-economy.cjs tests/base-balance.cjs tests/coin-celebrations.cjs tests/vault-cap.cjs tests/pay-rules-v3.cjs",
     "simulate": "node tests/simulate.cjs 1000000 20261109 docs/simulation-1000000.json",
     "simulate:real": "node tests/simulate-real.cjs 1000000 20261202 90 vault"
   }

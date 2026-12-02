@@ -111,8 +111,13 @@
         if(payCoins > best.payCoins) best={symbol,count,payCoins,expanded:false};
       }
       if(!separate) {
+        // 'single' (V3, 02-12-2026): o expansivo paga UMA vez o valor da
+        // tabela por aposta de linha, repartido pelas linhas ativas. Em cada
+        // linha fica o maior entre a combinação normal e essa parte.
+        const single=expansionMode==='single';
         for(const candidate of expanders) {
-          if(candidate.award > best.payCoins) best={symbol:candidate.symbol,count:candidate.count,payCoins:candidate.award,expanded:true};
+          const coins=single?candidate.award/activeLines:candidate.award;
+          if(coins > best.payCoins) best={symbol:candidate.symbol,count:candidate.count,payCoins:coins,expanded:true};
         }
       }
       if(best.payCoins>0) {
@@ -140,7 +145,7 @@
       amount:candidate.award*bet
     })):[];
     const scatterCount=countScatters(grid);
-    // Nas Free Spins NOVAS, as torres pagam em qualquer posição,
+    // Modo free-anywhere (só jogadas antigas, towerPayVersion 1): as torres pagam em qualquer posição,
     // incluindo 2 torres, segundo a tabela TOMB por aposta por linha.
     // A quantia substitui (não acumula com) o Scatter do jogo base.
     // O modo 'base' mantém pagamentos antigos e jogadas pendentes.
@@ -151,6 +156,16 @@
     const total=paylinesTotal+scatterWin;
     const outcome={total, paylinesTotal, scatterWin, scatterCount, trigger:scatterCount>=3, lineWins, expanders};
     return separate?{...outcome, expansionAwards, baseTotal, expansionMode:'separate'}:outcome;
+  }
+  // Versões de pagamento guardadas em cada jogada. As jogadas antigas
+  // continuam a ser avaliadas com as regras com que foram sorteadas.
+  // expansão: 1 legacy · 2 separate · 3 single | torres: 0/2 base · 1 free-anywhere
+  const PAY_VERSIONS = Object.freeze({expansion:3, tower:2});
+  function modesFor(p) {
+    const v=p?.expansionPayVersion;
+    const expansionMode=v===3?'single':v===2?'separate':'legacy';
+    const towerPayMode=p?.free&&p?.towerPayVersion===1?'free-anywhere':'base';
+    return {expansionMode, towerPayMode};
   }
   function startFeature(rng = randomFloat) {
     return {left:8, played:0, total:0, symbols:[NORMAL[Math.floor(rng()*NORMAL.length)]], retriggers:0};
@@ -163,5 +178,5 @@
     return feature;
   }
   const upperLimit = (bet) => bet*5000;
-  return { NORMAL, ALL, WEIGHTS, FREE_WEIGHTS, PAYS, LINES, LEGACY_LINES, PAYLINES_VERSION, randomFloat, pickWeighted, makeGrid, countScatters, lineCandidate, evaluate, startFeature, retrigger, upperLimit };
+  return { NORMAL, ALL, WEIGHTS, FREE_WEIGHTS, PAYS, LINES, LEGACY_LINES, PAYLINES_VERSION, randomFloat, pickWeighted, makeGrid, countScatters, lineCandidate, evaluate, startFeature, retrigger, upperLimit, PAY_VERSIONS, modesFor };
 });
