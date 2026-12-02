@@ -50,8 +50,7 @@
      const p=s.pending,e=s.economy;
      const outcome=E.evaluate(p.grid,p.bet,p.lines,p.free?s.feature.symbols:[],
        p.paylinesVersion===E.PAYLINES_VERSION?E.LINES:E.LEGACY_LINES,
-       p.expansionPayVersion===2?'separate':'legacy',
-       p.free&&p.towerPayVersion===1?'free-anywhere':'base');
+       E.modesFor(p).expansionMode,E.modesFor(p).towerPayMode);
      const remaining=p.free?E.upperLimit(p.bet)-CR(s.feature.totalU):E.upperLimit(p.bet);
      e.prizeU=Math.max(e.prizeU,U(Math.min(outcome.total,Math.max(0,remaining))));
    }
@@ -64,7 +63,7 @@
  }
  function validateEconomy(s){
    const e=ensure(s),t=e.totals;
-   if(e.v!==1||!Number.isInteger(e.level)||e.level<85||e.level>95||
+   if(e.v!==1||!Number.isInteger(e.level)||e.level<85||e.level>97||
      !Number.isInteger(e.technicianPercent)||e.technicianPercent<0||
      e.technicianPercent>100||e.merchantPercent!==100-e.technicianPercent||
      !['admin','deposit','withdraw'].every(key=>validPin(e.pin?.[key]))||
@@ -87,12 +86,24 @@
    if(bonus)e.totals.bonusesU+=amountU;
    return {prizeU,profitU};
  }
+ // Fator das pirâmides por nível (calibrado com tests/simulate-real.cjs).
+ const PREMIUM_BOOST=.58;
+ // Alvos: 85→84,55 · 88→87,56 · 92→91,51 · 95→94,51 · 97→96,58 (interpolados).
+ const TOMB_FACTOR={85:.5385,86:.5419,87:.5453,88:.5487,89:.5521,90:.5555,
+   91:.5588,92:.5621,93:.5654,94:.5687,95:.5720,96:.5755,97:.5789};
+ // Modos de pagamento das jogadas novas (iguais aos de S.begin).
+ const modesNow=free=>{const m=E.modesFor({free,expansionPayVersion:E.PAY_VERSIONS.expansion,
+   towerPayVersion:E.PAY_VERSIONS.tower});return [m.expansionMode,m.towerPayMode];};
  function weighted(level,free){
    const original=free?E.FREE_WEIGHTS:E.WEIGHTS;
-   const boost=.58+(level-85)*.145; // 85: jackpots raros; 95: mais frequentes
+   // V4 (02-12-2026): matemática do Legacy of Dead com cofre. O nível só
+   // ajusta a frequência das pirâmides (WILD/SCATTER), no jogo base e nas
+   // Free Spins, para a matemática pura seguir as versões de RTP oficiais
+   // (84,55 / 87,56 / 91,51 / 94,51 / 96,58%). Ver docs/MATEMATICA.md.
+   const boost=PREMIUM_BOOST;
    const w={...original};
    for(const k of ['HORUS','MASK','ANUBIS','KING'])w[k]=original[k]*boost;
-   w.TOMB=original.TOMB*(.78+(level-85)*.065);
+   w.TOMB=original.TOMB*TOMB_FACTOR[level];
    // Equilíbrio V1.4 (exclusivamente jogo base):
    // ligeiramente mais Faraó e Anúbis para criar combinações grandes
    // sem alterar a tabela de pagamentos, os Wilds ou as Free Spins.
@@ -124,17 +135,21 @@
    const incomingPrize=free?0:Math.floor(stakeU*e.level/100);
    const available=e.prizeU+incomingPrize;
    const maxBonus=U(E.upperLimit(bet))-(free?s.feature.totalU:0);
-   const limit=Math.min(available,Math.max(0,maxBonus));
+   const capU=Math.max(0,maxBonus);
+   // O que se paga é o prémio bruto limitado ao teto (5000×), tal como em
+   // S.settle(). Só esse valor tem de caber no fundo: uma grelha acima do
+   // teto é válida e termina o bónus no limite, em vez de ser rejeitada.
+   const owed=rawU=>Math.min(rawU,capU);
    const weights=weighted(e.level,free);
-   let chosen=null;
+   let chosen=null,chosenRawU=0;
    for(let attempt=0;attempt<180;attempt++){
      const grid=E.makeGrid(rng,weights);
      const result=E.evaluate(grid,bet,s.lines,free?s.feature.symbols:[],E.LINES,
-       'separate',free?'free-anywhere':'base');
+       ...modesNow(free));
      // Nunca escolher uma grelha com uma promessa bruta acima do fundo.
      // O teto de 5000× continua a aplicar-se à liquidação depois do sorteio.
      const rawAwardU=U(result.total);
-     if(rawAwardU<=limit){chosen=grid;break;}
+     if(owed(rawAwardU)<=available){chosen=grid;chosenRawU=rawAwardU;break;}
    }
    // Apenas uma grelha matematicamente válida e sem prémio pode ser usada
    // quando a amostra aleatória não encontrou outra suportada pelo cofre.
@@ -142,9 +157,40 @@
      const zero=[['10','J','Q'],['K','A','10'],['J','Q','K'],
        ['A','10','J'],['Q','K','A']];
      const evaluated=E.evaluate(zero,bet,s.lines,free?s.feature.symbols:[],E.LINES,
-       'separate',free?'free-anywhere':'base');
-     if(U(evaluated.total)<=limit)chosen=zero;
+       ...modesNow(free));
+     if(owed(U(evaluated.total))<=available)chosen=zero;
    }
+   // Nas Free Spins, a grelha fixa acima pode pagar por causa dos símbolos
+   // expansivos. Procurar então uma grelha sem prémio, sem torres e sem os
+   // expansivos (quando restam símbolos suficientes), com um gerador próprio
+   // que não consome o sorteio do jogo. O resultado continua a ser validado
+   // pelo avaliador real.
+   let cheapest=null;
+   if(!chosen){
+     const special=free?s.feature.symbols:[];
+     const calm={...E.WEIGHTS,TOMB:0};
+     for(const sym of special)if(Object.values(calm).filter(v=>v>0).length>3)calm[sym]=0;
+     let seed=(s.sequence+1)*2654435761>>>0;
+     const local=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=Math.imul(seed^seed>>>15,1|seed);
+       t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+     for(let attempt=0;attempt<400&&!chosen;attempt++){
+       const grid=E.makeGrid(local,calm);
+       const r=E.evaluate(grid,bet,s.lines,special,E.LINES,
+         ...modesNow(free));
+       const o=owed(U(r.total));
+       if(o<=available)chosen=grid;
+       else if(!cheapest||o<cheapest.owedU)cheapest={grid,owedU:o};
+     }
+   }
+   // Free Spins em que nenhuma grelha cabe no fundo (por exemplo, todas as
+   // figuras já expandem): em vez de bloquear o jogo, faz-se este último
+   // giro com o prémio limitado ao que o fundo tem e o bónus termina aqui.
+   let fundCapU=null;
+   if(!chosen&&free&&cheapest){chosen=cheapest.grid;fundCapU=Math.max(0,Math.min(cheapest.owedU,available));}
+   // Nas Free Spins, um prémio acima do teto fica limitado ao teto visto
+   // AQUI (o Super Scatter divide o teto pelo multiplicador) e o bónus
+   // termina no limite, como em S.settle().
+   if(free&&fundCapU===null&&chosenRawU>capU)fundCapU=capU;
    if(!chosen)throw Error('Fundo de prémios insuficiente para continuar. Abastece o fundo de prémios no painel de administração.');
    // Reutilizar a transação original, preservando sorteio de novo expansivo,
    // contador de giros, saldo e recuperação de sessões no Safari.
@@ -156,6 +202,7 @@
      // valida a sessão e ensure() só pode financiar legados históricos.
      // Sem esta ordem, uma grelha atual poderia criar fundo fictício.
      begun.pending.economyVersion=1;
+     if(fundCapU!==null)begun.pending.fundCapU=fundCapU;
      if(!free)incoming(s,stakeU);
      return begun;
    }finally{E.makeGrid=normalMake;}
@@ -165,10 +212,10 @@
      const e=validateEconomy(s),p=s.pending;
      const result=E.evaluate(p.grid,p.bet,p.lines,p.free?s.feature.symbols:[],
        p.paylinesVersion===E.PAYLINES_VERSION?E.LINES:E.LEGACY_LINES,
-       p.expansionPayVersion===2?'separate':'legacy',
-       p.free&&p.towerPayVersion===1?'free-anywhere':'base');
+       E.modesFor(p).expansionMode,E.modesFor(p).towerPayMode);
      const maxPrize=U(E.upperLimit(p.bet))-(p.free?s.feature.totalU:0);
-     const owed=Math.max(0,Math.min(U(result.total),Math.max(0,maxPrize)));
+     let owed=Math.max(0,Math.min(U(result.total),Math.max(0,maxPrize)));
+     if(Number.isSafeInteger(p.fundCapU))owed=Math.min(owed,p.fundCapU);
      if(owed>e.prizeU)throw Error('Fundo de prémios insuficiente para pagar esta jogada');
    }
    const out=old.settle(s,...args);
@@ -209,7 +256,7 @@
  S.reset=function(s,...args){S.validate(s);return old.reset(s,...args);};
  function setLevel(s,level){
    S.validate(s);requireIdle(s);
-   if(!Number.isInteger(level)||level<85||level>95)throw Error('Nível entre 85% e 95%, em passos de 1%');
+   if(!Number.isInteger(level)||level<85||level>97)throw Error('Nível entre 85% e 97%, em passos de 1%');
    s.economy.level=level;log(s,'level',0,String(level));
  }
  function setSplit(s,tech){
@@ -281,7 +328,7 @@
    return period;
  }
  const api={ensure,validateEconomy,freshEco,checkPin,setLevel,setSplit,changePin,
-   adjustFund,collect,amountUnits,weighted,resetCounters};
+   adjustFund,collect,amountUnits,weighted,resetCounters,TOMB_FACTOR};
  S.economy=api;
  return api;
 });

@@ -228,14 +228,92 @@
   ctx.restore();
  }
  game.visualV11={layout:R,tile,medallion,version:'2.11.0-phased-expansions'};
+ // Ressalto ao parar. Base ('snap'): passa ~6 unidades e volta em 85 ms,
+ // como na referência. Free Spins e giros especiais: ressalto suave antigo.
+ game.landBounce=function(c,ms){
+  if(!(ms>=0))return 0;
+  if(this._landStyle==='snap'){
+   if(ms>=85)return 0;
+   return reducedMotion?0:6*Math.pow(1-ms/85,2);
+  }
+  if(ms>=300)return 0;
+  return -8*Math.pow(1-ms/300,2)*Math.cos(ms*.033);
+ };
+ // Intensidade das luzes do separador k (entre os tambores k-1 e k):
+ // acende no arranque e apaga quando o tambor à direita (k) para.
+ function separatorLight(g,k,t){
+  const item=g.spinObject;
+  if(g.spinning&&item&&!item.purchaseReveal){
+   if(!item.stopped[k])return clamp((t-item.start)/100,0,1);
+  }
+  const off=g.landings[k];
+  return off&&t>=off&&t<off+140?1-(t-off)/140:0;
+ }
+ function amberGlow(x,y,r,a){
+  const gr=ctx.createRadialGradient(x,y,0,x,y,r);
+  gr.addColorStop(0,'rgba(255,248,224,'+a.toFixed(3)+')');
+  gr.addColorStop(.28,'rgba(255,205,105,'+(a*.75).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(255,145,40,0)');
+  ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2);
+ }
+ function starCross(x,y,len,a){
+  ctx.globalAlpha=a*.7;
+  line(ctx,x-len,y,x+len,y,'#fff3d2',1);
+  ctx.globalAlpha=a*.45;
+  line(ctx,x,y-len*.6,x,y+len*.6,'#fff3d2',1);
+  ctx.globalAlpha=1;
+ }
  game.drawReelSeparators=function(left,top,interval,gh){
+  const t=performance.now(),H=gh*3,bottom=top+H;
   for(let c=1;c<5;c++){
    const x=left+c*interval-(interval-R.cw)/2;
    ctx.save();ctx.shadowColor='#edc47c';ctx.shadowBlur=5;
-   line(ctx,x,top+3,x,top+gh*3-3,'#e8c581bd',1.1);
+   line(ctx,x,top+3,x,bottom-3,'#e8c581bd',1.1);
    ctx.restore();
-   line(ctx,x+.6,top+6,x+.6,top+gh*3-5,'#fff2c845',.6);
+   line(ctx,x+.6,top+6,x+.6,bottom-5,'#fff2c845',.6);
   }
+  // V2.12 — luzes douradas durante o giro (pontos a correr, pulso de
+  // 0,5 s, flares nas barras de cima e de baixo e raios verticais).
+  let any=0;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let c=1;c<5;c++){
+   const I=separatorLight(this,c,t);any=Math.max(any,I);
+   if(I<=.01)continue;
+   const x=left+c*interval-(interval-R.cw)/2;
+   const pulse=.75+.25*Math.sin(t*TAU/500+c);
+   const a=I*pulse;
+   // brilho contínuo ao longo do filete
+   ctx.fillStyle=grad(ctx,x-8,0,x+8,0,[[0,'rgba(255,170,60,0)'],[.5,'rgba(255,200,110,'+(.5*a).toFixed(3)+')'],[1,'rgba(255,170,60,0)']]);
+   ctx.fillRect(x-8,top,16,H);
+   // pontos de luz: metade desce, metade sobe
+   const n=reducedMotion?3:5;
+   for(let i=0;i<n;i++){
+    const base=reducedMotion?(i+.5)*H/n:((t*.55+i*H/n+c*37)%H);
+    const yy=top+(i%2===0?base:H-base);
+    amberGlow(x,yy,15,a);
+    if(!reducedMotion)starCross(x,yy,12,a);
+   }
+   // flares nas pontas e raios para fora do tambor
+   for(const [yy,dir] of [[top,-1],[bottom,1]]){
+    amberGlow(x,yy,26,a);
+    starCross(x,yy,22,a);
+    const ray=ctx.createLinearGradient(0,yy,0,yy+dir*60);
+    ray.addColorStop(0,'rgba(255,210,120,'+(.55*a).toFixed(3)+')');
+    ray.addColorStop(1,'rgba(255,170,60,0)');
+    ctx.fillStyle=ray;
+    ctx.beginPath();ctx.moveTo(x-3,yy);ctx.lineTo(x+3,yy);
+    ctx.lineTo(x+1,yy+dir*60);ctx.lineTo(x-1,yy+dir*60);ctx.closePath();ctx.fill();
+   }
+  }
+  // barras de cima e de baixo ligeiramente mais claras durante o giro
+  if(any>.01){
+   const w=4*interval+R.cw;
+   for(const yy of [top,bottom]){
+    ctx.fillStyle=grad(ctx,0,yy-4,0,yy+4,[[0,'rgba(255,200,110,0)'],[.5,'rgba(255,214,140,'+(.16*any).toFixed(3)+')'],[1,'rgba(255,200,110,0)']]);
+    ctx.fillRect(left,yy-4,w,8);
+   }
+  }
+  ctx.restore();
  };
  // Recorta apenas as margens transparentes das cartas baixas, uma vez por imagem.
  const letterBounds=new WeakMap();
@@ -579,7 +657,12 @@
    ctx.save();ctx.beginPath();ctx.rect(rx,top,cw,gh*3);ctx.clip();
    const item=this.spinObject;
    if(this.spinning&&item&&!item.stopped[c]){
-    const p=clamp((t-item.start)/((item.stopAt?.[c]??(item.start+item.duration+c*item.reelGap))-item.start),0,1),a=.12,d=.32;
+    const stopAtC=item.stopAt?.[c]??(item.start+item.duration+c*item.reelGap);
+    const p=clamp((t-item.start)/(stopAtC-item.start),0,1);
+    // Base (landStyle 'snap'): arranque e travagem curtos em tempo absoluto,
+    // para o tambor chegar quase à velocidade máxima e encaixar seco.
+    const T=Math.max(1,stopAtC-item.start),snap=item.landStyle==='snap';
+    const a=snap?clamp(110/T,.03,.12):.12,d=snap?clamp(150/T,.04,.32):.32;
     let travel;
     if(p<a)travel=.5*p-.5*a/Math.PI*Math.sin(Math.PI*p/a);
     else if(p<=1-d)travel=p-a/2;
@@ -587,7 +670,8 @@
     const dist=item.steps[c]*travel/(1-(a+d)/2),step=Math.floor(dist),fraction=dist-step;
     // Motion blur vertical apenas nos tambores em movimento.
     // O fundo e a moldura ficam nítidos; o blur desaparece em cada paragem.
-    const velocity=Math.min(1,Math.max(0,(p<.12?p/.12:p>.82?(1-p)/.18:1)));
+    const va=snap?a:.12,vd=snap?d:.18;
+    const velocity=Math.min(1,Math.max(0,(p<va?p/va:p>1-vd?(1-p)/vd:1)));
     // Desfoque de movimento dos símbolos, sem linhas verticais artificiais.
     // Três passagens suaves criam arrastamento contínuo, sem sobrecarregar o Safari.
     const smear=velocity*28;
@@ -611,8 +695,7 @@
    }else{
     const grid=item&&item.stopped[c]?item.grid:this.grid;
     const ms=t-this.landings[c];
-    const landing=this.landings[c]&&ms>=0&&ms<300;
-    const bounce=landing?-8*Math.pow(1-ms/300,2)*Math.cos(ms*.033):0;
+    const bounce=this.landBounce(c,ms);
     const idx=phaseReveal?phaseReveal.reels.indexOf(c):-1;
     const stamp=phaseReveal?phaseReveal.start+phaseReveal.preDelay+idx*phaseReveal.perReel:0;
     // Primeiros 76% revelam as três pedras; últimos 24% fazem pausa
@@ -708,8 +791,7 @@
    const expanding=!!(phaseExpanded[c]&&(phaseReveal?idx>=0&&progress>0:this.lastWasFree));
    const ready=!!focus||!this.reveal||t>=this.reveal.end-100;
    const since=this.landings[c]&&t-this.landings[c];
-   const bounce=this.landings[c]&&since>=0&&since<300
-     ?-8*Math.pow(1-since/300,2)*Math.cos(since*.033):0;
+   const bounce=this.landings[c]?this.landBounce(c,since):0;
    for(let r=0;r<3;r++){
     const base=grid[c][r]==='TOMB';
     const expanded=expanding&&phaseExpanded[c].symbol==='TOMB';
