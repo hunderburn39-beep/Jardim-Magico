@@ -139,7 +139,7 @@ Comando: `node tests/simulate-real.cjs 1000000 20261202 NIVEL MODO` (`npm run si
 **Correções no cofre (02-12-2026):** (1) uma grelha cujo prémio passa o teto de 5000× deixou de ser rejeitada; paga até ao teto e termina o bónus, como `S.settle` já fazia. Antes, perto do teto, o jogo podia bloquear com «Fundo de prémios insuficiente» mesmo com fundo. (2) Nas Free Spins com fundo baixo, a grelha fixa de recurso podia pagar por causa dos expansivos e bloquear o bónus; agora procura-se uma grelha sem prémio com um gerador próprio, validada pelo avaliador real. Testes: `tests/vault-cap.cjs`.
 
 
-## V3 — pagamentos das Free Spins recalibrados (02-12-2026)
+## V3 — pagamentos das Free Spins recalibrados (02-12-2026) · substituída pela V4
 
 Objetivo: a matemática pura ficar perto do nível do cofre, para o cofre ser só uma rede de segurança. A margem da casa não muda: o fundo continua a receber *nível*% de cada aposta e nunca paga acima do que tem.
 
@@ -169,3 +169,27 @@ Sem o cofre (matemática pura):
 | 95 | 95,85% | 93,80–97,90% | 62,27% | 33,58% | 3810× |
 
 **Leitura:** com e sem cofre os valores praticamente coincidem — o cofre quase não intervém e os prémios grandes voltam a ser possíveis (até ~3.800× observados). A face do dado Super Scatter usa `Math.random`, por isso repetições do simulador variam ligeiramente. Estimativas de amostra, não certificação.
+
+
+## V4 — matemática do Legacy of Dead com cofre (02-12-2026)
+
+**Substitui a V3.** A V3 fazia o expansivo pagar uma só vez; isso afastava o jogo do Legacy of Dead e foi revertido.
+
+**Regras das jogadas novas** (as pendentes antigas mantêm as suas pelas versões guardadas):
+1. **Expansivo paga em todas as linhas ativas**, como no Legacy of Dead (`expansionPayVersion: 2`). Vários expansivos pagam separadamente.
+2. **Pirâmides pagam igual no jogo base e nas Free Spins**: 3/4/5 = 2×/20×/200× a aposta total (`towerPayVersion: 2`).
+3. **8 Free Spins**, retriggers ilimitados com +8 e um novo expansivo, até 9 — como no Legacy of Dead.
+4. **Nível do cofre de 85% a 97%.** O nível só ajusta a frequência das pirâmides (tabela `TOMB_FACTOR` em `economy.js`), para a matemática pura seguir as versões de RTP oficiais do Legacy of Dead: 84,55 / 87,56 / 91,51 / 94,51 / 96,58%. Níveis intermédios interpolados.
+5. Último giro limitado ao fundo quando nenhuma grelha cabe (V3) e prémios acima do teto limitados ao teto visto pelo cofre (inclui Super Scatter).
+
+**Simulação** (`tests/simulate-real.cjs`, com Super Scatter): sem cofre 3 M rondas por nível (semente 20261204); com cofre 2 M rondas (semente 20261205). [Dados](simulation-v4.json).
+
+| Nível | Alvo LoD | Sem cofre | Com cofre | Base | Bónus | 1 bónus a cada | Maior ronda |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 85 | 84,55% | 83,66% ± 1,57 | 84,06% ± 2,04 | 48,75% | 35,31% | 265 | 4854× |
+| 88 | 87,56% | 86,14% ± 1,70 | 87,60% ± 2,18 | 49,27% | 38,33% | 250 | 5004× |
+| 92 | 91,51% | 90,30% ± 1,76 | 91,56% ± 2,16 | 49,99% | 41,57% | 230 | 5002× |
+| 95 | 94,51% | 94,58% ± 1,91 | 94,57% ± 2,29 | 50,49% | 44,08% | 220 | 5007× |
+| 97 | 96,58% | 96,58% ± 1,88 | 96,53% ± 2,34 | 50,87% | 45,66% | 213 | 5007× |
+
+**Leitura:** com cofre o retorno fica nas versões do Legacy of Dead (diferenças dentro da margem estatística de ~±2%). O jogo base dá cerca de metade e o bónus a outra metade, com um bónus a cada ~215–265 rondas e prémios de 5.000× possíveis. A margem da casa é 100% − nível. A volatilidade é muito alta: séries curtas variam muito. Não são as tiras originais do Legacy of Dead (privadas) nem uma certificação.

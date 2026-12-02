@@ -12,10 +12,11 @@ function seeded(seed=20261113){
 }
 function oldWeights(level,free){
  const original=free?E.FREE_WEIGHTS:E.WEIGHTS;
- // V3 (02-12-2026): figuras com reforço fixo; o nível só ajusta as pirâmides.
+ // V4 (02-12-2026): figuras com reforço fixo; o nível só ajusta as pirâmides
+ // segundo a tabela calibrada (Legacy of Dead com cofre).
  const boost=.58,w={...original};
  for(const k of ['HORUS','MASK','ANUBIS','KING'])w[k]=original[k]*boost;
- w.TOMB=original.TOMB*(.727+(level-85)*.0043);
+ w.TOMB=original.TOMB*A.TOMB_FACTOR[level];
  return w;
 }
 test('prémios e 10 linhas mantêm-se na tabela aprovada',()=>{
@@ -24,13 +25,13 @@ test('prémios e 10 linhas mantêm-se na tabela aprovada',()=>{
  assert.equal(E.LINES.length,10);
  assert.equal(E.upperLimit(1),5000);
 });
-test('Free Spins usam os pesos calibrados V3, sem o ajuste do jogo base',()=>{
- for(let level=85;level<=95;level++){
+test('Free Spins usam os pesos calibrados V4, sem o ajuste do jogo base',()=>{
+ for(let level=85;level<=97;level++){
   assert.deepEqual(A.weighted(level,true),oldWeights(level,true));
  }
 });
 test('jogo base privilegia Faraó e Anúbis sem mexer no Scatter',()=>{
- for(let level=85;level<=95;level++){
+ for(let level=85;level<=97;level++){
   const base=oldWeights(level,false),tuned=A.weighted(level,false);
   assert.equal(tuned.KING,base.KING*1.12);
   assert.equal(tuned.ANUBIS,base.ANUBIS*1.05);

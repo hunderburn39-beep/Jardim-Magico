@@ -69,7 +69,12 @@ Semente 20261109, dez linhas, aposta 1. Retorno observado: **96,0005%**, interva
 - Simulação de 1 milhão de rondas pelo caminho real (sessão + cofre), níveis 85, 90 e 95: retorno de 85,00%, 90,00% e 95,00%. Detalhes e leitura em [MATEMATICA.md](MATEMATICA.md) e [dados](simulation-real-1000000.json).
 - Testes de browser reescritos para a versão atual: `loading-fast.cjs` (arte aprovada em `approved-20261113/`) e a bateria `tests/browser.html` (layout atual, controlos de aposta no menu, botão AVANÇAR, sorteio sem reposição por tambor, limpeza do pergaminho do bónus entre cenários, Free Spins lentas). Em Chromium: **21/21 cenários**, e passam também `admin-browser`, `history-search`, `bonus-buy-browser` e `multi-expansion-browser`. WebKit é verificado no GitHub Actions.
 
-## V3 — pagamentos recalibrados (02-12-2026)
+## V4 — Legacy of Dead com cofre (02-12-2026)
+
+- `npm test`: 78/78. Browser (Chromium): `browser.html` 21/21 e os restantes testes de browser passam.
+- Com cofre (2 M rondas por nível): 84,06% (85) · 87,60% (88) · 91,56% (92) · 94,57% (95) · 96,53% (97). Ver [MATEMATICA.md](MATEMATICA.md).
+
+## V3 — pagamentos recalibrados (02-12-2026) · substituída pela V4
 
 - `npm test`: **78/78** (novo `tests/pay-rules-v3.cjs`; testes de pesos e do fundo esgotado atualizados).
 - Browser (Chromium): bateria `browser.html` 21/21 e os restantes testes de browser passam.

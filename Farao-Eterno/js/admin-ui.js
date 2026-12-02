@@ -46,10 +46,10 @@
        'min="0" max="100" step="1" inputmode="numeric"')+
      '<p class="farao-admin-derived" id="admin-merchant-label">Comerciante: '+e.merchantPercent+'%</p>'+
      button('admin-save-split','GUARDAR COMISSÕES')+
-     heading('Taxa da máquina · 85% a 95%')+
+     heading('Taxa da máquina · 85% a 97%')+
      field('admin-level','Perfil de prémios (%)',e.level,'number',
-       'min="85" max="95" step="1" inputmode="numeric"')+
-     '<p class="farao-admin-note">85%: prémios altos menos frequentes. 95%: mais frequentes. O valor também determina a parcela das apostas enviada ao fundo de prémios. Não é RTP garantido.</p>'+
+       'min="85" max="97" step="1" inputmode="numeric"')+
+     '<p class="farao-admin-note">Segue as versões do Legacy of Dead: 85 ≈ 84,55%, 88 ≈ 87,56%, 92 ≈ 91,51%, 95 ≈ 94,51%, 97 ≈ 96,58%. O valor também determina a parcela das apostas enviada ao fundo de prémios. É uma estimativa por simulação, não um RTP certificado.</p>'+
      button('admin-save-level','GUARDAR TAXA')+
      heading('Fundo de prémios')+
      field('admin-fund','Valor a colocar ou retirar (€)','', 'text',

@@ -103,13 +103,14 @@ test('técnico e comerciante podem levantar apenas a sua parte de lucros',()=>{
  assert.equal(e.totals.merchantCollectedU,merchant);
  assert.throws(()=>A.collect(s,'merchant',1),/insuficiente/);
 });
-test('85 a 95 alteram a frequência das pirâmides e a verba das apostas',()=>{
- const low=A.weighted(85,false),high=A.weighted(95,false);
+test('85 a 97 alteram a frequência das pirâmides e a verba das apostas',()=>{
+ const low=A.weighted(85,false),high=A.weighted(97,false);
  // V3: as figuras ficam iguais em todos os níveis; só as pirâmides mudam.
  assert.equal(low.KING,high.KING);
  assert.ok(low.TOMB<high.TOMB);
- for(let value=85;value<=95;value++)assert.doesNotThrow(()=>A.setLevel(S.fresh(),value));
- assert.throws(()=>A.setLevel(S.fresh(),96),/85% e 95%/);
+ for(let value=85;value<=97;value++)assert.doesNotThrow(()=>A.setLevel(S.fresh(),value));
+ assert.throws(()=>A.setLevel(S.fresh(),98),/85% e 97%/);
+ assert.throws(()=>A.setLevel(S.fresh(),84),/85% e 97%/);
 });
 test('cofres não mudam durante jogo ou Free Spins',()=>{
  const s=S.fresh();S.adjustCredits(s,'deposit',10);A.adjustFund(s,'add',100);S.begin(s,rng(32));

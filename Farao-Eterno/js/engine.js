@@ -159,8 +159,8 @@
   }
   // Versões de pagamento guardadas em cada jogada. As jogadas antigas
   // continuam a ser avaliadas com as regras com que foram sorteadas.
-  // expansão: 1 legacy · 2 separate · 3 single | torres: 0/2 base · 1 free-anywhere
-  const PAY_VERSIONS = Object.freeze({expansion:3, tower:2});
+  // expansão: 1 legacy · 2 separate (atual, como Legacy of Dead: paga em todas as linhas) · 3 single (V3, só jogadas antigas) | torres: 0/2 base · 1 free-anywhere
+  const PAY_VERSIONS = Object.freeze({expansion:2, tower:2});
   function modesFor(p) {
     const v=p?.expansionPayVersion;
     const expansionMode=v===3?'single':v===2?'separate':'legacy';

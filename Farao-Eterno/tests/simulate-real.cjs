@@ -9,14 +9,14 @@
  *   raw    — fundo praticamente infinito: mede a matemática pura
  *            dos pesos desse nível, sem a regulação do cofre.
  *
- * Uso: node tests/simulate-real.cjs RONDAS SEMENTE NIVEL MODO [saida.json]
+ * Uso: node tests/simulate-real.cjs RONDAS SEMENTE NIVEL MODO [saida.json] [fator_piramides]
  * Ex.: node tests/simulate-real.cjs 1000000 20261202 90 vault docs/sim.json
  * Créditos fictícios. Estimativa de amostra, não certificação.
  */
 'use strict';
 const E = require('../js/engine.js');
 const S = require('../js/session.js');
-require('../js/economy.js');
+const A = require('../js/economy.js');
 // Super Scatter (figura SUPER e Free Spins multiplicadas) carrega como no browser.
 globalThis.TombEngine = E; globalThis.FaraoSession = S;
 require('../js/super-scatter-core.js');
@@ -27,6 +27,8 @@ const seed = Number(process.argv[3] || 20261202);
 const level = Number(process.argv[4] || 90);
 const mode = process.argv[5] || 'vault';
 const out = process.argv[6];
+// Calibração: 7.º argumento opcional substitui o fator das pirâmides deste nível.
+if (process.argv[7]) A.TOMB_FACTOR[level] = Number(process.argv[7]);
 
 let state = seed;
 const rng = () => { state |= 0; state = state + 0x6D2B79F5 | 0; let t = Math.imul(state ^ state >>> 15, 1 | state);
@@ -83,7 +85,7 @@ const mean = sumU / U1 / count;
 const variance = (sqSum - count * mean * mean) / (count - 1), se = Math.sqrt(variance / count);
 const report = {
   model: 'Faraó Eterno V3 — sessão + cofre + Super Scatter reais',
-  mode, level, seed, paidRounds: count, lines: 10, bet,
+  mode, level, tombFactor: A.TOMB_FACTOR[level], seed, paidRounds: count, lines: 10, bet,
   rtpPercent: mean * 100,
   approx95CI: [(mean - 1.96 * se) * 100, (mean + 1.96 * se) * 100],
   baseRtpPercent: baseU / U1 / count * 100,
