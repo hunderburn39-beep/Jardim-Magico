@@ -63,6 +63,12 @@ Inspeção visual do cenário, símbolos, interface e apresentação das linhas.
 
 Semente 20261109, dez linhas, aposta 1. Retorno observado: **96,0005%**, intervalo normal aproximado de 95%: **94,6785–97,3225%**. Inclui 9.425 bónus e 81.504 Free Spins. Sem arriscar. [Dados e comando reproduzível](simulation-1000000.json). [Explicação e limitações](MATEMATICA.md).
 
+## Atualização de 02-12-2026
+
+- `npm test`: **74/74** testes Node. Atualizados testes antigos (moedas agora com amostra MP3; expressões de código que tinham mudado) e acrescentados `engine-v06.cjs` e `vault-cap.cjs`.
+- Simulação de 1 milhão de rondas pelo caminho real (sessão + cofre), níveis 85, 90 e 95: retorno de 85,00%, 90,00% e 95,00%. Detalhes e leitura em [MATEMATICA.md](MATEMATICA.md) e [dados](simulation-real-1000000.json).
+- Testes de browser (Chromium/WebKit) desta atualização ainda por correr no GitHub Actions.
+
 ## Âmbito e limitações
 
 Só a pasta `Farao-Eterno/` é alterada. A publicação usa a árvore mais recente do repositório como base; não substitui a raiz nem as pastas, dados ou fluxos de publicação do Jardim Mágico.

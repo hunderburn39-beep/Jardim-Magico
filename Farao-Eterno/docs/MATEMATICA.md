@@ -111,3 +111,29 @@ Comando: `node tests/simulate.cjs 1000000 20261109 docs/simulation-1000000.json`
 | Bónus mais longo observado | 40 giros |
 
 **96,0005% é o retorno desta amostra, não um RTP teórico exato, certificado ou garantido.** A distribuição tem caudas pesadas; o intervalo normal é aproximado e ganhos raros afetam fortemente o resultado. Não se calculou aqui o RTP exato para todos os números de linhas. Séries curtas podem divergir muito. Não existe ajuste dinâmico dos resultados para forçar uma percentagem por jogador.
+
+> **Atualização de 02-12-2026:** a simulação acima é da V1.0 (pesos fixos do motor, sem cofre) e já não descreve a versão atual. Ver a secção seguinte.
+
+## Simulação da versão atual pelo caminho real (02-12-2026)
+
+Comando: `node tests/simulate-real.cjs 1000000 20261202 NIVEL MODO` (`npm run simulate:real` corre o nível 90 com cofre). O script usa `S.begin`/`S.settle` com `economy.js`, ou seja: pesos do nível administrativo, ajuste do jogo base de 13-11-2026, pesos das Free Spins (torre 6,5), torres a pagar em qualquer posição nas Free Spins, expansivos separados e teto de 5000×. Dez linhas, aposta 1, sem arriscar nem comprar bónus. [Dados completos](simulation-real-1000000.json).
+
+**Com o cofre (como no jogo):** o fundo começa vazio e recebe *nível*% de cada aposta; grelhas que não cabem no fundo são rejeitadas.
+
+| Nível | Retorno | IC 95% aprox. | Base | Bónus | Rondas com prémio | 1 bónus a cada | Maior ronda |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 85 | 85,00% | 84,13–85,86% | 59,62% | 25,38% | 39,1% | 100,6 | 256× |
+| 90 | 90,00% | 89,31–90,69% | 67,81% | 22,19% | 42,2% | 76,5 | 183× |
+| 95 | 95,00% | 94,46–95,54% | 78,67% | 16,33% | 47,1% | 67,4 | 104× |
+
+**Sem o cofre (matemática pura dos pesos de cada nível, fundo ilimitado):**
+
+| Nível | Retorno | Base | Bónus | 1 bónus a cada | Free Spins por bónus | Maior ronda |
+|---:|---:|---:|---:|---:|---:|---:|
+| 85 | 184,6% | 66,4% | 118,2% | 90,8 | 11,7 | 4.593,5× |
+| 90 | 365,3% | 91,1% | 274,2% | 64,2 | 14,5 | 5.012,5× |
+| 95 | 857,9% | 134,2% | 723,7% | 48,6 | 17,8 | 5.162,5× |
+
+**Leitura:** na versão atual, o retorno é fixado pelo cofre e fica igual ao nível administrativo (85–95%). A matemática pura paga muito mais do que a aposta, sobretudo nas Free Spins, e é o cofre que a trava ao rejeitar as grelhas que o fundo não consegue pagar. Por isso, com o cofre, os prémios muito grandes praticamente não aparecem (maior ronda observada em 1 milhão: 104× a 256×, longe do teto de 5000×) e, ao contrário do que diz a secção anterior, **existe** regulação dinâmica: o fundo decide que grelhas são aceites. São estimativas de amostra, não certificação.
+
+**Correções no cofre (02-12-2026):** (1) uma grelha cujo prémio passa o teto de 5000× deixou de ser rejeitada; paga até ao teto e termina o bónus, como `S.settle` já fazia. Antes, perto do teto, o jogo podia bloquear com «Fundo de prémios insuficiente» mesmo com fundo. (2) Nas Free Spins com fundo baixo, a grelha fixa de recurso podia pagar por causa dos expansivos e bloquear o bónus; agora procura-se uma grelha sem prémio com um gerador próprio, validada pelo avaliador real. Testes: `tests/vault-cap.cjs`.

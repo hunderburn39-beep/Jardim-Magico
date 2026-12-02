@@ -124,7 +124,11 @@
    const incomingPrize=free?0:Math.floor(stakeU*e.level/100);
    const available=e.prizeU+incomingPrize;
    const maxBonus=U(E.upperLimit(bet))-(free?s.feature.totalU:0);
-   const limit=Math.min(available,Math.max(0,maxBonus));
+   const capU=Math.max(0,maxBonus);
+   // O que se paga é o prémio bruto limitado ao teto (5000×), tal como em
+   // S.settle(). Só esse valor tem de caber no fundo: uma grelha acima do
+   // teto é válida e termina o bónus no limite, em vez de ser rejeitada.
+   const owed=rawU=>Math.min(rawU,capU);
    const weights=weighted(e.level,free);
    let chosen=null;
    for(let attempt=0;attempt<180;attempt++){
@@ -134,7 +138,7 @@
      // Nunca escolher uma grelha com uma promessa bruta acima do fundo.
      // O teto de 5000× continua a aplicar-se à liquidação depois do sorteio.
      const rawAwardU=U(result.total);
-     if(rawAwardU<=limit){chosen=grid;break;}
+     if(owed(rawAwardU)<=available){chosen=grid;break;}
    }
    // Apenas uma grelha matematicamente válida e sem prémio pode ser usada
    // quando a amostra aleatória não encontrou outra suportada pelo cofre.
@@ -143,7 +147,26 @@
        ['A','10','J'],['Q','K','A']];
      const evaluated=E.evaluate(zero,bet,s.lines,free?s.feature.symbols:[],E.LINES,
        'separate',free?'free-anywhere':'base');
-     if(U(evaluated.total)<=limit)chosen=zero;
+     if(owed(U(evaluated.total))<=available)chosen=zero;
+   }
+   // Nas Free Spins, a grelha fixa acima pode pagar por causa dos símbolos
+   // expansivos. Procurar então uma grelha sem prémio, sem torres e sem os
+   // expansivos (quando restam símbolos suficientes), com um gerador próprio
+   // que não consome o sorteio do jogo. O resultado continua a ser validado
+   // pelo avaliador real.
+   if(!chosen){
+     const special=free?s.feature.symbols:[];
+     const calm={...E.WEIGHTS,TOMB:0};
+     for(const sym of special)if(Object.values(calm).filter(v=>v>0).length>3)calm[sym]=0;
+     let seed=(s.sequence+1)*2654435761>>>0;
+     const local=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=Math.imul(seed^seed>>>15,1|seed);
+       t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+     for(let attempt=0;attempt<400&&!chosen;attempt++){
+       const grid=E.makeGrid(local,calm);
+       const r=E.evaluate(grid,bet,s.lines,special,E.LINES,
+         'separate',free?'free-anywhere':'base');
+       if(owed(U(r.total))<=available)chosen=grid;
+     }
    }
    if(!chosen)throw Error('Fundo de prémios insuficiente para continuar. Abastece o fundo de prémios no painel de administração.');
    // Reutilizar a transação original, preservando sorteio de novo expansivo,
