@@ -57,8 +57,9 @@ const url='http://127.0.0.1:8123/index.html?qa=bonus-buy';
      'A rotação de ativação não cobra outra aposta');
    await page.waitForFunction(()=>document.getElementById('modal-title')?.textContent==='PARABÉNS!',null,{timeout:5000});
    assert.equal(await page.locator('#modal-title').innerText(),'PARABÉNS!');
-   assert.match(await page.locator('#modal-content').innerText(),/acesso ao cofre do Faraó Eterno/i);
-   assert.match(await page.locator('#modal-content').innerText(),/FREE SPINS/);
+   // V2.9.1: o pergaminho do ritual substitui a antiga mensagem de boas-vindas.
+   assert.match(await page.locator('#modal-content').innerText(),/O TEMPLO DESPERTOU/i);
+   assert.match(await page.locator('#modal-content').innerText(),/8 GIROS GRÁTIS/);
    await page.locator('#reveal-feature').click();
    assert.equal(await page.evaluate(()=>document.getElementById('modal').classList.contains('hidden')),true,
      'A carta pode ser revelada sem iniciar automaticamente o giro');
