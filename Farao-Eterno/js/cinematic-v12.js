@@ -62,10 +62,14 @@
     // V1.3.58: Free Spins deliberadamente mais lentas do que o jogo base.
     // Mesmo com Turbo guardado, os símbolos devem ser fáceis de seguir.
     // Apenas tempo visual: resultado já está definido antes da animação.
+    // V2.12: jogo base com o ritmo de referência (Joker's Jewels):
+    // 1.º tambor aos 0,65 s e os restantes a cada 0,45 s (~2,45 s no total).
     spin.duration = spin.free ? (this.turbo ? 1350 : 2050)
-      : (this.turbo ? 500 : 1040);
+      : (this.turbo ? 320 : 650);
     spin.reelGap = spin.free ? (this.turbo ? 185 : 300)
-      : (this.turbo ? 65 : 170);
+      : (this.turbo ? 200 : 450);
+    spin.landStyle = spin.free ? 'soft' : 'snap';
+    this._landStyle = spin.landStyle;
     // As paragens são estritamente sequenciais (1→2→3→4→5).
     // Duas torres acrescentam UMA pausa antes do próximo tambor; essa pausa
     // mantém-se nos seguintes, mesmo quando aparece a terceira torre.
@@ -89,7 +93,11 @@
     spin.cinematicSuspense = holdAdded;
     // Facilita os testes e evita regressões com paragens fora de ordem.
     spin.stopOrder = [0,1,2,3,4];
-    spin.steps = Array.from({length: 5}, (_, c) => 27 + 4 * c);
+    // Base: a mesma velocidade em todos os tambores (~32 símbolos/s);
+    // os que param mais tarde percorrem mais símbolos.
+    spin.steps = spin.free
+      ? Array.from({length: 5}, (_, c) => 27 + 4 * c)
+      : spin.stopAt.map(stop => Math.max(18, Math.round((stop - spin.start) * 0.032)));
     spin.show = spin.steps.map((steps, c) => stripFor(c, steps, prior[c], spin.grid[c], round));
     spin.cinematicPrior = prior;
     events.spins++;
