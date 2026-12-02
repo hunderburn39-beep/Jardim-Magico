@@ -67,7 +67,7 @@ Semente 20261109, dez linhas, aposta 1. Retorno observado: **96,0005%**, interva
 
 - `npm test`: **74/74** testes Node. Atualizados testes antigos (moedas agora com amostra MP3; expressões de código que tinham mudado) e acrescentados `engine-v06.cjs` e `vault-cap.cjs`.
 - Simulação de 1 milhão de rondas pelo caminho real (sessão + cofre), níveis 85, 90 e 95: retorno de 85,00%, 90,00% e 95,00%. Detalhes e leitura em [MATEMATICA.md](MATEMATICA.md) e [dados](simulation-real-1000000.json).
-- Testes de browser em Chromium: `admin-browser`, `history-search`, `bonus-buy-browser` (atualizado para o pergaminho V2.9.1) e `multi-expansion-browser` passam. `loading-fast.cjs` e a bateria antiga `tests/browser.html` (via `playwright-ci.cjs`) **falham também no `main`**: verificam ainda a V1.0 (versão «1.0», fundo dos tambores, botão «Aumentar aposta») e precisam de ser reescritas. O workflow «Faraó Eterno | Testes independentes» está vermelho no `main` desde 15-11-2026.
+- Testes de browser reescritos para a versão atual: `loading-fast.cjs` (arte aprovada em `approved-20261113/`) e a bateria `tests/browser.html` (layout atual, controlos de aposta no menu, botão AVANÇAR, sorteio sem reposição por tambor, limpeza do pergaminho do bónus entre cenários, Free Spins lentas). Em Chromium: **21/21 cenários**, e passam também `admin-browser`, `history-search`, `bonus-buy-browser` e `multi-expansion-browser`. WebKit é verificado no GitHub Actions.
 
 ## Âmbito e limitações
 
