@@ -69,9 +69,10 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:800}
       <button id="bs" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff8e8"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="#fff8e8" stroke-width="2.2" stroke-linecap="round"/><path class="off" d="M16 9l5 6M21 9l-5 6" stroke="#ff6b5e" stroke-width="2.6" stroke-linecap="round"/></svg></button><p class="tro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16v8a8 8 0 0 1-16 0zM13 19h6v4h4v4H9v-4h4z" fill="#ffc93c"/><path d="M8 6H3c0 6 2 8 6 8M24 6h5c0 6-2 8-6 8" fill="none" stroke="#ffc93c" stroke-width="2.6"/></svg><span><span id="nt">0</span> troféus</span></p></header>
     <section class="jog" aria-label="Preparar batalha">
       <button class="big" id="go">Batalhar</button>
+      <button class="lig" id="lig" type="button" aria-label="Ver a classificação"></button>
       <button class="big dois" id="ami">Contra um amigo</button>
       <div class="m3" id="m3"></div>
-      <fieldset><legend>Adversário</legend><div class="seg q" id="slv"></div><p class="lvd" id="lvd"></p></fieldset>
+      <fieldset><legend>Computador, quando não há ninguém</legend><div class="seg q" id="slv"></div><p class="lvd" id="lvd"></p></fieldset>
       <fieldset><legend>Campo</legend><div class="seg" id="sar"></div></fieldset>
     </section>
   </div>
@@ -80,7 +81,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:800}
     <div class="grid" id="gd"></div>
     <div class="cab"><h2>Reserva</h2><button class="alt" id="rnd">Baralho ao acaso</button></div>
     <div class="grid" id="gr"></div>
-    <ul class="reg"><li>Arrasta cartas para o teu lado do rio. Cada uma gasta energia.</li><li>As tropas atravessam as pontes sozinhas e atacam as torres.</li><li>As vitórias dão troféus. Toca numa carta para a evoluir até ao nível 6.</li><li>Ganha quem derrubar mais torres em 2:30. Se cair o castelo, acaba logo.</li></ul>
+    <ul class="reg"><li>Batalhar procura primeiro outra pessoa. Se não houver ninguém livre, jogas contra o computador. Todas contam para a classificação.</li><li>Arrasta cartas para o teu lado do rio. Cada uma gasta energia.</li><li>As tropas atravessam as pontes sozinhas e atacam as torres.</li><li>As vitórias dão troféus. Toca numa carta para a evoluir até ao nível 6.</li><li>Ganha quem derrubar mais torres em 2:30. Se cair o castelo, acaba logo.</li></ul>
   </div></section>
 </main>
 
@@ -111,7 +112,11 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:800}
 #dic{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--cal);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:8px 14px 6px;font-size:15px;line-height:1.25;text-align:center;pointer-events:none}
 .veu{position:fixed;inset:0;background:rgba(12,16,50,.72);display:grid;place-items:center;padding:16px;z-index:5}
 .cx{width:min(400px,100%);max-height:100%;overflow:auto;background:var(--az);border:5px solid var(--ink);border-radius:22px;padding:22px;display:grid;gap:14px;text-align:center}
-.cx h2{font-size:40px}.cx .alt{width:100%}
+.cx h2{font-size:40px}.cx .alt{width:100%}.lig{margin:-4px auto 2px;min-height:36px;padding:4px 14px 2px;font-size:16px;font-weight:700;color:#dbe7ff;border-radius:10px}.lig b{color:#ffce3a;font-weight:900}.lig i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7f8bb5;margin-right:5px}.lig i.on{background:#5fe07a;box-shadow:0 0 0 3px rgba(95,224,122,.25)}
+.radar{position:relative;width:170px;height:170px;margin:4px auto}.radar i{position:absolute;inset:0;border-radius:50%;border:5px solid var(--sol);opacity:0;animation:radar 2.4s linear infinite}.radar i+i{animation-delay:.8s}.radar i+i+i{animation-delay:1.6s}.radar img{position:absolute;inset:38px;width:94px;height:94px;border-radius:50%;object-fit:cover;border:4px solid var(--ink)}@keyframes radar{0%{transform:scale(.5);opacity:0}25%{opacity:.9}100%{transform:scale(1.08);opacity:0}}@media (prefers-reduced-motion:reduce){.radar i{animation:none;opacity:.5}.radar i+i{display:none}}
+.pts{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--az2);border-radius:14px;padding:8px 14px 5px;text-align:left}.pts b{font-size:34px;line-height:1.1;font-weight:900}.pts span{font-size:16px;line-height:1.25}.pts.sobe b{color:#8dfa88}.pts.desce b{color:#ff9d8f}
+#conv{position:fixed;z-index:6;left:8px;right:8px;top:calc(10px + env(safe-area-inset-top,0px));max-width:440px;margin:auto;display:flex;align-items:center;gap:8px;background:var(--az);border:4px solid var(--ink);border-radius:16px;padding:8px 8px 8px 14px;color:#fff8e8;animation:desce .3s both}#conv[hidden]{display:none}#conv.bat{top:calc(62px + env(safe-area-inset-top,0px))}#conv div{flex:1;min-width:0}#conv b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}#conv span{font-size:14px;line-height:1.25;color:#cfe0ff;display:block}#conv button{min-width:44px;min-height:46px;border-radius:11px;background:var(--sol);color:var(--ink);font-weight:900;font-size:17px;padding:2px 14px 0}#conv button+button{background:var(--ink);padding:0;display:grid;place-items:center}@keyframes desce{from{transform:translateY(-130%)}}
+#riv small{display:block;font-size:12px;font-weight:700;line-height:1.15;opacity:.92}.onome{display:grid;gap:4px;font-size:15px;font-weight:700}.onome input{width:100%;min-height:48px;border-radius:12px;border:3px solid var(--ink);background:var(--cal);color:var(--ink);font:800 18px Grandstander,sans-serif;padding:4px 14px 0;user-select:text;-webkit-user-select:text}.pos.p0{opacity:.6}
 .plf{display:flex;justify-content:center;align-items:center;gap:14px;font-size:44px;line-height:1;font-weight:900}.plf span{width:70px;padding:12px 0 6px;border-radius:14px;border:4px solid var(--ink);background:#2470d8}.plf span+span{background:var(--enc)}
 dd small{font-size:15px;color:#8dfa88;font-weight:800}
 .cx input{width:100%;min-height:48px;border-radius:12px;border:3px solid var(--ink);background:var(--cal);color:var(--ink);font:800 18px Grandstander,sans-serif;padding:4px 14px 0;user-select:text;-webkit-user-select:text}
@@ -151,6 +156,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;text-align:left}d
 </section>
 <section id="vista" hidden aria-label="Ecrã"><header><button id="vv" aria-label="Voltar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="vt"></h1><div id="vr"></div></header><div id="vc"></div></section>
 <button id="tbar" hidden></button>
+<div id="conv" role="status" hidden></div>
 <div class="veu" id="veu" hidden><div class="cx" id="cx" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -158,32 +164,35 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;text-align:left}d
 (() => {
   const SERV = 'wss://ponte-brava-salas.onrender.com' || 'ws://' + location.hostname + ':8787', L = { le: k => { try { return localStorage.getItem(k); } catch { return null; } }, poe: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
   const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', sorte = (n, a) => [...crypto.getRandomValues(new Uint8Array(n))].map(v => a[v % a.length]).join(''), abc = AB.toLowerCase() + '01', limpa = t => String(t || '').toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '').slice(0, 5);
-  let eu = L.le('pontebrava.id'); if (!/^[\w-]{6,40}$/.test(eu || '')) L.poe('pontebrava.id', eu = 'u' + sorte(14, abc));
+  let segredo = L.le('pontebrava.id'); if (!/^[\w-]{6,40}$/.test(segredo || '')) L.poe('pontebrava.id', segredo = 'u' + sorte(14, abc));
+  // os outros só veem um resumo do segredo deste aparelho; é ele que prova ao servidor de quem é cada linha da classificação
+  let eu = ''; const quem = crypto.subtle.digest('SHA-256', new TextEncoder().encode('pr:' + segredo)).then(b => eu = 'v' + [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 15));
   const pedido = limpa(new URLSearchParams(location.search).get('g')), antes = limpa(L.le('pontebrava.g')), g = pedido.length === 5 ? pedido : antes.length === 5 ? antes : sorte(5, AB), url = () => location.origin + location.pathname + '?g=' + g; L.poe('pontebrava.g', g); try { const q = new URLSearchParams(location.search); q.set('g', g); history.replaceState(null, '', location.pathname + '?' + q); } catch { }
   const SITE = window.SITE = { g, url, limpa, chegou: pedido.length === 5 && pedido !== antes, entra(c) { c = limpa(c); if (c.length !== 5) return false; if (c !== g) location.href = location.pathname + '?g=' + c; return true; },
     async convida(nome) { const t = `${nome || 'Um amigo'} desafia-te para uma batalha no Portugal Royale! Abre e entra no grupo ${g}:`; if (navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ title: 'Portugal Royale', text: t, url: url() }); return 'enviado'; } catch (e) { if (e?.name === 'AbortError') return ''; } try { await navigator.clipboard.writeText(t + ' ' + url()); return 'copiado'; } catch { return 'manual'; } } };
   // sala
-  const id = 'p' + sorte(12, abc), k = sorte(20, abc), meu = { peer: id, by: eu, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: {}, updatedAt: 0 }, P = new Map(), hs = [], cs = []; let ws = null, ok = false, vez = 0, sujo = {}, tr = 0, tp = 0, cai = 0, toque = Date.now(), lista = [meu], av = 0;
+  const id = 'p' + sorte(12, abc), k = sorte(20, abc), meu = { peer: id, get by() { return eu; }, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: {}, updatedAt: 0 }, P = new Map(), hs = [], cs = []; let ws = null, ok = false, vez = 0, sujo = {}, tr = 0, tp = 0, cai = 0, toque = Date.now(), lista = [meu], av = 0;
   const avisa = () => { if (av) return; av = setTimeout(() => { av = 0; lista = [meu, ...P.values()]; hs.forEach(h => h({ peers: lista, joined: [], left: [], updated: [] })); }, 0); }, muda = v => { if (ok === v) return; ok = v; SITE.ok = v; cs.forEach(h => h(v)); };
-  const bom = e => e && typeof e === 'object' && !Array.isArray(e) ? e : {}, ponha = (i, by, e, junta) => { const o = P.get(i), p = { ...(junta && o ? o.presence : {}) }; e = bom(e); for (const c in e) if (e[c] === null) delete p[c]; else p[c] = e[c]; P.set(i, { peer: i, by: by || o?.by, isMe: by === eu, sameTab: false, kind: 'viewer', guest: false, presence: p, updatedAt: Date.now() }); };
+  const bom = e => e && typeof e === 'object' && !Array.isArray(e) ? e : {}, ponha = (i, by, e, junta, v) => { const o = P.get(i), p = { ...(junta && o ? o.presence : {}) }; e = bom(e); for (const c in e) if (e[c] === null) delete p[c]; else p[c] = e[c]; P.set(i, { peer: i, by: by || o?.by, isMe: (by || o?.by) === eu, fora: v ? 1 : 0, sameTab: false, kind: 'viewer', guest: false, presence: p, updatedAt: Date.now() }); };
   const solta = () => { tp = 0; if (!ok || ws?.readyState !== 1) return; const c = Object.keys(sujo); if (!c.length) return; const d = {}; for (const q of c) d[q] = q in meu.presence ? meu.presence[q] : null; sujo = {}; ws.send(JSON.stringify({ d })); };
   const parado = () => document.hidden || Date.now() - toque > 12e5, jogo = () => { try { return scr === 'bat' && !!M; } catch { return false; } };
   async function liga() {
-    clearTimeout(tr); if (ws && ws.readyState < 2) return; vez++; SITE.desde = SITE.desde || Date.now(); if (vez > 1 || !liga.ja) { liga.ja = 1; try { await fetch(SERV.replace(/^ws/, 'http') + '/vivo', { cache: 'no-store', signal: AbortSignal.timeout?.(70000) }); } catch { } } if (ws && ws.readyState < 2) return;
+    await quem; clearTimeout(tr); if (ws && ws.readyState < 2) return; vez++; SITE.desde = SITE.desde || Date.now(); if (vez > 1 || !liga.ja) { liga.ja = 1; try { await fetch(SERV.replace(/^ws/, 'http') + '/vivo', { cache: 'no-store', signal: AbortSignal.timeout?.(70000) }); } catch { } } if (ws && ws.readyState < 2) return;
     let w; try { w = ws = new WebSocket(`${SERV}/sala?g=${g}&p=${id}&u=${eu}&k=${k}`); } catch { return depois(); }
     w.onmessage = m => { if (w !== ws) return; let o; try { o = JSON.parse(m.data); } catch { return; }
-      if (o.l) { P.clear(); for (const [i, by, e] of o.l) ponha(i, by, e); vez = 0; clearTimeout(cai); SITE.desde = 0; SITE.cheio = 0; sujo = Object.fromEntries(Object.keys(meu.presence).map(c => [c, 1])); muda(true); solta(); if (R.size) w.send(JSON.stringify({ r: [...R].slice(0, 40) })); } else if (o.f && o.d) ponha(o.f, o.u, o.d, 1); else if (o.x) P.delete(o.x); if (o.r) junta(o.r); avisa(); };
+      if (o.l) { P.clear(); for (const [i, by, e] of o.l) ponha(i, by, e); vez = 0; clearTimeout(cai); SITE.desde = 0; SITE.cheio = 0; for (const c in meu.presence) sujo[c] = 1; muda(true); solta(); const t = [...R].filter(([, e]) => e.a), m = R.get(eu); if (t.length) w.send(JSON.stringify({ r: [...t.filter(x => x[0] === eu), ...t.filter(x => x[0] !== eu)].slice(0, 50).map(([i, { a, ...e }]) => [i, e, a]) })); w.send(JSON.stringify(m ? { eu: segredo, m } : { eu: segredo })); } else if (o.f && o.d) ponha(o.f, o.u, o.d, 1, o.v); if (o.o) { SITE.on = o.o; } if (o.x) P.delete(o.x); if (o.r) junta(o.r); avisa(); };
     w.onclose = e => { if (w !== ws) return; ws = null; if (e.code === 4004) SITE.cheio = 1; clearTimeout(cai); cai = setTimeout(() => { if (!ok) { P.clear(); avisa(); } }, 1500); muda(false); if (!parado() || jogo()) depois(); };
   }
   const depois = () => { clearTimeout(tr); tr = setTimeout(liga, Math.min(9000, 500 * 2 ** Math.min(5, vez)) * (.8 + Math.random() * .4)); };
   for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { toque = Date.now(); if (!ws && !ok) { clearTimeout(tr); tr = setTimeout(liga, 50); } }, { passive: true, capture: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { toque = Date.now(); liga(); } }); addEventListener('online', () => liga()); addEventListener('pagehide', () => ws?.close());
   let fora = 0; setInterval(() => { if (ok && parado() && !jogo()) { if (++fora > 3) { fora = 0; ws?.close(); } } else { fora = 0; if (ok) ws.send('{}'); } }, 20000); // larga o servidor quando ninguém está a olhar
-  const room = { emit: async () => { }, on: () => () => { }, peers: () => lista, connected: () => ok, onPeers: h => { hs.push(h); avisa(); return () => { }; }, onConnection: h => { cs.push(h); setTimeout(() => h(ok), 0); return () => { }; }, presence: async x => { for (const c in x) { if (x[c] === null || x[c] === undefined) { if (!(c in meu.presence)) continue; delete meu.presence[c]; } else meu.presence[c] = JSON.parse(JSON.stringify(x[c])); sujo[c] = 1; } if (!tp) tp = setTimeout(solta, 33); avisa(); } };
-  // tabela do grupo: cada aparelho guarda uma cópia e junta-a às dos outros; fica sempre a pontuação mais alta
-  const KR = 'pontebrava.rk.' + g, R = new Map(), subs = [], linha = e => ({ n: String(e?.n ?? 'Jogador').slice(0, 14), ...Object.fromEntries(['p', 'o', 'c', 't'].map(c => [c, Math.max(0, Math.floor(+e?.[c]) || 0)])) }); try { for (const [i, e] of JSON.parse(L.le(KR) || '[]')) R.set(String(i), linha(e)); } catch { }
-  const foto = () => { const s = { docs: [...R].map(([i, e]) => ({ id: i, data: () => e })) }; subs.forEach(f => f(s)); }, junta = l => { let n = 0; for (const [i, e] of Array.isArray(l) ? l.slice(0, 60) : []) { const q = linha(e), o = R.get(i); if (o && o.p > q.p) continue; R.set(String(i), q); n = 1; } if (n) { L.poe(KR, JSON.stringify([...R].slice(0, 60))); foto(); } };
-  const db = { doc: c => ({ get: async () => ({ exists: false, data: () => null, metadata: { fromCache: false } }), set: async e => { if (!c.startsWith('ranking/')) return; const i = c.slice(8); junta([[i, e]]); if (ok) ws.send(JSON.stringify({ r: [[i, e]] })); } }), collection: () => ({ onSnapshot: f => { subs.push(f); setTimeout(foto, 0); return () => { }; } }) };
-  window.claude = { use: async n => ({ room, db, user: { id: async () => eu, isOwner: async () => false } })[n] ?? null }; liga();
+  const room = { emit: async () => { }, on: () => () => { }, peers: () => lista, connected: () => ok, onPeers: h => { hs.push(h); avisa(); return () => { }; }, onConnection: h => { cs.push(h); setTimeout(() => h(ok), 0); return () => { }; }, presence: async x => { for (const c in x) { if (x[c] === null || x[c] === undefined) { if (!(c in meu.presence)) continue; delete meu.presence[c]; } else { const t = JSON.stringify(x[c]); if (JSON.stringify(meu.presence[c]) === t) continue; meu.presence[c] = JSON.parse(t); } sujo[c] = 1; } if (!tp) tp = setTimeout(solta, 33); avisa(); } };
+  // classificação de todos: o servidor assina cada linha e este aparelho guarda uma cópia, que lhe devolve quando ele volta a acordar
+  const KR = 'pontebrava.liga', R = new Map(), subs = [], linha = e => ({ n: String(e?.n ?? 'Jogador').slice(0, 14), ...Object.fromEntries(['r', 'j', 'v', 'o', 'c', 't'].map(c => [c, Math.max(0, Math.floor(+e?.[c]) || 0)])) }), nossa = i => /^v[0-9a-f]{15}$/.test(i); try { for (const [i, e] of JSON.parse(L.le(KR) || '[]')) if (nossa(i)) R.set(i, { ...linha(e), a: String(e.a || '') }); } catch { }
+  const foto = () => { const s = { docs: [...R].map(([i, e]) => ({ id: i, data: () => e })) }; subs.forEach(f => f(s)); }, guarda = () => { const l = [...R].sort((a, b) => b[1].r - a[1].r).slice(0, 100), m = R.get(eu); if (m && !l.some(x => x[0] === eu)) l.push([eu, m]); L.poe(KR, JSON.stringify(l)); foto(); };
+  const junta = l => { for (const [i, e, a] of Array.isArray(l) ? l.slice(0, 120) : []) if (nossa(i) && a) { const o = R.get(i); if (o && o.j > (+e.j || 0)) continue; R.set(i, { ...linha(e), a: String(a) }); } guarda(); };
+  const db = { doc: c => ({ get: async () => ({ exists: false, data: () => null, metadata: { fromCache: false } }), set: async e => { if (!c.startsWith('ranking/')) return; const q = linha(e); R.set(eu, { ...q, a: '' }); guarda(); if (ok) ws.send(JSON.stringify({ m: q })); } }), collection: () => ({ onSnapshot: f => { subs.push(f); setTimeout(foto, 0); return () => { }; } }) };
+  window.claude = { use: async n => ({ room, db, user: { id: () => quem, isOwner: async () => false } })[n] ?? null }; liga();
 })();
 </script>
 <script>
@@ -1897,7 +1906,7 @@ FX.agua = () => { S(star(10, 60, 34, .14), '#3fb2e2', 7); S(star(10, 38, 22, .14
 const doisD = n => String(n).padStart(2, '0'), hoje = () => { const d = new Date(); return d.getFullYear() + '-' + doisD(d.getMonth() + 1) + '-' + doisD(d.getDate()); };
 const gasto0 = nv => Object.values(nv || {}).reduce((s, n) => s + PRECO.slice(1, n).reduce((a, b) => a + b, 0), 0); // troféus já gastos em evoluções
 const ganha = n => { sv.tro += n; sv.tt += n; };
-const titulo = () => CHEFES.filter(i => sv.camp[i] > 0).length, pontos = () => [sv.tt, sv.vo, sv.tv, titulo()];
+const titulo = () => CHEFES.filter(i => sv.camp[i] > 0).length, pontos = () => [sv.tt, sv.vo, sv.tv, titulo(), sv.pr, sv.jr, sv.vr];
 const aberta = i => i === 0 || sv.camp[i - 1] > 0, proxima = () => { for (let i = 0; i < CAMP.length; i++) if (!sv.camp[i]) return i; return CAMP.length - 1; };
 
 // Missões: 3 por dia, iguais em todos os teus aparelhos porque saem da data. [objetivo, prémio, texto]
@@ -1960,15 +1969,21 @@ function acaoExtra(a) { // botões destes ecrãs; devolve true se tratou
 
 // ---------- Classificação ----------
 const RK = new Map(); let rkDb = null, rkEu = '', rkDono = false, rkT, rkUlt = '';
-const entrada = d => ({ n: String(d?.n || 'Jogador').slice(0, 14), p: Math.max(0, Math.floor(+d?.p || 0)), o: Math.max(0, Math.floor(+d?.o || 0)), c: Math.max(0, Math.floor(+d?.c || 0)), t: clamp(Math.floor(+d?.t || 0), 0, 3) });
-async function rankLiga(db, id, us) { if (rkDb) return; rkDb = db; rkEu = id; try { rkDono = await us.isOwner(); } catch { } try { db.collection('ranking').onSnapshot(s => { RK.clear(); for (const d of s.docs) RK.set(d.id, entrada(d.data())); if (vista === 'rank' && aba === 'tab' && $('veu').hidden) verRank(1); }, () => { }); } catch { } rankMeu(); }
-function rankMeu() { if (!rkDb || !sv.tt) return; clearTimeout(rkT); rkT = setTimeout(() => { const [p, o, c2, t] = pontos(), e = { n: sv.nome || 'Jogador', p, o, c: c2, t }, k = JSON.stringify(e); if (k === rkUlt) return; rkUlt = k; rkDb.doc('ranking/' + rkEu).set(e).catch(() => { }); }, 1500); }
+const entrada = d => ({ n: limpo(d?.n), r: Math.max(0, Math.floor(+d?.r || 0)), j: Math.max(0, Math.floor(+d?.j || 0)), v: Math.max(0, Math.floor(+d?.v || 0)), o: Math.max(0, Math.floor(+d?.o || 0)), c: Math.max(0, Math.floor(+d?.c || 0)), t: clamp(Math.floor(+d?.t || 0), 0, 3) });
+async function rankLiga(db, id, us) { if (rkDb) return; rkDb = db; rkEu = id; try { rkDono = await us.isOwner(); } catch { } try { db.collection('ranking').onSnapshot(s => { RK.clear(); for (const d of s.docs) RK.set(d.id, entrada(d.data())); if (vista === 'rank' && aba === 'tab') rankLista(); else if (scr === 'home') ligaTxt(); }, () => { }); } catch { } rankMeu(); }
+const dePt = (nm, q) => entrada({ n: nm, o: q[1], c: q[2], t: q[3], r: q[4], j: q[5], v: q[6] });
+function rankMeu() { if (!rkDb || !sv.jr) return; clearTimeout(rkT); rkT = setTimeout(() => { const [, o, c2, t, r, j, v] = pontos(), e = { n: sv.nome || 'Jogador', r, j, v, o, c: c2, t }, k = JSON.stringify(e); if (k === rkUlt) return; rkUlt = k; rkDb.doc('ranking/' + rkEu).set(e).catch(() => { }); }, 1500); }
 // quem for dono guarda também os pontos dos convidados que estiverem ligados, porque eles podem não ter permissão para gravar
-const rkV = {}; function rankOutros(all) { if (!rkDono || !rkDb) return; for (const p of all) { const q = p.presence.pt; if (p.isMe || !p.by || !Array.isArray(q) || !(q[0] > 0)) continue; const e = entrada({ n: p.presence.nm, p: q[0], o: q[1], c: q[2], t: q[3] }), k = JSON.stringify(e); if (rkV[p.by]?.k === k || Date.now() - (rkV[p.by]?.t || 0) < 4000) continue; rkV[p.by] = { k, t: Date.now() }; rkDb.doc('ranking/' + p.by).set(e).catch(() => { }); } }
+const rkV = {}; function rankOutros(all) { if (!rkDono || !rkDb) return; for (const p of all) { const q = p.presence.pt; if (p.isMe || !p.by || !Array.isArray(q) || !(q[5] > 0)) continue; const e = dePt(p.presence.nm, q), k = JSON.stringify(e); if (rkV[p.by]?.k === k || Date.now() - (rkV[p.by]?.t || 0) < 4000) continue; rkV[p.by] = { k, t: Date.now() }; rkDb.doc('ranking/' + p.by).set(e).catch(() => { }); } }
 function verRank(fica) {
   $('vr').innerHTML = ''; const abas = `<div class="seg duas"><button data-a="aba-tab" aria-pressed="${aba === 'tab'}">Classificação</button><button data-a="aba-tor" aria-pressed="${aba === 'tor'}">Torneio</button></div>`; $('vt').textContent = aba === 'tab' ? 'Classificação' : 'Torneio'; if (aba === 'tor') { $('vc').innerHTML = `<div class="pag">${abas}<div id="tor"></div></div>`; return torVer(); }
-  const M2 = new Map(RK), [p, o, c2, t] = pontos(), eu = rkEu || 'eu'; M2.set(eu, { n: sv.nome || 'Tu', p, o, c: c2, t }); for (const q of NET.room?.peers() || []) if (!q.isMe && q.kind === 'viewer' && Array.isArray(q.presence.pt)) { const e = entrada({ n: q.presence.nm, p: q.presence.pt[0], o: q.presence.pt[1], c: q.presence.pt[2], t: q.presence.pt[3] }); M2.set(q.by || q.peer, e); }
-  const l = [...M2].sort((a, b) => b[1].p - a[1].p || b[1].o - a[1].o).slice(0, 50); $('vc').innerHTML = `<div class="pag">${abas}<ol class="rank">${l.map(([id, e], i) => `<li class="${id === eu ? 'eu' : ''}"><b class="pos p${i + 1}">${i + 1}</b><div><b>${esc(e.n)}</b><span>${TIT[e.t]}${e.c ? ` · ${e.c} ${e.c > 1 ? 'torneios' : 'torneio'}` : ''}</span></div><div class="num"><b>${e.p}</b><span>${e.o} ${e.o === 1 ? 'duelo ganho' : 'duelos ganhos'}</span></div></li>`).join('')}</ol>${l.length < 2 ? '<p class="peq">Ainda estás sozinho na tabela. Convida amigos para jogarem contigo.</p>' : ''}<p class="peq">Conta todos os troféus que já ganhaste, mesmo os gastos. ${window.SITE ? `Quem está no grupo ${SITE.g}` : 'Quem tem acesso ao jogo'} vê o teu nome e os teus pontos.</p></div>`;
+  $('vc').innerHTML = `<div class="pag">${abas}<label class="onome">O teu nome na tabela<input id="rnome" maxlength="14" autocomplete="off" placeholder="Jogador"></label><div id="rkl"></div><p class="peq">Contam todas as batalhas do botão Batalhar, contra pessoas ou contra o computador, os duelos com amigos e os torneios. Ganhar a quem tem mais pontos vale mais. A campanha e o modo de dois no mesmo aparelho não contam.</p><p class="peq">Todos os jogadores veem o teu nome e os teus pontos.</p></div>`;
+  $('rnome').value = sv.nome; $('rnome').oninput = e => { sv.nome = e.target.value.trim().slice(0, 14); save(); rankLista(); }; rankLista();
+}
+function rankLista() {
+  const n = $('rkl'); if (!n) return; const M2 = new Map([...RK].filter(([, e]) => e.j > 0)), [, o, c2, t, r, j, v] = pontos(), eu = rkEu || 'eu'; for (const q of NET.room?.peers() || []) if (!q.isMe && q.kind === 'viewer' && q.by && q.presence.pt?.[5] > 0) M2.set(q.by, dePt(q.presence.nm, q.presence.pt)); M2.set(eu, { n: sv.nome || 'Tu', r, j, v, o, c: c2, t });
+  const l = [...M2].sort((a, b) => b[1].r - a[1].r || b[1].v - a[1].v || a[1].j - b[1].j), m = l.findIndex(x => x[0] === eu), li = ([id, e], i) => `<li class="${id === eu ? 'eu' : ''}"><b class="pos p${e.j ? i + 1 : 0}">${e.j ? i + 1 : '–'}</b><div><b>${esc(e.n)}</b><span>${TIT[e.t]}${e.c ? ` · ${e.c} ${e.c > 1 ? 'torneios' : 'torneio'}` : ''}</span></div><div class="num"><b>${e.r}</b><span>${e.j ? `${e.v} ${e.v === 1 ? 'vitória' : 'vitórias'} em ${e.j}` : 'ainda sem batalhas'}</span></div></li>`;
+  n.innerHTML = `<ol class="rank">${l.slice(0, 50).map(li).join('')}${m >= 50 ? li(l[m], m) : ''}</ol>${l.length < 2 ? '<p class="peq">És o primeiro da tabela. Os outros aparecem quando jogarem.</p>' : ''}`;
 }
 
 // ---------- Torneio a eliminar. Quem o cria guarda o quadro e partilha-o; os outros seguem-no ----------
@@ -2010,20 +2025,20 @@ function torVer(msg = '') {
 const $ = i => document.getElementById(i), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RIV = { facil: ['Zeferino Broa', 'Tia Albertina'], normal: ['Capitão Sardão', 'Dona Urraca'], dificil: ['Mestra Trovisco', 'Conde Barbaças'] };
 const KEY = 'pontebrava.v1';
-let sv = { deck: START, tro: 0, lv: 'facil', ar: 'prado', som: 1, vm: 7, ve: 8, vis: 0, nv: {}, nome: '', ts: 0, bs: 0, camp: [], dia: null, bm: 0, bo: 0, vc: 0, tt: 0, vo: 0, tv: 0, tf: '', vn: [] }; // ts: última alteração · bs: última versão já sincronizada com a conta
+let sv = { deck: START, tro: 0, lv: 'facil', ar: 'prado', som: 1, vm: 7, ve: 8, vis: 0, nv: {}, nome: '', ts: 0, bs: 0, camp: [], dia: null, bm: 0, bo: 0, vc: 0, tt: 0, vo: 0, tv: 0, tf: '', vn: [], pr: 0, jr: 0, vr: 0, pe: null }; // ts: última alteração · bs: última versão já sincronizada com a conta
 const deckOk = d => Array.isArray(d) && d.length === 8 && new Set(d.filter(k => CB[k])).size === 8;
 // Lê um progresso guardado (deste aparelho ou da conta) e deita fora o que não fizer sentido
 function clean(s) {
   const o = {}; if (!s || typeof s !== 'object') return o;
-  if (deckOk(s.deck)) o.deck = [...s.deck]; for (const k of ['tro', 'vis', 'ts', 'bm', 'bo', 'vc', 'tt', 'vo', 'tv']) if (isFinite(s[k])) o[k] = Math.max(0, Math.floor(s[k])); if (LV[s.lv]) o.lv = s.lv; if (ARENAS[s.ar]) o.ar = s.ar; if (typeof s.nome === 'string') o.nome = s.nome.slice(0, 14);
+  if (deckOk(s.deck)) o.deck = [...s.deck]; for (const k of ['tro', 'vis', 'ts', 'bm', 'bo', 'vc', 'tt', 'vo', 'tv', 'pr', 'jr', 'vr']) if (isFinite(s[k])) o[k] = Math.max(0, Math.floor(s[k])); if (LV[s.lv]) o.lv = s.lv; if (ARENAS[s.ar]) o.ar = s.ar; if (typeof s.nome === 'string') o.nome = s.nome.slice(0, 14);
   o.nv = {}; for (const k of CARDS) { const n = Math.floor(s.nv?.[k.id]); if (n > 1) o.nv[k.id] = Math.min(NMAX, n); }
   if (Array.isArray(s.camp)) o.camp = CAMP.map((_, i) => clamp(Math.floor(+s.camp[i] || 0), 0, 3)); if (typeof s.tf === 'string') o.tf = s.tf.slice(0, 12); const D = s.dia; if (D && /^\d{4}-\d\d-\d\d$/.test(D.d) && Array.isArray(D.m) && D.m.length === 3 && D.m.every(m => MIS[m?.[0]] && (m[0] !== 'carta' || CB[m[3]]))) o.dia = { d: D.d, b: D.b ? 1 : 0, o: D.o ? 1 : 0, m: D.m.map(m => [m[0], clamp(Math.floor(+m[1] || 0), 0, MIS[m[0]][0]), m[2] ? 1 : 0, m[3] || '']) };
   if (o.tt == null && o.tro != null) o.tt = o.tro + gasto0(o.nv); return o;
 }
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { sv = { ...sv, ...clean(s), vm: s.som === 0 ? 0 : isFinite(s.vm) ? clamp(Math.round(s.vm), 0, 10) : 7, ve: s.som === 0 ? 0 : isFinite(s.ve) ? clamp(Math.round(s.ve), 0, 10) : 8, bs: +s.bs || 0, vn: Array.isArray(s.vn) ? s.vn.filter(k => CB[k]) : [] }; if (!sv.ts && (sv.tro || sv.vis)) sv.ts = 1; } } catch { }
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { sv = { ...sv, ...clean(s), vm: s.som === 0 ? 0 : isFinite(s.vm) ? clamp(Math.round(s.vm), 0, 10) : 7, ve: s.som === 0 ? 0 : isFinite(s.ve) ? clamp(Math.round(s.ve), 0, 10) : 8, bs: +s.bs || 0, vn: Array.isArray(s.vn) ? s.vn.filter(k => CB[k]) : [], pe: isFinite(s.pe?.p) && isFinite(s.pe?.t) ? { p: +s.pe.p, t: +s.pe.t } : null }; if (!sv.ts && (sv.tro || sv.vis)) sv.ts = 1; } } catch { }
 let cdoc = null, cT;
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(sv)); } catch { } };
-const push = () => { clearTimeout(cT); cT = setTimeout(() => { if (cdoc) { const { som, vm, ve, bs, vn, ...r } = sv; cdoc.set(r).then(() => { sv.bs = Math.max(sv.bs, r.ts); keep(); }).catch(() => { }); } }, 900); };
+const push = () => { clearTimeout(cT); cT = setTimeout(() => { if (cdoc) { const { som, vm, ve, bs, vn, pe, ...r } = sv; cdoc.set(r).then(() => { sv.bs = Math.max(sv.bs, r.ts); keep(); }).catch(() => { }); } }, 900); };
 const save = () => { sv.ts = Date.now(); keep(); push(); rankMeu(); tell(); };
 const lvl = k => sv.nv[k] || 1;
 let scr = 'home', G = null, pau = 0, V = {}, bg = null, fx = [], shake = 0, endT = 0, now = 0, acc = 0, played = 0;
@@ -2085,7 +2100,7 @@ let swap = null;
 function seg(id, obj, key) { $(id).innerHTML = Object.entries(obj).map(([k, o]) => `<label><input type="radio" name="${id}" id="${id}-${k}" value="${k}" ${sv[key] === k ? 'checked' : ''}>${o.n}</label>`).join(''); $(id).onchange = e => { sv[key] = e.target.value; save(); snd('ui'); if (key === 'ar') hero(1); else dif(); }; }
 const dif = () => { const l = LV[sv.lv]; $('lvd').textContent = `Vale ${l.tro} troféus. Cartas de nível ${l.nv}.`; };
 function menu() {
-  $('nt').textContent = sv.tro; $('med').textContent = swap ? 'Escolhe a que sai' : 'Custo médio ' + (sv.deck.reduce((s, k) => s + CB[k].cost, 0) / 8).toFixed(1).replace('.', ',');
+  $('nt').textContent = sv.tro; ligaTxt(); $('med').textContent = swap ? 'Escolhe a que sai' : 'Custo médio ' + (sv.deck.reduce((s, k) => s + CB[k].cost, 0) / 8).toFixed(1).replace('.', ',');
   $('gd').className = 'grid' + (swap ? ' troca' : ''); $('gd').innerHTML = sv.deck.map(k => cardH(CB[k], `data-k="${k}"`, mark(CB[k]))).join('');
   azulejos();
   $('gr').innerHTML = CARDS.filter(k => !sv.deck.includes(k.id)).sort((a, b) => nova(b.id) - nova(a.id)).map(k => cardH(k, `data-k="${k.id}"`, mark(k))).join('');
@@ -2102,7 +2117,7 @@ function info(id) {
 $('gd').onclick = e => { const k = e.target.closest('.carta')?.dataset.k; if (!k) return; snd('ui'); if (swap) { sv.deck = sv.deck.map(x => x === k ? swap : x); swap = null; save(); menu(); } else info(k); };
 $('gr').onclick = e => { const k = e.target.closest('.carta')?.dataset.k; if (k) { snd('ui'); swap = null; menu(); info(k); } };
 $('rnd').onclick = () => { swap = null; do { sv.deck = shuf(CARDS.map(k => k.id)).slice(0, 8); } while (sv.deck.filter(k => CB[k].sp).length > 2 || !sv.deck.some(k => U[CB[k].u]?.ob)); save(); menu(); snd('ui'); };
-$('go').onclick = () => start();
+$('go').onclick = () => procura(); $('lig').onclick = () => { snd('abre'); aba = 'tab'; ver('rank'); torFaixa(); };
 $('m3').onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) { snd('abre'); if (v === 'rank') aba = TV || !RK.size ? 'tor' : 'tab'; ver(v); torFaixa(); } };
 $('vv').onclick = () => { snd('ui'); ver(''); torFaixa(); hero(1); };
 $('vc').onclick = e => { const l = e.target.closest('[data-l]'), a = e.target.closest('[data-a]')?.dataset.a; if (l) { snd('ui'); nivel(+l.dataset.l); } else if (a) acaoExtra(a); };
@@ -2110,17 +2125,17 @@ $('tbar').onclick = () => { snd('ui'); aba = 'tor'; ver('rank'); torFaixa(); };
 $('bs').onclick = () => { snd('ui'); somBox(); }; altifalante();
 $('ami').onclick = () => { snd('ui'); friends(); };
 $('veu').onclick = e => {
-  const a = e.target.closest('[data-a]')?.dataset.a; if (!a && !(e.target === $('veu') && scr === 'home' && !NET.ch && !NET.inc)) return; snd('ui');
+  const a = e.target.closest('[data-a]')?.dataset.a; if (!a && !(e.target === $('veu') && scr === 'home' && !NET.ch && !NET.inc && !PR.on)) return; snd('ui'); if (a === 'pc') return semGente(); if (a === 'para') return paraProcura();
   if (a === 'convida') { SITE.convida(sv.nome).then(r => { const n = $('cvd'); if (n && r) n.innerHTML = r === 'copiado' ? 'Convite copiado. Cola-o numa mensagem.' : r === 'manual' ? `Envia este endereço: <u class="sel">${SITE.url()}</u>` : 'Convite enviado. Fica com o jogo aberto até a pessoa entrar.'; }); return; } if (a === 'entra') { if (!SITE.entra($('cod').value)) $('cvd').textContent = 'O código tem 5 letras ou números.'; else if (SITE.limpa($('cod').value) === SITE.g) $('cvd').textContent = 'Já estás nesse grupo.'; return; }
   const id = $('cx').dataset.k; if (a && acaoExtra(a)) return;
   if (a === 'evo') { const n = lvl(id); if (n < NMAX && sv.tro >= PRECO[n]) { sv.tro -= PRECO[n]; sv.nv = { ...sv.nv, [id]: n + 1 }; save(); snd('evo'); menu(); info(id); if (!CALM) $('cx').querySelector('.carta').animate([{ transform: 'scale(.8) rotate(-8deg)' }, { transform: 'scale(1.18) rotate(5deg)' }, { transform: 'none' }], 420); } }
-  else if (a === 'duo') { unbox(); NET.open = 0; start(null, 'duo'); } else if (a === 'aceita') accept(); else if (a === 'recusa') refuse(); else if (a === 'cancela') { NET.ch = null; tell({ ch: null }); friends(); } else if (a === 'tor') { unbox(); home(); aba = 'tor'; ver('rank'); } else if (a === 'rev') { const o = M?.opp; unbox(); home(); friends(); if (o) challenge(o); }
+  else if (a === 'duo') { unbox(); NET.open = 0; start(null, 'duo'); } else if (a === 'aceita') accept(); else if (a === 'recusa') refuse(); else if (a === 'cancela') { NET.ch = null; tell({ ch: null, vs: null }); friends(); } else if (a === 'tor') { unbox(); home(); aba = 'tor'; ver('rank'); } else if (a === 'rev') { const o = M?.opp; unbox(); home(); friends(); if (o) challenge(o); }
   else if (a === 'por') { swap = $('cx').dataset.k; unbox(); menu(); $('gd').scrollIntoView({ block: 'center', behavior: CALM ? 'auto' : 'smooth' }); }
   else if (a === 'som') somBox(); else if (a === 'som-ok') { if (scr === 'bat') pause(1); else unbox(); }
   else if (a.startsWith('p-')) challenge(a.slice(2));
-  else if (a === 'cont') { unbox(); pau = 0; } else if (a === 'sair') { unbox(); if (G.over || G.md === 'duo') home(); else { if (M) tell({ q: M.n }); G.over = 1; G.win = 1; done(1); } } else if (a === 'outra') { const d = G?.md, i = G?.cp; unbox(); start(null, d === 'duo' ? 'duo' : 'cpu', i); } else if (a === 'menu') { unbox(); home(); } else { unbox(); NET.open = 0; }
+  else if (a === 'cont') { unbox(); pau = 0; } else if (a === 'sair') { unbox(); if (G.over || G.md === 'duo') home(); else { if (M) tell({ q: M.n }); G.over = 1; G.win = 1; done(1); } } else if (a === 'outra') { const d = G?.md, i = G?.cp; unbox(); if (d !== 'duo' && i == null) { home(); procura(); } else start(null, d === 'duo' ? 'duo' : 'cpu', i); } else if (a === 'menu') { unbox(); home(); } else { unbox(); NET.open = 0; }
 };
-function home() { scr = 'home'; G = null; M = NET.ac = null; pau = 0; prep = 0; tell({ s: null, c: null, ac: null, ch: null }); $('bat').hidden = true; $('home').hidden = false; menu(); hero(1); torFaixa(); torPremio(); if (R3.espera) tres(); }
+function home() { scr = 'home'; G = null; M = NET.ac = null; pau = 0; prep = 0; PR.on = 0; tell({ s: null, c: null, ac: null, ch: null, vs: null, b: null }); PR.b = null; $('bat').hidden = true; $('home').hidden = false; menu(); hero(1); torFaixa(); torPremio(); if (R3.espera) tres(); }
 function pause(f) { if (scr !== 'bat' || !G || G.over && !f) return; pau = M ? 0 : 1; for (const p of P) p.drag = p.gh = null; box(`<h2>${M ? 'Menu' : 'Pausa'}</h2>${M ? '<p>O jogo online continua a correr.</p>' : ''}<button class="big" data-a="cont">Continuar</button><button class="alt" data-a="som">Som</button><button class="alt" data-a="sair">${G.md === 'duo' ? 'Sair' : 'Desistir'}</button>`); }
 
 // ---------- Batalha ----------
@@ -2130,7 +2145,8 @@ function start(G0, md = 'cpu', cp = null) {
   unlock(); swap = null; if (!G0) M = null;
   if (G0) G = G0; else if (md === 'duo') { G = newGame(sv.deck, sv.deck, 'normal', { md, noai: 1 }); G.riv = ''; G.ar = sv.ar; } else if (cp != null) { const k = CAMP[cp]; G = newGame(sv.deck, k.d, k.lv, { nv: [{ ...sv.nv }, k.nv], rg: k.rg || {}, cp }); G.riv = k.riv; G.ar = k.ar; } else { let d; do { d = shuf(CARDS.map(k => k.id)).slice(0, 8); } while (d.filter(k => CB[k].sp).length > 2 || d.filter(k => U[CB[k].u]?.ha).length < 2 || !d.some(k => U[CB[k].u]?.ob)); G = newGame(sv.deck, d, sv.lv, { nv: [{ ...sv.nv }, LV[sv.lv].nv] }); const r = RIV[sv.lv]; G.riv = r[Math.random() * r.length | 0]; G.ar = sv.ar; }
   scr = 'bat'; pau = 0; if (vista) ver(''); $('tbar').hidden = true; $('chefe').hidden = true; for (const p of P) { p.sel = -1; p.drag = p.gh = null; p.key = ''; } fx = []; shake = 0; endT = 0; acc = 0; played = G0 ? 1 : 0;
-  $('home').hidden = true; $('bat').hidden = false; $('bat').className = G.md; $('mao2').hidden = G.md !== 'duo'; tell(); $('riv').textContent = G.riv; $('dic').hidden = !!played; $('dic').textContent = DIC; $('avi').className = ''; hud(); if (R3.on) { prep = 1; V = {}; $('cv').width = 1; $('prep').hidden = false; const q = G; requestAnimationFrame(() => setTimeout(() => { if (G !== q) return; layout(); prep = 0; $('prep').hidden = true; if (!pau) say('Às pontes!'); }, 30)); } else { layout(); if (!pau) say('Às pontes!'); }
+  $('home').hidden = true; $('bat').hidden = false; $('bat').className = G.md; $('mao2').hidden = G.md !== 'duo'; tell(); $('riv').innerHTML = esc(G.riv) + (M ? `<small>${M.or} pontos</small>` : G.md === 'cpu' && cp == null ? '<small>computador</small>' : ''); $('dic').hidden = !!played; $('dic').textContent = PR.sem ? 'Ninguém livre agora: jogas contra o computador.' : DIC; PR.sem = 0; $('avi').className = ''; hud(); if (R3.on) { prep = 1; V = {}; $('cv').width = 1; $('prep').hidden = false; const q = G; requestAnimationFrame(() => setTimeout(() => { if (G !== q) return; layout(); prep = 0; $('prep').hidden = true; if (!pau) say('Às pontes!'); }, M ? 150 : 30)); } // num duelo, primeiro avisa a outra pessoa e só depois prepara o campo, que pode demorar
+  else { layout(); if (!pau) say('Às pontes!'); }
 }
 function layout() {
   if (scr !== 'bat') return hero(1);
@@ -2181,12 +2197,12 @@ EV = (k, o, a, b) => {
 const DIC = 'Arrasta uma carta para o teu lado do rio';
 const fim = w => w === -1 ? 'Empate!' : G.md === 'duo' ? (w ? 'Ganhou o vermelho!' : 'Ganhou o azul!') : w ? 'Derrota!' : 'Vitória!';
 function done(w = G.win, txt = '') {
-  const [a, b] = G.tm, on = G.md === 'host' || G.md === 'guest', duo = G.md === 'duo', cp = G.cp != null; let g = duo ? 0 : w === 0 ? (on ? 40 : cp ? 10 : LV[G.lv].tro) : a.tk * 5, K = null, N = [];
-  if (!G.paid) { G.paid = 1; if (!duo) { if (cp) { K = campanhaFim(w); g += K.g; N.push(...K.t); } N.push(...conta(w)); if (w === 0) { sv.vis++; if (on) sv.vo++; } ganha(g); save(); } }
+  const [a, b] = G.tm, on = G.md === 'host' || G.md === 'guest', duo = G.md === 'duo', cp = G.cp != null; let pt = 0; let g = duo ? 0 : w === 0 ? (on ? 40 : cp ? 10 : LV[G.lv].tro) : a.tk * 5, K = null, N = [];
+  if (!G.paid) { G.paid = 1; if (!duo) { if (cp) { K = campanhaFim(w); g += K.g; N.push(...K.t); } N.push(...conta(w)); if (w === 0) { sv.vis++; if (on) sv.vo++; } ganha(g); G.lug = lugar(); pt = G.pt = pontua(w); save(); } } pt = G.pt;
   if (on && M?.tn >= 0 && TV && w !== -1) { const i = meuI(), m = TV.m[M.tn]; if (m) { tell({ tr: [TV.id, M.tn, w === 0 ? i : m[1] === i ? m[2] : m[1]] }); const fi = M.tn === TV.m.length - 1; N.push(w === 0 ? (fi ? 'Ganhaste a final do torneio!' : 'Passas à fase seguinte do torneio.') : fi ? 'Ficaste em segundo no torneio.' : 'Ficas por aqui no torneio.'); } }
   endT = 0; pau = 1; for (const p of P) p.drag = p.gh = null; $('dic').hidden = true; $('chefe').hidden = true; const up = !duo && sv.deck.some(k => lvl(k) < NMAX && PRECO[lvl(k)] <= sv.tro), tor = on && M?.tn >= 0, seg = cp && w === 0 && G.cp + 1 < CAMP.length;
-  box(`<h2>${fim(w)}</h2>${K && w === 0 ? `<div class="vitE">${EST(K.n, 46)}</div><ul class="estr">${estreQ(G.cp).map((t, i) => `<li>${EST(K.e[i], 20).replace(/(<svg.*?<\/svg>).*<\/span>/s, '$1</span>')}${t}</li>`).join('')}</ul>` : `<div class="plf"><span>${a.tk}</span><span>${b.tk}</span></div>`}${txt ? `<p>${txt}</p>` : ''}${duo ? '' : `<p>${g ? `Ganhaste ${g} troféus. ` : ''}Tens ${sv.tro}.${up ? ' Já podes evoluir uma carta.' : ''}</p>`}${N.map(t => `<p class="novo">${t}</p>`).join('')}${tor ? '<button class="big" data-a="tor">Voltar ao torneio</button>' : seg ? `<button class="big" data-a="nv-${G.cp + 1}">Próxima batalha</button>` : `<button class="big" data-a="${on ? 'rev' : 'outra'}">${on ? 'Pedir desforra' : cp && w ? 'Tentar outra vez' : 'Jogar outra vez'}</button>`}${cp ? '<button class="alt" data-a="mapa">Ver mapa</button>' : ''}${avisos() && N.length ? '<button class="alt" data-a="missoes">Receber prémios</button>' : ''}${tor ? '' : `<button class="alt" data-a="menu">${up ? 'Evoluir cartas' : 'Voltar ao menu'}</button>`}`);
-  if (on) tell({ st: 'menu' });
+  box(`<h2>${fim(w)}</h2>${K && w === 0 ? `<div class="vitE">${EST(K.n, 46)}</div><ul class="estr">${estreQ(G.cp).map((t, i) => `<li>${EST(K.e[i], 20).replace(/(<svg.*?<\/svg>).*<\/span>/s, '$1</span>')}${t}</li>`).join('')}</ul>` : `<div class="plf"><span>${a.tk}</span><span>${b.tk}</span></div>`}${txt ? `<p>${txt}</p>` : ''}${pt == null ? '' : ptsTxt(pt)}${duo ? '' : `<p>${g ? `Ganhaste ${g} troféus. Tens ${sv.tro}.` : `Tens ${sv.tro} troféus.`}${up ? ' Já podes evoluir uma carta.' : ''}</p>`}${N.map(t => `<p class="novo">${t}</p>`).join('')}${tor ? '<button class="big" data-a="tor">Voltar ao torneio</button>' : seg ? `<button class="big" data-a="nv-${G.cp + 1}">Próxima batalha</button>` : `<button class="big" data-a="${on && !M?.pub ? 'rev' : 'outra'}">${on && !M?.pub ? 'Pedir desforra' : cp && w ? 'Tentar outra vez' : 'Jogar outra vez'}</button>`}${cp ? '<button class="alt" data-a="mapa">Ver mapa</button>' : ''}${avisos() && N.length ? '<button class="alt" data-a="missoes">Receber prémios</button>' : ''}${tor ? '' : `<button class="alt" data-a="menu">${up ? 'Evoluir cartas' : 'Voltar ao menu'}</button>`}`);
+  if (on) tell({ st: 'menu' }); if (M) M.ate = Date.now();
 }
 function hud() {
   for (const p of on()) {
@@ -2352,8 +2368,8 @@ addEventListener('pointercancel', e => { const p = P.find(p => p.drag?.id === e.
 for (const t of ['contextmenu', 'dragstart']) $('bat').addEventListener(t, e => e.preventDefault());
 $('bat').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 $('bp').onclick = () => { snd('ui'); pause(); };
-addEventListener('keydown', e => { if (scr !== 'bat') { if (e.key === 'Escape' && !NET.ch && !NET.inc) { if ($('veu').hidden && vista) ver(''); unbox(); NET.open = 0; } return; } if (e.key >= '1' && e.key <= '4' && !busy()) { P[0].sel = P[0].sel === e.key - 1 ? -1 : e.key - 1; P[0].gh = null; } else if (e.key === 'Escape' || e.key === 'p') { if (G.over) return; if (pau || !$('veu').hidden) { unbox(); pau = 0; } else pause(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (scr === 'bat' && !pau && !M) pause(); A.c?.suspend(); } else A.c?.resume().catch(() => { }); if (!document.hidden) cloud(); });
+addEventListener('keydown', e => { if (PR.on) { if (e.key === 'Escape') paraProcura(); return; } if (scr !== 'bat') { if (e.key === 'Escape' && !NET.ch && !NET.inc) { if ($('veu').hidden && vista) ver(''); unbox(); NET.open = 0; } return; } if (e.key >= '1' && e.key <= '4' && !busy()) { P[0].sel = P[0].sel === e.key - 1 ? -1 : e.key - 1; P[0].gh = null; } else if (e.key === 'Escape' || e.key === 'p') { if (G.over) return; if (pau || !$('veu').hidden) { unbox(); pau = 0; } else pause(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (PR.on) paraProcura(); if (scr === 'bat' && !pau && !M) pause(); A.c?.suspend(); } else A.c?.resume().catch(() => { }); if (!document.hidden) cloud(); });
 
 // ---------- Progresso guardado na conta (os outros aparelhos da mesma conta leem-no) ----------
 async function cloud() {
@@ -2362,7 +2378,7 @@ async function cloud() {
     const s = await cloud.d.get(), r = s.exists ? s.data() : null; if (!r && s.metadata?.fromCache) { setTimeout(cloud, 6000); return; }
     const o = clean(r), nova = r && (o.ts || 0) > sv.bs, minha = sv.ts > sv.bs, first = !cdoc;
     if (nova && !minha) sv = { ...sv, ...o, bs: o.ts };
-    else if (nova) { const nv = { ...o.nv }; for (const k in sv.nv) nv[k] = Math.max(nv[k] || 1, sv.nv[k]); sv = { ...sv, nv, tro: Math.max(sv.tro, o.tro || 0), vis: Math.max(sv.vis, o.vis || 0), nome: sv.nome || o.nome || '', ts: Date.now(), bs: o.ts, camp: CAMP.map((_, i) => Math.max(sv.camp[i] || 0, o.camp?.[i] || 0)), dia: o.dia && sv.dia && o.dia.d === sv.dia.d ? { d: o.dia.d, b: Math.max(o.dia.b, sv.dia.b), o: Math.max(o.dia.o, sv.dia.o), m: sv.dia.m.map((m, i) => [m[0], Math.max(m[1], o.dia.m[i][1]), Math.max(m[2], o.dia.m[i][2]), m[3]]) } : o.dia && (!sv.dia || o.dia.d > sv.dia.d) ? o.dia : sv.dia }; if (nova && minha) for (const k of ['bm', 'bo', 'vc', 'tt', 'vo', 'tv']) sv[k] = Math.max(sv[k], o[k] || 0); }
+    else if (nova) { const nv = { ...o.nv }; for (const k in sv.nv) nv[k] = Math.max(nv[k] || 1, sv.nv[k]); sv = { ...sv, nv, tro: Math.max(sv.tro, o.tro || 0), vis: Math.max(sv.vis, o.vis || 0), nome: sv.nome || o.nome || '', ts: Date.now(), bs: o.ts, camp: CAMP.map((_, i) => Math.max(sv.camp[i] || 0, o.camp?.[i] || 0)), dia: o.dia && sv.dia && o.dia.d === sv.dia.d ? { d: o.dia.d, b: Math.max(o.dia.b, sv.dia.b), o: Math.max(o.dia.o, sv.dia.o), m: sv.dia.m.map((m, i) => [m[0], Math.max(m[1], o.dia.m[i][1]), Math.max(m[2], o.dia.m[i][2]), m[3]]) } : o.dia && (!sv.dia || o.dia.d > sv.dia.d) ? o.dia : sv.dia }; if (nova && minha) { for (const k of ['bm', 'bo', 'vc', 'tt', 'vo', 'tv']) sv[k] = Math.max(sv[k], o[k] || 0); if ((o.jr || 0) > sv.jr) for (const k of ['pr', 'jr', 'vr']) sv[k] = o[k] || 0; } }
     cdoc = cloud.d; keep(); if (minha) push();
     if (scr === 'home' && (first || r)) { seg('slv', LV, 'lv'); seg('sar', ARENAS, 'ar'); dif(); if (!swap) menu(); hero(1); if (vista) ver(vista, 1); }
   } catch { }
@@ -2372,34 +2388,36 @@ async function cloud() {
 // Campos: nm nome · st estado · ch desafio · ac aceitação · no recusa · s estado do jogo (host) · c cartas jogadas (convidado) · q desistência · z "saíste"
 const NET = { room: null, me: '', ok: false, no: 0, open: 0, ch: null, inc: null, old: new Set() }; let M = null;
 const esc = t => String(t ?? '').slice(0, 14).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
+// nomes de outras pessoas: sem palavrões, porque qualquer um os pode ver
+const MAUS = /pnenyu|chgn|sbqn|zreqn|pnoenb|cnaryrveb|cvebpn|ohprgn|cbeen|shpx|fuvg|avtt|uvgyre|anmv|pnoebrf|ivnqb/, rot = t => t.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)), limpo = t => { t = String(t ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 14); const q = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0134578@$]/g, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's' })[c]).replace(/[^a-z]/g, ''); return !t || MAUS.test(rot(q)) ? 'Jogador' : t; };
 const tell = (x = {}) => NET.room?.presence({ g: 1, nm: sv.nome || 'Jogador', st: scr === 'bat' && !G?.over ? 'bat' : 'menu', pt: pontos(), ...x }).catch(() => { });
-const peer = id => NET.room?.peers().find(p => p.peer === id), nomeDe = p => p?.presence?.nm || 'Jogador';
+const peer = id => NET.room?.peers().find(p => p.peer === id), nomeDe = p => limpo(p?.presence?.nm);
 async function net() {
   try { const r = await window.claude?.use?.('room'); if (!r) { NET.no = 1; return people(); } NET.room = r; const die = () => { NET.no = 1; NET.room = null; people(); }; r.onPeers(peers, die); r.onConnection(c => { NET.ok = c; people(); }, die); tell(); } catch { NET.no = 1; people(); }
 }
 function friends() {
   NET.open = 1; NET.inc = null;
-  box(`<h2 class="m">Contra um amigo</h2><label>O teu nome<input id="nome" maxlength="14" autocomplete="off" placeholder="Jogador"></label><div class="gente" id="gente"></div><div class="gente"><p>Nos duelos as cartas são todas de nível 1, para ser justo. Ganhar online vale 40 troféus.</p></div>${window.SITE ? `<div class="grupo"><div><span>O teu grupo</span><b>${SITE.g}</b></div><button class="big" data-a="convida">Convidar amigos</button><p id="cvd">Quem abrir o link entra neste grupo, sem conta nem instalação.</p><div class="cod"><input id="cod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Outro código" aria-label="Código de outro grupo"><button data-a="entra">Entrar</button></div></div>` : '<claude-share hidden><button class="alt">Convidar alguém</button></claude-share>'}<div class="ou"><button class="big dois" data-a="duo">Dois neste aparelho</button><p>Pousa-o na mesa, um de cada lado. Fica melhor num tablet.</p></div><button class="alt" data-a="x">Fechar</button>`);
+  box(`<h2 class="m">Contra um amigo</h2><label>O teu nome<input id="nome" maxlength="14" autocomplete="off" placeholder="Jogador"></label><div class="gente" id="gente"></div><div class="gente"><p>Nos duelos as cartas são todas de nível 1, para ser justo. Ganhar online vale 40 troféus e todos contam para a classificação.</p></div>${window.SITE ? `<div class="grupo"><div><span>O teu grupo</span><b>${SITE.g}</b></div><button class="big" data-a="convida">Convidar amigos</button><p id="cvd">Quem abrir o link entra neste grupo, sem conta nem instalação.</p><div class="cod"><input id="cod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Outro código" aria-label="Código de outro grupo"><button data-a="entra">Entrar</button></div></div>` : '<claude-share hidden><button class="alt">Convidar alguém</button></claude-share>'}<div class="ou"><button class="big dois" data-a="duo">Dois neste aparelho</button><p>Pousa-o na mesa, um de cada lado. Fica melhor num tablet.</p></div><button class="alt" data-a="x">Fechar</button>`);
   $('nome').value = sv.nome; $('nome').oninput = e => { sv.nome = e.target.value.trim().slice(0, 14); save(); tell(); }; people();
 }
 function people() {
   const n = $('gente'); if (!NET.open || !n) return;
   if (NET.no) { n.innerHTML = '<p>O jogo online não está disponível aqui. Precisas de ter sessão iniciada no Claude.</p>'; return; }
   if (!NET.ok) { const d = window.SITE && SITE.desde ? Date.now() - SITE.desde : 0; n.innerHTML = `<p>${window.SITE?.cheio ? 'Este grupo está cheio. Só cabem 16 pessoas.' : d > 75000 ? 'Não consigo ligar ao servidor. Vê a tua internet; continuo a tentar.' : d > 4000 ? 'A acordar o servidor. Se ninguém jogou há pouco, demora cerca de um minuto.' : 'A ligar…'}</p>`; if (window.SITE) { clearTimeout(people.t); people.t = setTimeout(people, 2000); } return; }
-  const l = NET.room.peers().filter(p => !p.sameTab && p.kind === 'viewer' && p.presence.g === 1).slice(0, 12);
+  const l = NET.room.peers().filter(p => !p.sameTab && p.kind === 'viewer' && !p.fora && p.presence.g === 1).slice(0, 12);
   n.innerHTML = l.length ? l.map(p => `<div><span>${esc(nomeDe(p))}<small>${p.presence.st === 'bat' ? 'Em batalha' : p.isMe ? 'Outro aparelho teu' : 'Pronto a jogar'}</small></span>${p.presence.st === 'bat' ? '' : `<button data-a="p-${esc2(p.peer)}">Desafiar</button>`}</div>`).join('') : window.SITE ? '<p>Ainda não está cá mais ninguém. Envia o convite e fica com o jogo aberto: quem entrar aparece aqui.</p>' : '<p>Ainda não está cá mais ninguém. Convida a pessoa pelo botão Partilhar do Claude e peçam os dois para abrir o jogo ao mesmo tempo.</p>';
 }
 const esc2 = t => String(t).replace(/[^\w.-]/g, '');
 function challenge(to) {
-  const p = peer(to); if (!p) return people(); NET.open = 0; NET.ch = { to, n: Math.random().toString(36).slice(2, 10), t: Date.now() }; tell({ ch: { to, n: NET.ch.n, d: sv.deck }, ac: null, q: null, z: null });
+  const p = peer(to); if (!p) return people(); NET.open = 0; NET.ch = { to, n: Math.random().toString(36).slice(2, 10), t: Date.now() }; tell({ ch: { to, n: NET.ch.n, d: sv.deck }, vs: to, ac: null, q: null, z: null });
   box(`<h2 class="m">À espera de ${esc(nomeDe(p))}</h2><p>${partida(to) >= 0 ? 'Jogo do torneio. Começa quando a outra pessoa aceitar.' : 'O desafio foi enviado.'}</p><button class="alt" data-a="cancela">Cancelar</button>`);
 }
-function accept() { const i = NET.inc; if (!i) return; NET.inc = null; NET.old.add(i.n); NET.ac = { ...i, t: Date.now() }; tell({ ac: { to: i.from, n: i.n, d: sv.deck }, ch: null, s: null, c: null, q: null, z: null }); box('<h2 class="m">A começar…</h2><button class="alt" data-a="menu">Cancelar</button>'); }
+function accept() { const i = NET.inc; if (!i) return; NET.inc = null; NET.old.add(i.n); NET.ac = { ...i, t: Date.now() }; tell({ ac: { to: i.from, n: i.n, d: sv.deck }, vs: i.from, ch: null, s: null, c: null, q: null, z: null }); if (!PR.on) box('<h2 class="m">A começar…</h2><button class="alt" data-a="menu">Cancelar</button>'); else procuraTxt(); }
 function refuse() { const i = NET.inc; if (i) { NET.old.add(i.n); tell({ no: i.n }); } NET.inc = null; unbox(); if (scr === 'bat' && G?.over) home(); }
 function match(n, opp, host, deck) {
-  M = { n, opp, host, f: 0, seq: 0, q: [], ack: 0, tx: 0, gone: 0, idle: 0, sent: 0, tn: partida(opp) }; NET.ch = NET.ac = NET.inc = null; NET.open = 0; unbox();
-  const g = newGame(sv.deck, deckOk(deck) ? deck : START, 'normal', { md: host ? 'host' : 'guest', noai: 1, rem: host ? 0 : 1 }); if (!host) g.e = [];
-  g.riv = String(nomeDe(peer(opp))).slice(0, 14); g.ar = sv.ar; start(g); pau = 0; played = 0; $('dic').hidden = false; tell(host ? { ch: null, ac: null } : { c: null });
+  M = { n, opp, host, f: 0, seq: 0, q: [], ack: 0, tx: 0, gone: 0, idle: 0, sent: 0, tn: partida(opp), or: clamp(Math.floor(+peer(opp)?.presence.pt?.[4] || 0), 0, 5000), pub: PR.on, okT: Date.now() }; PR.on = 0; PR.b = null; convite(); NET.ch = NET.ac = NET.inc = null; NET.open = 0; unbox();
+  const g = newGame(sv.deck, deckOk(deck) ? deck : START, 'normal', { md: host ? 'host' : 'guest', noai: 1, rem: host ? 0 : 1 }); if (!host) g.e = []; sv.pe = { p: muda(1, M.or, 50), t: Date.now() }; keep();
+  g.riv = nomeDe(peer(opp)); g.ar = sv.ar; start(g); pau = 0; played = 0; $('dic').hidden = false; tell(host ? { ch: null, ac: null, b: null, vs: opp, s: { n, f: ++M.f, a: 0, ...enc(G) } } : { c: null, b: null, vs: opp });
 }
 function peers() {
   const R = NET.room; if (!R) return; const all = R.peers(); NET.me = all.find(p => p.sameTab)?.peer || NET.me; people(); torPeers(all); rankOutros(all);
@@ -2409,11 +2427,12 @@ function peers() {
     else if (o.s?.n === M.n && o.s.f > M.f) { M.f = o.s.f; M.idle = 0; if (o.s.a > M.ack) M.ack = o.s.a; try { dec(G, o.s, M.ack >= M.seq || M.sent > 2); } catch { } }
     if (!G?.over) return;
   }
-  if (NET.ch) { const p = peer(NET.ch.to), o = p?.presence; if (o?.ac?.n === NET.ch.n && o.ac.to === NET.me) return match(NET.ch.n, NET.ch.to, 1, o.ac.d); if (o && o.no === NET.ch.n || !p && Date.now() - NET.ch.t > 4000) { NET.ch = null; tell({ ch: null }); box(`<h2 class="m">Não deu</h2><p>${p ? 'O desafio foi recusado.' : 'A outra pessoa saiu.'}</p><button class="alt" data-a="menu">Fechar</button>`); return; } }
+  if (PR.on && pares(all)) return;
+  if (NET.ch) { const p = peer(NET.ch.to), o = p?.presence; if (o?.ac?.n === NET.ch.n && o.ac.to === NET.me) return match(NET.ch.n, NET.ch.to, 1, o.ac.d); if (o && o.no === NET.ch.n || !p && Date.now() - NET.ch.t > 4000) { NET.ch = null; tell({ ch: null, vs: null }); box(`<h2 class="m">Não deu</h2><p>${p ? 'O desafio foi recusado.' : 'A outra pessoa saiu.'}</p><button class="alt" data-a="menu">Fechar</button>`); return; } }
   if (NET.ac) { const o = peer(NET.ac.from)?.presence; if (o?.s?.n === NET.ac.n) return match(NET.ac.n, NET.ac.from, 0); }
   if (NET.inc && peer(NET.inc.from)?.presence.ch?.n !== NET.inc.n) { NET.inc = null; unbox(); if (scr === 'bat') home(); }
-  if (NET.inc || NET.ac || scr === 'bat' && !(G?.over && pau)) return;
-  for (const p of all) { const h = p.presence.ch; if (p.sameTab || p.kind !== 'viewer' || !h || h.to !== NET.me || typeof h.n !== 'string' || NET.old.has(h.n)) continue; let both = 0; if (NET.ch) { if (NET.ch.to !== p.peer || NET.me < p.peer) continue; NET.ch = null; both = 1; } NET.inc = { from: p.peer, n: h.n }; NET.open = 0; if (both) return accept(); snd('toq'); box(`<h2 class="m">${esc(nomeDe(p))} desafia-te!</h2>${partida(p.peer) >= 0 ? '<p>Jogo do torneio.</p>' : ''}<button class="big" data-a="aceita">Aceitar</button><button class="alt" data-a="recusa">Recusar</button>`); return; }
+  if (PR.on || NET.inc || NET.ac || scr === 'bat' && !(G?.over && pau)) return;
+  for (const p of all) { const h = p.presence.ch; if (p.sameTab || p.kind !== 'viewer' || !h || h.to !== NET.me || typeof h.n !== 'string' || NET.old.has(h.n) || h.r || p.fora) continue; let both = 0; if (NET.ch) { if (NET.ch.to !== p.peer || NET.me < p.peer) continue; NET.ch = null; both = 1; } NET.inc = { from: p.peer, n: h.n }; NET.open = 0; if (both) return accept(); snd('toq'); box(`<h2 class="m">${esc(nomeDe(p))} desafia-te!</h2>${partida(p.peer) >= 0 ? '<p>Jogo do torneio.</p>' : ''}<button class="big" data-a="aceita">Aceitar</button><button class="alt" data-a="recusa">Recusar</button>`); return; }
 }
 // convidado: pede ao host para largar a carta e mostra-a logo, em transparência
 function order(i, at) {
@@ -2422,12 +2441,67 @@ function order(i, at) {
 }
 function quit(t) { if (!G || G.over) return; G.over = 1; G.win = 0; done(0, t); }
 function sync(dt) {
-  if (!NET.room) { M.idle += dt; if (M.idle > 12 && !G.over) { G.over = 1; G.win = -1; done(-1, 'A ligação caiu.'); } return; }
+  if (!NET.room) { M.idle += dt; if (M.idle > 12 && !G.over) { G.over = 1; G.win = -1; G.nula = 1; done(-1, 'A ligação caiu. Esta partida não conta.'); } return; }
   M.idle += dt; M.sent += dt; M.gone = peer(M.opp) ? 0 : M.gone + dt;
   if (M.host) { M.tx -= dt; if (M.tx <= 0 && M.fin !== 1) { M.tx = .08; if (G.over) M.fin = 1; M.f++; tell({ s: { n: M.n, f: M.f, a: M.seq, ...enc(G) } }); } }
-  if (G.over) return; const lost = M.host ? M.gone : Math.max(M.gone, M.idle); if (lost > 2.5 !== !!M.warn) { M.warn = lost > 2.5; $('dic').textContent = M.warn ? `À espera de ${G.riv}…` : DIC; $('dic').hidden = !M.warn && !!played; }
-  if (lost > 15) { tell({ z: M.n }); quit('O adversário perdeu a ligação.'); }
+  if (G.over) return; const op = peer(M.opp)?.presence; // a outra pessoa entrou mesmo na batalha? ainda cá está?
+  if (NET.ok && (op || !M.visto)) { if (op?.vs === NET.me) { M.larga = 0; if (op.st === 'bat') M.visto = 1; } else M.larga = (M.larga || 0) + dt; if (!M.visto) M.esp = (M.esp || 0) + dt; if (!M.visto && (M.esp > 20 || M.larga > 5)) { G.over = 1; G.win = -1; G.nula = 1; tell({ z: M.n }); return done(-1, 'O adversário não chegou a entrar. Esta partida não conta.'); } if (M.visto && M.larga > 5) { tell({ z: M.n }); return quit('O adversário desistiu.'); } }
+  const lost = M.host ? M.gone : Math.max(M.gone, M.idle); if (lost > 2.5 !== !!M.warn) { M.warn = lost > 2.5; $('dic').textContent = M.warn ? `À espera de ${G.riv}…` : DIC; $('dic').hidden = !M.warn && !!played; }
+  if (!NET.ok) M.okT = Date.now(); if (sv.pe && Date.now() - sv.pe.t > 5000) { sv.pe.t = Date.now(); keep(); }
+  if (lost > 15 && Date.now() - M.okT > 8000) { tell({ z: M.n }); quit('O adversário perdeu a ligação.'); } else if (lost > 45) { G.over = 1; G.win = -1; G.nula = 1; done(-1, 'A ligação caiu. Esta partida não conta.'); } // quem ficou sem internet não ganha por isso
 }
+
+// ---------- Batalhar: primeiro uma pessoa, só depois o computador. Todas estas partidas mexem nos pontos ----------
+// Presença b: 1 à procura · 2 livre no menu · 3 a jogar contra o computador, mas disponível · nada: ocupado
+const PR = { on: 0, b: null, t0: 0, ok: 0, volta: null, alvo: '', quem: '', mudo: 0, ult: 0, conv: null, sem: 0, desde: new Map(), nao: new Map() }, FORCA = { facil: 0, normal: 300, dificil: 600, mestre: 900 };
+// Quanto valem os pontos: ganhar a quem tem mais vale mais; perder com quem tem menos custa mais
+function muda(w, outro, k) { const E = 1 / (1 + 10 ** ((outro - sv.pr) / 400)); return w === 0 ? Math.max(1, Math.round(k * 1.2 * (1 - E))) : w === 1 ? -Math.round(k * E) : Math.round(k * (.5 - E)); }
+function pontua(w) { // devolve o que mudou, ou null se a batalha não conta para a tabela
+  const on = G.md === 'host' || G.md === 'guest'; if (on) sv.pe = null; if (G.cp != null || G.md === 'duo' || G.nula) return null;
+  const a = sv.pr; sv.pr = Math.max(0, a + (on ? muda(w, M?.or || 0, 50) : muda(w, FORCA[G.lv], 32))); sv.jr++; if (w === 0) sv.vr++; return sv.pr - a;
+}
+const lugar = () => { if (!sv.jr) return 0; let n = 1; for (const [i, e] of RK) if (i !== rkEu && e.j && e.r > sv.pr) n++; return n; };
+const ptsTxt = d => { const l = lugar(), a = G.lug; return `<p class="pts ${d > 0 ? 'sobe' : d < 0 ? 'desce' : ''}"><b>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)}</b><span>${sv.pr} pontos · ${l}.º lugar${a && l < a ? ', subiste ' + (a - l) : a && l > a ? ', desceste ' + (l - a) : ''}</span></p>`; };
+const ligados = () => window.SITE ? Math.max(0, (SITE.on || 1) - 1) : new Set((NET.room?.peers() || []).filter(p => !p.sameTab && p.kind === 'viewer').map(p => p.peer)).size;
+function ligaTxt() { const n = $('lig'), l = lugar(), o = NET.ok ? ligados() : 0; n.innerHTML = `<b>${sv.pr} pontos</b>${l ? ` · ${l}.º lugar` : ''}${NET.ok ? ` · <i class="${o ? 'on' : ''}"></i>${o ? o + (o > 1 ? ' pessoas ligadas' : ' pessoa ligada') : 'mais ninguém ligado'}` : ''}`; }
+function desertor() { // fechou o jogo a meio de um duelo: conta como derrota, assim que for certo que esse duelo acabou
+  const p = sv.pe; if (!p) return; const t = 25000 - (Date.now() - p.t); if (t > 0) { setTimeout(() => { try { const q = JSON.parse(localStorage.getItem(KEY))?.pe; if (!M && sv.pe && q && q.t === p.t) desertor(); else if (!M) sv.pe = q || null; } catch { } }, t + 500); return; }
+  const a = sv.pr; sv.pr = Math.max(0, a + p.p); sv.jr++; sv.pe = null; save(); if (scr === 'home') { menu(); if ($('veu').hidden) box(`<h2 class="m">Saíste a meio</h2><p>O último duelo ficou por acabar e contou como derrota${a > sv.pr ? `: menos ${a - sv.pr} pontos` : ''}.</p><button class="alt" data-a="x">Fechar</button>`); }
+}
+const livre = () => document.hidden || NET.ch || NET.ac || NET.inc || Date.now() < PR.mudo || TV && TV.e !== 'fim' ? null : scr === 'home' ? 2 : scr === 'bat' && G?.md === 'cpu' && G.cp == null && !G.over && !pau ? 3 : null;
+function procura(alvo = '') {
+  unlock(); convite(); if (NET.no || !NET.room) return start(); PR.on = 1; PR.t0 = Date.now(); PR.ok = NET.ok ? PR.t0 : 0; PR.quem = ''; PR.alvo = alvo; PR.volta = scr === 'bat' && G && !G.over ? G : null; if (PR.volta) pau = 1; NET.open = 0; NET.ch = NET.ac = NET.inc = null; PR.b = 1; tell({ b: 1, ch: null, ac: null, vs: null });
+  box(`<h2 class="m" id="prh"></h2><div class="radar" aria-hidden="true"><i></i><i></i><i></i><img src="${ICO.taca || ''}" alt=""></div><p id="prt" aria-live="polite"></p><button class="big" data-a="pc">${PR.volta ? 'Voltar à batalha' : 'Contra o computador'}</button><button class="alt" data-a="para" ${PR.volta ? 'hidden' : ''}>Cancelar</button>`); procuraTxt(); peers();
+}
+const aVista = () => NET.room ? NET.room.peers().filter(p => !p.sameTab && !p.isMe && p.kind === 'viewer' && p.presence.b > 0) : [];
+function procuraTxt() {
+  const h = $('prh'), t = $('prt'); if (!h || !t) return; const n = aVista().length, o = NET.ac ? peer(NET.ac.from) : NET.ch ? peer(NET.ch.to) : null, set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
+  set(h, NET.ac ? 'Encontrámos alguém!' : 'À procura de adversário'); set(t, NET.ac || o && Date.now() - PR.t0 > 800 ? `Vais jogar contra ${nomeDe(o)}.` : !NET.ok ? 'A ligar ao servidor…' : n ? (n > 1 ? `Há ${n} pessoas livres. Já foram chamadas.` : 'Há uma pessoa livre. Já foi chamada.') : 'Ainda não há mais ninguém livre.');
+}
+function paraProcura() { const v = PR.volta; PR.on = 0; PR.volta = null; NET.ch = NET.ac = null; PR.b = null; tell({ b: null, ch: null, ac: null, vs: null }); unbox(); if (v && G === v) pau = 0; }
+function semGente() { const v = PR.volta; paraProcura(); if (v) { say('De volta!'); return; } if (scr !== 'bat') { PR.sem = 1; start(); } }
+// Emparelhar: entre duas pessoas à procura, desafia a que tem o código menor e a outra aceita logo. Devolve 1 se a batalha começou
+function pares(all) {
+  const agora = Date.now();
+  if (NET.ac) { const o = peer(NET.ac.from)?.presence; if (o?.s?.n === NET.ac.n) { match(NET.ac.n, NET.ac.from, 0); return 1; } if (!o || agora - NET.ac.t > 12000 || o.vs !== NET.me && agora - NET.ac.t > 3000) { NET.ac = null; tell({ ac: null, vs: null }); } else return 0; }
+  if (NET.ch) { const p = peer(NET.ch.to), o = p?.presence; if (o?.ac?.n === NET.ch.n && o.ac.to === NET.me) { match(NET.ch.n, NET.ch.to, 1, o.ac.d); return 1; } if (!o || agora - NET.ch.t > 5000 || o.b !== 1 && agora - NET.ch.t > 1500) { PR.nao.set(NET.ch.to, agora); NET.ch = null; tell({ ch: null, vs: null }); } }
+  for (const p of all) { const h = p.presence.ch; if (p.sameTab || p.isMe || p.kind !== 'viewer' || !h || h.to !== NET.me || typeof h.n !== 'string' || NET.old.has(h.n) || p.fora && !h.r || NET.ch) continue; NET.inc = { from: p.peer, n: h.n }; accept(); return 0; }
+  if (NET.ch) return 0; const c = all.filter(p => !p.sameTab && !p.isMe && p.kind === 'viewer' && p.presence.b === 1 && NET.me < p.peer && agora - (PR.nao.get(p.peer) || 0) > 4000).sort((a, b) => (b.peer === PR.alvo) - (a.peer === PR.alvo) || Math.abs((a.presence.pt?.[4] || 0) - sv.pr) - Math.abs((b.presence.pt?.[4] || 0) - sv.pr))[0];
+  if (c) { NET.ch = { to: c.peer, n: Math.random().toString(36).slice(2, 10), t: agora, r: 1 }; tell({ ch: { to: c.peer, n: NET.ch.n, d: sv.deck, r: 1 }, vs: c.peer, ac: null, q: null, z: null }); } return 0;
+}
+// Convite discreto para quem está livre: aparece em cima, não tapa a batalha nem rouba o comando
+function convite(p) {
+  const n = $('conv'); if (!p) { PR.conv = null; n.hidden = true; return; } PR.conv = p.peer; PR.ult = Date.now(); n.innerHTML = `<div><b>${esc(nomeDe(p))} quer jogar</b><span>${Math.floor(+p.presence.pt?.[4] || 0)} pontos${scr === 'bat' ? ' · a batalha atual fica sem efeito' : ''}</span></div><button data-c="sim">Jogar</button><button data-c="nao" aria-label="Agora não"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff8e8" stroke-width="4" stroke-linecap="round"/></svg></button>`; n.className = scr === 'bat' ? 'bat' : ''; n.hidden = false; snd('toq');
+}
+$('conv').onclick = e => { const c2 = e.target.closest('[data-c]')?.dataset.c; if (!c2) return; snd('ui'); const a = PR.conv; convite(); if (c2 === 'sim') { if (vista) ver(''); unbox(); procura(a); } else PR.mudo = Date.now() + 6e5; };
+setInterval(() => {
+  if (!NET.room) return; const t = Date.now();
+  if (PR.on) { if (NET.ok && !PR.ok) PR.ok = t; peers(); if (!PR.on) return; procuraTxt(); const n = aVista().length, lim = !PR.ok ? t - PR.t0 > 6000 : t - PR.ok > (n ? 14000 : 4000); if (lim && !NET.ac && !(NET.ch && t - NET.ch.t < 3000)) semGente(); return; }
+  const b = livre(); if (b !== PR.b) { PR.b = b; tell({ b }); } if (scr === 'home' && !vista) ligaTxt();
+  const q = NET.room.peers().filter(p => !p.sameTab && !p.isMe && p.kind === 'viewer' && p.presence.b === 1); for (const i of PR.desde.keys()) if (!q.some(p => p.peer === i)) PR.desde.delete(i); for (const p of q) if (!PR.desde.has(p.peer)) PR.desde.set(p.peer, t);
+  if (PR.conv) { if (!b || !q.some(p => p.peer === PR.conv)) convite(); return; } if (!b || b === 2 && !$('veu').hidden || t - PR.ult < 30000 || b === 3 && G.t < 2) return; const p = q.find(p => t - PR.desde.get(p.peer) > 1600); if (p) convite(p);
+}, 700);
+setTimeout(desertor, 1200);
 
 // ---------- Cena do menu ----------
 let hb = null, hv = {};
