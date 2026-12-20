@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExploreXS</title>
+<meta name="description" content="Explorador não oficial da placa-mãe da Xbox Series S: componentes, tensões, medições, avarias e datasheets. Funciona sem internet.">
+<meta name="theme-color" content="#2f7a4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ExploreXS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d100f);--ink:light-dark(#121614,#e8edea);--mut:light-dark(#56615c,#9ba8a2);--line:light-dark(#dfe5e1,#27302c);--soft:light-dark(#f1f5f2,#151a18);--pcb:#2f7a4e;--pcbs:light-dark(#e4f1e9,#12241a);--acc:#ff5a1f;--v12:#e0453b;--v5:#ef8a1f;--v33:#d9b21f;--v25:#8cb83a;--v18:#22a99a;--v135:#3b7ff0;--vcore:#7a5cf5;--vac:#6b7280}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,38px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.conf{display:inline-block;padding:1px 8px;border-radius:6px;font-size:13px;border:1px solid var(--line);background:var(--soft);white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--pcb);color:#fff;padding-block:18px 0}
+.navbar{position:sticky;top:0;z-index:5;background:var(--pcb);padding-inline:max(5vw,16px)}
+.nav{scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav a[aria-current]{background:var(--pcbs);color:var(--ink)}
+main>section{background:var(--pcbs);min-height:70vh}
+main>section[hidden]{display:none}
+@media(max-width:600px){.top{padding-block:12px 0}.top h1{font-size:30px}.top p{display:none}.band{padding-block:18px}.navbar{padding-inline:6px}.navbar .nav{padding-top:8px;gap:0}.navbar .nav a{flex:1 0 auto;text-align:center;padding:10px 6px;font-size:14px}h2{font-size:24px}}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+.top h1{font-size:clamp(36px,6vw,52px);letter-spacing:-.01em}
+.top p{margin:4px 0 0;max-width:60ch;color:#e3f2e9}
+.nav{display:flex;gap:4px;overflow-x:auto;padding-block:10px 0;max-width:1240px;margin:0 auto}
+.nav a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+.nav a:hover{background:#ffffff22}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <div>
+      <h1>ExploreXS</h1>
+      <p>A placa-mãe da Xbox Series S por dentro: componentes, tensões e o caminho da energia, da tomada a cada chip.</p>
+    </div>
+  </div>
+</header>
+<div class="navbar"><nav class="nav" aria-label="Secções">
+  <a href="#mapa">Placa</a><a href="#energia">Energia</a><a href="#medir">Medir</a><a href="#diagnostico">Avarias</a><a href="#componentes">Peças</a><a href="#fontes">Info</a>
+</nav></div>
+
+<style>
+#mapa{background:var(--pcbs)}
+.viewer{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:880px){.viewer{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;padding:10px 16px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600}
+.tog[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.stage{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px}
+.stage svg.board{display:block;width:100%;height:auto;color:#111}
+.hs rect{fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer;rx:4}
+.hs g:hover rect{stroke:#ffffffcc;fill:#ffffff22}
+.hs g.on rect{stroke:var(--acc);fill:#ff5a1f33;stroke-width:4}
+.ov rect{pointer-events:none;opacity:0;transition:opacity .2s}
+.energy .ov rect{opacity:.62}
+.legend{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend.show{display:flex}
+.sw{position:relative}
+.sbox{position:relative}
+.stage.zm{max-height:min(70vh,620px);overflow:auto;overscroll-behavior:contain}
+.zctl{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+.zctl button{width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--ink);backdrop-filter:blur(4px)}
+.zctl button:disabled{opacity:.35;cursor:default}
+.lch{border:2px solid transparent;background:none;border-radius:99px;padding:2px;min-height:44px;display:inline-flex;align-items:center}
+.lch[aria-pressed=true]{border-color:var(--ink)}
+.legend.on .lch[aria-pressed=false]{opacity:.45}
+.legend .lt{color:var(--mut);font-size:14px;align-self:center;margin-right:2px}
+.lmatch{display:none;margin-top:6px;font-size:14px}
+.lmatch.show{display:block}
+.lmatch .lks{display:flex;flex-wrap:wrap;gap:0 14px}
+.ov rect.dim{opacity:0!important}
+.energy.f .ov rect{opacity:0}
+.energy.f .ov rect.m{opacity:.85}
+.energy.f .ov rect.dim{opacity:.5!important}
+.fbar{display:none}
+body.lock{overflow:hidden}
+.sw.full{position:fixed;inset:0;z-index:50;background:var(--pcbs);padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.sw.full .bar{margin:0}
+.sw.full .sbox{flex:1;min-height:220px;display:flex}
+.sw.full .stage{flex:1;overflow:auto;display:flex;flex-direction:column;overscroll-behavior:contain}
+.sw.full .stage>div{margin-block:auto}
+.sw.full .legend,.sw.full #simp{margin-top:0}
+.sw.full .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-height:48px}
+.fbar b{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px}
+.fbar .lk{margin-left:auto}
+@media (max-height:520px) and (orientation:landscape){
+ .sw.full{display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:repeat(5,auto) 1fr;align-content:start}
+ .sw.full .sbox{grid-column:1;grid-row:1/7;min-height:0}
+ .sw.full .bar{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch}
+ .sw.full .bar .seg button{flex:1}
+ .sw.full .legend{grid-column:2;grid-row:2}
+ .sw.full .lmatch{grid-column:2;grid-row:3}
+ .sw.full #simp{grid-column:2;grid-row:4;padding:10px}
+ .sw.full #simp h3{font-size:18px}
+ .sw.full .fbar{grid-column:2;grid-row:5}
+}
+.hint{color:var(--mut);font-size:14px;margin:8px 2px 0}
+@media(max-width:600px){.stage{overflow-x:auto}.stage svg.board{min-width:640px}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:26px;margin-bottom:6px}
+.card .ref{color:var(--mut);font-size:14px;margin:0 0 12px}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:14px 0 0}
+.card dt{color:var(--mut);font-size:14px}
+.card dd{margin:0}
+.card .fn{margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.srcs{margin-top:12px;font-size:14px;color:var(--mut)}
+.srcs a{color:inherit}
+.sim .ov rect{opacity:0}
+.sim .ov rect.lit{opacity:.72;animation:glow 1.3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:.85}}
+.energy .ov rect.nr{opacity:0}
+#simp{display:none;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
+#simp.show{display:block}
+#simp h3{font-size:22px;margin:0 0 4px}
+#simp p{margin:0 0 10px}
+.sctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sctl button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.pins{width:100%;margin-top:14px;font-size:14px}
+.pins th,.pins td{padding:6px 8px}
+.pins caption{text-align:left;font-weight:600;padding:0 0 6px;font-family:"Space Grotesk",Inter,sans-serif;font-size:17px}
+</style>
+<main>
+<section id="mapa" class="band">
+  <div class="wrap viewer">
+    <div>
+    <div id="sw" class="sw">
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Face da placa">
+          <button id="bF" aria-pressed="true">Frente</button>
+          <button id="bB" aria-pressed="false">Verso</button>
+        </div>
+        <button id="bE" class="tog" aria-pressed="false">Ver tensões</button>
+        <button id="bS" class="tog" aria-pressed="false">Simular arranque</button>
+      </div>
+      <div class="sbox">
+        <div id="stage" class="stage">
+          <div id="fF"><svg xmlns='http://www.w3.org/2000/svg' class='board' role='group' aria-label='Desenho da frente da placa-mãe' viewBox='0 0 600 340' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><desc>Vista de cima da placa-mãe da Xbox Series S do lado do dissipador, já sem ele: placa verde com degrau no canto, furos com anel de cobre, pistas, componentes SMD, ranhura CFexpress com massa térmica azul, porta HDMI, duas portas USB 3 traseiras, porta Ethernet, pontos de teste, southbridge, flash SPI, bobinas, condensadores de polímero, VRMs dos dois lados, chapa metálica com massa térmica, quatro chips GDDR6 por baixo da chapa, SoC com o die e condensadores, faixa de cobre, ficha do painel frontal, entrada de 12 V J11, ficha branca da ventoinha J24, ficha da placa Wi-Fi, ficha preta na borda, porta USB frontal</desc><g id='placa'><path d='M10 64 H130 V30 H560 Q590 30 590 60 V318 Q590 330 578 330 H22 Q10 330 10 318 Z' fill='#2F7A4E'/><rect x='13' y='96' width='9' height='14' fill='#D9894F' stroke='none'/><rect x='13' y='196' width='9' height='14' fill='#D9894F' stroke='none'/><path d='M224 199 H243 M224 186 H236 V140 M161 205 H140 V232 M138 254 V236 M250 64 V92 M315 56 V90 M369 56 V90 M424 58 V86 M260 255 H275 V213 M291 127 H311 M291 151 H311 M291 175 H311 M291 199 H311 M520 122 H511 M520 170 H511 M198 282 V300 H236' stroke='#88C9A1' stroke-width='1.2'/><circle cx='114' cy='77' r='7' fill='#D9894F'/><circle cx='114' cy='77' r='3' fill='#F2EFE6' stroke='none'/><circle cx='242' cy='152' r='7' fill='#D9894F'/><circle cx='242' cy='152' r='3' fill='#F2EFE6' stroke='none'/><circle cx='238' cy='308' r='7' fill='#D9894F'/><circle cx='238' cy='308' r='3' fill='#F2EFE6' stroke='none'/><circle cx='506' cy='41' r='7' fill='#D9894F'/><circle cx='506' cy='41' r='3' fill='#F2EFE6' stroke='none'/><circle cx='568' cy='194' r='7' fill='#D9894F'/><circle cx='568' cy='194' r='3' fill='#F2EFE6' stroke='none'/><circle cx='546' cy='305' r='7' fill='#D9894F'/><circle cx='546' cy='305' r='3' fill='#F2EFE6' stroke='none'/><circle cx='25' cy='82' r='7' fill='#D9894F'/><circle cx='25' cy='82' r='3' fill='#F2EFE6' stroke='none'/><rect x='226.6' y='67.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='234.0' y='69.4' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='245.7' y='69.5' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='266.1' y='72.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='38.8' y='78.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='47.3' y='79.0' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='303.3' y='79.0' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='115.7' y='93.7' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='126.3' y='91.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='139.3' y='89.3' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='158.7' y='92.7' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='170.0' y='93.8' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='183.5' y='94.4' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='191.7' y='89.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='292.7' y='94.8' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='26.4' y='103.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='35.3' y='104.1' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='58.3' y='101.6' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='73.6' y='101.6' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='84.8' y='101.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='94.6' y='101.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='107.0' y='100.2' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='115.0' y='105.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='127.9' y='102.6' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='172.2' y='104.0' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='179.1' y='101.6' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='212.3' y='101.1' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='223.2' y='103.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='234.6' y='100.5' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='281.3' y='103.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='28.1' y='115.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='40.8' y='113.3' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='50.1' y='113.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='61.8' y='115.5' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='91.4' y='114.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='113.2' y='114.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='126.4' y='111.1' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='180.7' y='112.6' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='189.5' y='115.5' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='212.4' y='116.4' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='29.5' y='127.6' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='37.5' y='125.7' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='46.8' y='124.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='58.6' y='125.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='71.9' y='122.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='84.4' y='128.0' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='91.0' y='125.3' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='106.3' y='126.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='113.6' y='126.5' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='169.8' y='125.5' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='194.1' y='127.8' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='222.5' y='126.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='25.8' y='133.1' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='36.4' y='135.5' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='48.5' y='137.1' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='57.4' y='136.0' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='69.3' y='137.6' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='158.3' y='135.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='181.4' y='137.6' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='189.5' y='137.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='202.2' y='138.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='18.5' y='148.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='25.8' y='148.2' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='37.2' y='148.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='47.2' y='148.5' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='60.3' y='145.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='68.5' y='144.6' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='116.4' y='145.2' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='124.1' y='144.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='161.0' y='149.5' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='168.8' y='144.7' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='180.2' y='149.2' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='201.3' y='146.2' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='258.8' y='144.5' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='27.7' y='157.2' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='36.0' y='155.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='47.8' y='160.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='146.9' y='157.3' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='158.5' y='158.5' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='202.4' y='155.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='259.2' y='155.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='25.0' y='170.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='38.2' y='169.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='50.1' y='171.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='116.5' y='167.3' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='128.4' y='166.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='137.4' y='167.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='37.6' y='181.7' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='46.5' y='180.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='62.7' y='181.5' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='128.6' y='179.1' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='137.9' y='177.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='27.8' y='190.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='37.5' y='191.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='58.4' y='190.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='68.2' y='191.5' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='27.8' y='204.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='40.9' y='200.1' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='48.1' y='199.3' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='71.5' y='199.7' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='28.4' y='211.0' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='40.0' y='212.2' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='72.9' y='210.6' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='147.4' y='213.3' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='25.7' y='235.5' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='35.3' y='238.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='46.9' y='235.6' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='80.7' y='232.6' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='91.5' y='232.2' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='138.2' y='232.5' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='277.5' y='237.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='25.8' y='247.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='35.7' y='248.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='51.4' y='247.0' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='61.5' y='248.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='79.3' y='247.4' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='92.0' y='243.8' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='106.0' y='246.2' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='149.9' y='246.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='216.6' y='248.8' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='269.7' y='244.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='277.6' y='247.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='290.8' y='244.4' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='299.3' y='243.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='27.4' y='258.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='46.2' y='259.8' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='84.9' y='255.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='95.7' y='259.6' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='101.7' y='255.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='205.6' y='256.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='212.7' y='255.5' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='236.4' y='257.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='278.4' y='257.3' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='28.4' y='265.9' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='71.8' y='269.2' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='106.2' y='268.6' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='114.1' y='267.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='216.8' y='267.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='226.1' y='269.5' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='280.1' y='269.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='291.8' y='268.6' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='128.7' y='276.4' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='212.0' y='278.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='227.3' y='278.4' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='235.4' y='276.4' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='292.8' y='277.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='300.2' y='281.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='91.7' y='291.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='190.4' y='290.0' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='215.7' y='288.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='279.7' y='289.0' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='168.0' y='298.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='200.7' y='300.9' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='213.2' y='298.5' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='268.1' y='299.4' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='202.2' y='312.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='270.8' y='309.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='280.8' y='314.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='321.1' y='62.3' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='356.0' y='61.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='363.4' y='60.8' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='409.9' y='64.4' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='441.7' y='62.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='452.5' y='59.3' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='464.0' y='59.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='474.9' y='59.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='486.4' y='63.1' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='313.2' y='70.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='322.7' y='74.3' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='333.2' y='75.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='390.9' y='72.7' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='397.5' y='73.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='411.9' y='75.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='423.6' y='73.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='455.7' y='73.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='484.2' y='74.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='508.1' y='71.4' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='311.8' y='82.3' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='321.1' y='83.0' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='331.3' y='84.4' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='346.7' y='81.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='400.1' y='85.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='462.2' y='84.0' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='498.2' y='81.0' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='509.0' y='81.7' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='569.7' y='129.6' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='566.3' y='141.3' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='569.0' y='154.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='566.7' y='165.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='566.5' y='209.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/></g><g id='portas-traseiras'><rect x='145' y='14' width='73' height='66' rx='3' fill='#A9A9A9'/><rect x='152' y='20' width='59' height='8' fill='#2A2A2A' stroke='none'/><path d='M150 22 C164 14 182 26 196 18 C208 14 216 24 214 38 C212 52 204 60 196 70 C188 64 184 52 172 50 C160 48 150 40 150 22 Z' fill='#6FD3CF' stroke='none'/><path d='M243 9 H276 V45 L270 55 H249 L243 45 Z' fill='#B8B8B8'/><rect x='249' y='18' width='21' height='9' fill='#2A2A2A' stroke='none'/><rect x='300' y='8' width='31' height='46' rx='2' fill='#C2C2C2'/><rect x='305' y='16' width='21' height='8' fill='#2A2A2A' stroke='none'/><rect x='307' y='18' width='17' height='3' fill='#3A78D8' stroke='none'/><rect x='354' y='8' width='31' height='46' rx='2' fill='#C2C2C2'/><rect x='359' y='16' width='21' height='8' fill='#2A2A2A' stroke='none'/><rect x='361' y='18' width='17' height='3' fill='#3A78D8' stroke='none'/><rect x='404' y='4' width='39' height='52' rx='2' fill='#CFCFCF'/><rect x='411' y='14' width='25' height='20' fill='#2A2A2A' stroke='none'/><rect x='412' y='40' width='7' height='3' fill='#8BC34A' stroke='none'/><rect x='428' y='40' width='7' height='3' fill='#F2B33D' stroke='none'/><circle cx='344' cy='62' r='6' fill='#C8CBD3'/><circle cx='344' cy='62' r='3' fill='#2F6FD0' stroke='none'/><circle cx='397' cy='62' r='6' fill='#C8CBD3'/><circle cx='397' cy='62' r='3' fill='#2F6FD0' stroke='none'/></g><g id='pontos-de-teste'><rect x='66' y='79' width='9' height='6' fill='#D9C9A0' stroke='none'/><rect x='80' y='79' width='9' height='6' fill='#D9C9A0' stroke='none'/><rect x='94' y='79' width='9' height='6' fill='#D9C9A0' stroke='none'/><rect x='248' y='96' width='4' height='13' fill='#D9C9A0' stroke='none'/><rect x='255' y='96' width='4' height='13' fill='#D9C9A0' stroke='none'/><rect x='262' y='96' width='4' height='13' fill='#D9C9A0' stroke='none'/><rect x='243' y='176' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='253' y='176' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='243' y='181' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='253' y='181' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='243' y='186' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='253' y='186' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='243' y='191' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='253' y='191' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='243' y='196' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='253' y='196' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='243' y='201' width='6' height='3' fill='#D9C9A0' stroke='none'/><rect x='253' y='201' width='6' height='3' fill='#D9C9A0' stroke='none'/></g><g id='southbridge'><path d='M165 167 H220 L224 171 V227 L220 231 H165 L161 227 V171 Z' fill='#2A2A2D'/><circle cx='192' cy='181' r='5' fill='#4A4A4D' stroke='none'/><path d='M172 194 H213 M172 202 H213 M176 210 H209' stroke='#6A6A6A' stroke-width='1.2'/><path d='M163 169 L170 169 L163 176 Z' fill='#F2B33D' stroke='none'/><rect x='128' y='254' width='12' height='12' rx='1' fill='#222222'/><path d='M125 257 H128 M125 260 H128 M125 263 H128 M140 257 H143 M140 260 H143 M140 263 H143' stroke='#B0B0B0' stroke-width='1.2'/></g><g id='alimentacao'><rect x='81' y='146' width='28' height='34' rx='5' fill='#2A2A2D'/><circle cx='95' cy='163' r='9' fill='#3A3A3D' stroke='none'/><rect x='143' y='104' width='15' height='23' rx='2' fill='#8A8A8A'/><rect x='90' y='188' width='15' height='22' rx='2' fill='#8A8A8A'/><circle cx='126' cy='198' r='9' fill='#C8CBD3'/><rect x='120' y='190' width='12' height='4' rx='1' fill='#D64545' stroke='none'/><circle cx='252' cy='126' r='9' fill='#C8CBD3'/><rect x='246' y='118' width='12' height='4' rx='1' fill='#D64545' stroke='none'/><circle cx='253' cy='221' r='9' fill='#C8CBD3'/><rect x='247' y='213' width='12' height='4' rx='1' fill='#D64545' stroke='none'/><rect x='275' y='117' width='16' height='20' rx='2' fill='#7A7A7A'/><rect x='294' y='122' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='275' y='141' width='16' height='20' rx='2' fill='#7A7A7A'/><rect x='294' y='146' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='275' y='165' width='16' height='20' rx='2' fill='#7A7A7A'/><rect x='294' y='170' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='275' y='189' width='16' height='20' rx='2' fill='#7A7A7A'/><rect x='294' y='194' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='524' y='112' width='18' height='20' rx='2' fill='#7A7A7A'/><rect x='545' y='117' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='524' y='136' width='18' height='20' rx='2' fill='#7A7A7A'/><rect x='545' y='141' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='524' y='160' width='18' height='20' rx='2' fill='#7A7A7A'/><rect x='545' y='165' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='524' y='184' width='18' height='20' rx='2' fill='#7A7A7A'/><rect x='545' y='189' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='524' y='208' width='18' height='20' rx='2' fill='#7A7A7A'/><rect x='545' y='213' width='8' height='10' fill='#1E1E1E' stroke='none'/><rect x='276' y='216' width='16' height='14' rx='2' fill='#7A7A7A'/><rect x='296' y='218' width='10' height='10' rx='2' fill='#8A8A8A'/><circle cx='568' cy='236' r='8' fill='#C8CBD3'/><circle cx='568' cy='236' r='4' fill='#7B5BD6' stroke='none'/><circle cx='568' cy='258' r='8' fill='#C8CBD3'/><circle cx='568' cy='258' r='4' fill='#7B5BD6' stroke='none'/><circle cx='532' cy='300' r='8' fill='#C8CBD3'/><circle cx='532' cy='300' r='4' fill='#7B5BD6' stroke='none'/></g><g id='chapa-e-memoria'><rect x='311' y='95' width='209' height='218' rx='10' fill='#D6CFBF'/><rect x='321' y='105' width='189' height='198' rx='8' stroke='#B9B09C' stroke-width='1.2'/><circle cx='342' cy='123' r='6' fill='#7A3B22'/><circle cx='488' cy='123' r='6' fill='#7A3B22'/><circle cx='346' cy='253' r='6' fill='#7A3B22'/><circle cx='484' cy='253' r='6' fill='#7A3B22'/><rect x='366' y='98' width='32' height='28' rx='2' fill='#1E1E1E' fill-opacity='.22' stroke-dasharray='5 4'/><rect x='426' y='98' width='32' height='28' rx='2' fill='#1E1E1E' fill-opacity='.22' stroke-dasharray='5 4'/><rect x='366' y='262' width='32' height='28' rx='2' fill='#1E1E1E' fill-opacity='.22' stroke-dasharray='5 4'/><rect x='426' y='262' width='32' height='28' rx='2' fill='#1E1E1E' fill-opacity='.22' stroke-dasharray='5 4'/><path d='M372 112 C384 104 398 116 410 110 C420 106 428 112 436 108 C450 104 462 110 462 118 C452 124 436 120 420 126 C404 130 386 124 372 112 Z' fill='#6FD3CF' fill-opacity='.85' stroke='none'/><path d='M366 258 C378 250 392 262 404 256 C418 250 430 266 446 258 C452 256 458 262 458 270 C446 280 432 272 418 280 C400 288 380 276 366 258 Z' fill='#6FD3CF' fill-opacity='.85' stroke='none'/><rect x='362' y='128' width='107' height='120' rx='3' fill='#BDB6A4'/><rect x='362' y='300' width='140' height='20' rx='2' fill='#D08A52'/><path d='M366 310 H498' stroke='#E9A774' stroke-width='1.2'/></g><g id='soc'><rect x='370' y='138' width='90' height='100' rx='3' fill='#2E6B4A'/><rect x='380' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='380' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='390' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='390' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='400' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='400' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='410' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='410' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='420' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='420' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='430' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='430' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='440' y='146' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='440' y='227' width='5' height='3' fill='#B9A478' stroke='none'/><rect x='377' y='158' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='450' y='158' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='377' y='169' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='450' y='169' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='377' y='180' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='450' y='180' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='377' y='191' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='450' y='191' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='377' y='202' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='450' y='202' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='377' y='213' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='450' y='213' width='3' height='5' fill='#B9A478' stroke='none'/><rect x='391' y='165' width='48' height='46' rx='2' fill='#596370'/><path d='M396 174 C410 166 428 170 434 180 C438 194 432 206 418 206 C404 206 394 198 394 186 Z' fill='#CFCFD4' fill-opacity='.8' stroke='none'/></g><g id='fichas-e-usb-frontal'><rect x='101' y='287' width='61' height='32' rx='2' fill='#1E1E1E'/><rect x='106' y='296' width='51' height='14' fill='#111111' stroke='none'/><path d='M110 303 H153' stroke='#D4AF37' stroke-width='1.2' stroke-dasharray='3 3'/><rect x='169' y='232' width='29' height='50' rx='2' fill='#BDBDBD'/><rect x='174' y='238' width='19' height='12' fill='#222222' stroke='none'/><rect x='174' y='254' width='19' height='12' fill='#222222' stroke='none'/><rect x='247' y='231' width='13' height='49' rx='2' fill='#F4F4F4'/><path d='M253 237 V274' stroke='#C0C0C0' stroke-width='1.2' stroke-dasharray='4 3'/><rect x='536' y='63' width='23' height='49' rx='2' fill='#1E1E1E'/><path d='M542 70 V105 M547.5 70 V105 M553 70 V105' stroke='#D4AF37' stroke-width='1.2'/><rect x='565' y='281' width='24' height='38' rx='2' fill='#1E1E1E'/><rect x='570' y='292' width='5' height='8' fill='#D4AF37' stroke='none'/><rect x='579' y='292' width='5' height='8' fill='#D4AF37' stroke='none'/><rect x='50' y='280' width='30' height='30' rx='4' fill='#2A2A2D'/><circle cx='65' cy='295' r='9' fill='#4A4A4D'/><rect x='2' y='286' width='40' height='50' rx='4' fill='#5A5A5A'/><rect x='6' y='292' width='32' height='40' rx='2' fill='#C2C2C2'/><rect x='11' y='300' width='22' height='8' fill='#2A2A2A' stroke='none'/><rect x='13' y='302' width='18' height='3' fill='#3A78D8' stroke='none'/></g></svg></div>
+          <div id="fB" hidden><svg xmlns='http://www.w3.org/2000/svg' class='board' role='group' aria-label='Desenho do verso da placa-mãe' viewBox='0 0 600 340' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><desc>Vista de baixo da placa-mãe da Xbox Series S, virada da esquerda para a direita: placa verde com canto arredondado e degrau, furos com anel de cobre, pistas, componentes SMD, traseiras da ranhura CFexpress, da porta HDMI, das portas USB e da porta Ethernet, condensadores de polímero, moldura metálica, reforço em X com quatro parafusos e anilhas de cobre, filas de condensadores pequenos, quinto chip GDDR6 SK hynix, zona de cobre, ranhura M.2, SSD 2230 azul com chip NAND e controlador, parafuso do SSD, contactos de depuração J403, lugar vazio da pilha BT1, ponta da porta USB frontal</desc><g id='placa-verso'><path d='M590 64 H470 V30 H40 Q10 30 10 60 V318 Q10 330 22 330 H578 Q590 330 590 318 Z' fill='#2F7A4E'/><path d='M300 120 H340 V60 M420 60 V140 H494 M330 262 H440 M60 280 V312 H300 M300 200 H330 V240 H420' stroke='#88C9A1' stroke-width='1.2'/><circle cx='486' cy='77' r='7' fill='#D9894F'/><circle cx='486' cy='77' r='3' fill='#F2EFE6' stroke='none'/><circle cx='358' cy='152' r='7' fill='#D9894F'/><circle cx='358' cy='152' r='3' fill='#F2EFE6' stroke='none'/><circle cx='362' cy='308' r='7' fill='#D9894F'/><circle cx='362' cy='308' r='3' fill='#F2EFE6' stroke='none'/><circle cx='94' cy='41' r='7' fill='#D9894F'/><circle cx='94' cy='41' r='3' fill='#F2EFE6' stroke='none'/><circle cx='32' cy='194' r='7' fill='#D9894F'/><circle cx='32' cy='194' r='3' fill='#F2EFE6' stroke='none'/><circle cx='54' cy='305' r='7' fill='#D9894F'/><circle cx='54' cy='305' r='3' fill='#F2EFE6' stroke='none'/><circle cx='575' cy='82' r='7' fill='#D9894F'/><circle cx='575' cy='82' r='3' fill='#F2EFE6' stroke='none'/><rect x='56.8' y='37.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='68.8' y='40.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='144.9' y='38.4' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='31.3' y='54.4' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='41.8' y='53.2' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='131.9' y='50.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='174.0' y='52.3' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='221.1' y='50.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='247.7' y='50.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='264.1' y='51.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='276.2' y='50.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='289.0' y='56.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='353.8' y='53.9' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='369.5' y='50.7' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='380.2' y='54.7' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='393.0' y='50.2' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='404.3' y='55.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='420.7' y='50.8' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='433.1' y='55.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='458.4' y='51.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='44.0' y='66.7' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='82.9' y='68.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='95.7' y='64.2' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='301.0' y='67.6' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='351.4' y='65.1' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='369.4' y='63.3' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='381.0' y='66.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='391.3' y='63.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='407.4' y='64.5' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='416.1' y='64.6' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='445.8' y='67.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='41.1' y='76.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='53.6' y='79.5' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='70.7' y='80.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='81.7' y='78.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='92.1' y='77.7' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='276.6' y='80.2' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='287.3' y='79.9' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='326.8' y='77.9' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='338.5' y='81.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='368.4' y='78.2' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='391.7' y='76.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='406.9' y='80.8' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='419.3' y='80.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='442.5' y='79.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='525.7' y='79.8' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='547.0' y='77.2' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='29.3' y='93.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='43.0' y='93.6' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='57.2' y='91.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='303.3' y='94.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='313.8' y='91.0' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='327.3' y='89.7' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='340.0' y='94.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='368.2' y='90.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='392.6' y='93.6' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='418.3' y='91.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='430.9' y='93.7' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='455.6' y='91.3' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='472.3' y='90.5' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='27.1' y='105.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='57.6' y='106.0' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='300.0' y='104.6' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='315.5' y='102.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='330.4' y='103.8' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='355.2' y='102.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='378.2' y='105.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='442.7' y='106.1' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='473.3' y='105.5' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='31.9' y='119.5' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='42.6' y='116.4' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='313.3' y='117.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='342.8' y='117.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='369.2' y='116.2' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='382.7' y='118.7' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='395.5' y='119.3' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='431.7' y='120.1' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='442.3' y='117.4' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='455.8' y='116.3' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='485.0' y='115.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='27.2' y='132.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='41.1' y='130.5' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='316.9' y='133.3' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='343.2' y='128.3' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='352.5' y='131.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='395.0' y='132.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='406.9' y='133.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='417.6' y='129.6' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='442.7' y='128.3' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='473.1' y='129.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='29.9' y='144.7' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='42.4' y='146.6' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='314.7' y='145.0' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='390.8' y='146.9' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='407.7' y='141.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='416.6' y='142.5' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='430.5' y='145.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='444.9' y='146.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='460.3' y='141.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='472.8' y='141.9' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='486.7' y='142.3' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='28.2' y='155.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='41.2' y='157.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='304.7' y='159.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='314.1' y='157.2' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='331.0' y='157.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='339.4' y='158.0' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='379.8' y='159.1' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='421.2' y='159.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='433.4' y='158.3' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='445.0' y='159.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='457.5' y='154.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='301.1' y='170.5' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='314.1' y='170.5' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='327.9' y='170.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='342.8' y='168.5' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='366.7' y='169.9' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='392.1' y='168.0' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='417.3' y='168.2' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='472.4' y='168.6' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='304.4' y='181.5' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='314.2' y='184.3' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='326.1' y='180.9' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='364.1' y='181.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='380.1' y='184.4' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='390.5' y='184.6' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='421.9' y='182.3' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='445.4' y='185.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='460.8' y='185.5' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='468.2' y='185.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='304.2' y='193.9' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='315.9' y='197.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='342.9' y='197.8' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='395.2' y='198.9' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='429.8' y='197.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='471.8' y='196.0' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='484.0' y='198.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='405.6' y='209.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='417.3' y='209.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='41.0' y='224.3' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='304.5' y='224.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='313.5' y='224.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='328.1' y='224.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='344.0' y='219.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='367.5' y='222.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='421.5' y='222.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='443.5' y='220.9' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='469.3' y='220.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='18.9' y='234.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='27.1' y='235.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='41.7' y='234.9' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='302.9' y='237.8' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='316.7' y='235.9' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='343.2' y='232.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='366.0' y='232.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='377.0' y='234.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='404.1' y='234.8' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='431.8' y='236.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='457.5' y='237.1' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='473.8' y='232.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='29.1' y='248.1' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='329.6' y='247.0' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='338.4' y='248.1' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='353.9' y='246.2' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='365.4' y='248.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='395.3' y='250.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='407.7' y='245.7' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='431.3' y='248.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='26.9' y='261.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='300.3' y='260.1' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='340.0' y='259.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='355.3' y='262.7' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='381.4' y='259.8' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='395.6' y='258.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='404.0' y='263.9' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='430.9' y='258.5' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='55.6' y='276.4' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='299.2' y='275.2' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='330.0' y='271.3' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='368.0' y='275.2' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='381.3' y='275.8' width='4' height='2.4' fill='#C9B98E' stroke='none'/><rect x='394.9' y='275.3' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='433.0' y='275.2' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='312.4' y='285.0' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='339.8' y='285.4' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='354.5' y='286.5' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='367.2' y='284.6' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='380.7' y='289.2' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='408.0' y='288.4' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='299.6' y='302.0' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='339.7' y='301.6' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='378.5' y='297.4' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='28.1' y='310.9' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='300.6' y='315.2' width='2.4' height='4' fill='#C9B98E' stroke='none'/><rect x='317.5' y='312.6' width='4' height='2.4' fill='#1B4A32' stroke='none'/><rect x='330.9' y='310.1' width='7' height='7' fill='#1E1E1E' stroke='none'/><rect x='377.3' y='311.9' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='404.4' y='312.2' width='2.4' height='4' fill='#1B4A32' stroke='none'/><rect x='483.7' y='313.1' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='523.5' y='312.0' width='2.4' height='4' fill='#B9A478' stroke='none'/><rect x='551.0' y='314.7' width='4' height='2.4' fill='#B9A478' stroke='none'/><rect x='573.5' y='310.0' width='2.4' height='4' fill='#C9B98E' stroke='none'/></g><g id='traseiras-das-portas'><rect x='382' y='22' width='73' height='22' rx='2' fill='#9E9E9E'/><path d='M388 38 H449' stroke='#6A6A6A' stroke-width='1.2' stroke-dasharray='2 2'/><rect x='324' y='24' width='33' height='16' rx='2' fill='#9E9E9E'/><rect x='269' y='24' width='31' height='18' rx='2' fill='#9E9E9E'/><rect x='215' y='24' width='31' height='18' rx='2' fill='#9E9E9E'/><rect x='157' y='20' width='39' height='26' rx='2' fill='#9E9E9E'/></g><g id='condensadores-de-polimero'><rect x='56' y='120' width='16' height='14' rx='2' fill='#1E1E1E'/><rect x='56' y='150' width='16' height='14' rx='2' fill='#1E1E1E'/><rect x='56' y='180' width='16' height='14' rx='2' fill='#1E1E1E'/><rect x='56' y='210' width='16' height='14' rx='2' fill='#1E1E1E'/><rect x='56' y='240' width='16' height='14' rx='2' fill='#1E1E1E'/><rect x='110' y='70' width='16' height='12' rx='2' fill='#1E1E1E'/><rect x='150' y='70' width='16' height='12' rx='2' fill='#1E1E1E'/><rect x='190' y='70' width='16' height='12' rx='2' fill='#1E1E1E'/><rect x='230' y='70' width='16' height='12' rx='2' fill='#1E1E1E'/></g><g id='reforco-em-x'><rect x='80' y='95' width='209' height='218' rx='10' stroke='#BFB59E' stroke-width='8'/><rect x='96' y='140' width='5' height='3' fill='#B08850' stroke='none'/><rect x='96' y='147' width='5' height='3' fill='#B08850' stroke='none'/><rect x='96' y='154' width='5' height='3' fill='#B08850' stroke='none'/><rect x='104' y='140' width='5' height='3' fill='#B08850' stroke='none'/><rect x='104' y='147' width='5' height='3' fill='#B08850' stroke='none'/><rect x='104' y='154' width='5' height='3' fill='#B08850' stroke='none'/><rect x='112' y='140' width='5' height='3' fill='#B08850' stroke='none'/><rect x='112' y='147' width='5' height='3' fill='#B08850' stroke='none'/><rect x='112' y='154' width='5' height='3' fill='#B08850' stroke='none'/><rect x='120' y='140' width='5' height='3' fill='#B08850' stroke='none'/><rect x='120' y='147' width='5' height='3' fill='#B08850' stroke='none'/><rect x='120' y='154' width='5' height='3' fill='#B08850' stroke='none'/><rect x='128' y='140' width='5' height='3' fill='#B08850' stroke='none'/><rect x='128' y='147' width='5' height='3' fill='#B08850' stroke='none'/><rect x='128' y='154' width='5' height='3' fill='#B08850' stroke='none'/><rect x='136' y='140' width='5' height='3' fill='#B08850' stroke='none'/><rect x='136' y='147' width='5' height='3' fill='#B08850' stroke='none'/><rect x='136' y='154' width='5' height='3' fill='#B08850' stroke='none'/><rect x='96' y='214' width='5' height='3' fill='#B08850' stroke='none'/><rect x='96' y='221' width='5' height='3' fill='#B08850' stroke='none'/><rect x='96' y='228' width='5' height='3' fill='#B08850' stroke='none'/><rect x='104' y='214' width='5' height='3' fill='#B08850' stroke='none'/><rect x='104' y='221' width='5' height='3' fill='#B08850' stroke='none'/><rect x='104' y='228' width='5' height='3' fill='#B08850' stroke='none'/><rect x='112' y='214' width='5' height='3' fill='#B08850' stroke='none'/><rect x='112' y='221' width='5' height='3' fill='#B08850' stroke='none'/><rect x='112' y='228' width='5' height='3' fill='#B08850' stroke='none'/><rect x='120' y='214' width='5' height='3' fill='#B08850' stroke='none'/><rect x='120' y='221' width='5' height='3' fill='#B08850' stroke='none'/><rect x='120' y='228' width='5' height='3' fill='#B08850' stroke='none'/><rect x='128' y='214' width='5' height='3' fill='#B08850' stroke='none'/><rect x='128' y='221' width='5' height='3' fill='#B08850' stroke='none'/><rect x='128' y='228' width='5' height='3' fill='#B08850' stroke='none'/><rect x='136' y='214' width='5' height='3' fill='#B08850' stroke='none'/><rect x='136' y='221' width='5' height='3' fill='#B08850' stroke='none'/><rect x='136' y='228' width='5' height='3' fill='#B08850' stroke='none'/><rect x='206' y='110' width='5' height='3' fill='#B08850' stroke='none'/><rect x='206' y='117' width='5' height='3' fill='#B08850' stroke='none'/><rect x='206' y='124' width='5' height='3' fill='#B08850' stroke='none'/><rect x='214' y='110' width='5' height='3' fill='#B08850' stroke='none'/><rect x='214' y='117' width='5' height='3' fill='#B08850' stroke='none'/><rect x='214' y='124' width='5' height='3' fill='#B08850' stroke='none'/><rect x='222' y='110' width='5' height='3' fill='#B08850' stroke='none'/><rect x='222' y='117' width='5' height='3' fill='#B08850' stroke='none'/><rect x='222' y='124' width='5' height='3' fill='#B08850' stroke='none'/><rect x='230' y='110' width='5' height='3' fill='#B08850' stroke='none'/><rect x='230' y='117' width='5' height='3' fill='#B08850' stroke='none'/><rect x='230' y='124' width='5' height='3' fill='#B08850' stroke='none'/><rect x='238' y='110' width='5' height='3' fill='#B08850' stroke='none'/><rect x='238' y='117' width='5' height='3' fill='#B08850' stroke='none'/><rect x='238' y='124' width='5' height='3' fill='#B08850' stroke='none'/><rect x='204' y='236' width='5' height='3' fill='#B08850' stroke='none'/><rect x='204' y='243' width='5' height='3' fill='#B08850' stroke='none'/><rect x='212' y='236' width='5' height='3' fill='#B08850' stroke='none'/><rect x='212' y='243' width='5' height='3' fill='#B08850' stroke='none'/><rect x='220' y='236' width='5' height='3' fill='#B08850' stroke='none'/><rect x='220' y='243' width='5' height='3' fill='#B08850' stroke='none'/><rect x='228' y='236' width='5' height='3' fill='#B08850' stroke='none'/><rect x='228' y='243' width='5' height='3' fill='#B08850' stroke='none'/><rect x='236' y='236' width='5' height='3' fill='#B08850' stroke='none'/><rect x='236' y='243' width='5' height='3' fill='#B08850' stroke='none'/><rect x='244' y='236' width='5' height='3' fill='#B08850' stroke='none'/><rect x='244' y='243' width='5' height='3' fill='#B08850' stroke='none'/><rect x='100' y='112' width='5' height='3' fill='#B08850' stroke='none'/><rect x='100' y='119' width='5' height='3' fill='#B08850' stroke='none'/><rect x='108' y='112' width='5' height='3' fill='#B08850' stroke='none'/><rect x='108' y='119' width='5' height='3' fill='#B08850' stroke='none'/><rect x='116' y='112' width='5' height='3' fill='#B08850' stroke='none'/><rect x='116' y='119' width='5' height='3' fill='#B08850' stroke='none'/><rect x='124' y='112' width='5' height='3' fill='#B08850' stroke='none'/><rect x='124' y='119' width='5' height='3' fill='#B08850' stroke='none'/><rect x='220' y='280' width='5' height='3' fill='#B08850' stroke='none'/><rect x='220' y='287' width='5' height='3' fill='#B08850' stroke='none'/><rect x='228' y='280' width='5' height='3' fill='#B08850' stroke='none'/><rect x='228' y='287' width='5' height='3' fill='#B08850' stroke='none'/><rect x='236' y='280' width='5' height='3' fill='#B08850' stroke='none'/><rect x='236' y='287' width='5' height='3' fill='#B08850' stroke='none'/><rect x='244' y='280' width='5' height='3' fill='#B08850' stroke='none'/><rect x='244' y='287' width='5' height='3' fill='#B08850' stroke='none'/><path d='M130 123 L254 259 M258 123 L122 259' stroke='#9AA0A6' stroke-width='19'/><path d='M130 123 L254 259 M258 123 L122 259' stroke='#C9CDD2' stroke-width='15'/><rect x='175' y='174' width='32' height='32' rx='5' fill='#C9CDD2' stroke='#9AA0A6'/><circle cx='130' cy='123' r='9' fill='#D9894F'/><circle cx='130' cy='123' r='4' fill='#E3E3E3' stroke='none'/><circle cx='258' cy='123' r='9' fill='#D9894F'/><circle cx='258' cy='123' r='4' fill='#E3E3E3' stroke='none'/><circle cx='122' cy='259' r='9' fill='#D9894F'/><circle cx='122' cy='259' r='4' fill='#E3E3E3' stroke='none'/><circle cx='254' cy='259' r='9' fill='#D9894F'/><circle cx='254' cy='259' r='4' fill='#E3E3E3' stroke='none'/></g><g id='memoria-gddr6-sistema'><rect x='226' y='186' width='36' height='32' rx='2' fill='#1E1E1E'/><path d='M232 198 H256 M232 205 H252' stroke='#5A5A5A' stroke-width='1.2'/><circle cx='231' cy='191' r='1.6' fill='#EEEEEE' stroke='none'/></g><g id='ssd-m2'><rect x='498' y='90' width='86' height='212' rx='3' fill='#D9894F' stroke='none'/><rect x='512' y='98' width='64' height='114' rx='3' fill='#2C6E47' stroke='none'/><rect x='518' y='100' width='52' height='12' rx='2' fill='#1E1E1E'/><rect x='522' y='110' width='44' height='96' rx='2' fill='#2A4B8F'/><rect x='527' y='118' width='34' height='30' rx='1' fill='#1E1E1E'/><rect x='530' y='156' width='22' height='18' rx='1' fill='#4A4A4A'/><rect x='555' y='158' width='7' height='10' fill='#1E1E1E' stroke='none'/><circle cx='544' cy='204' r='6' fill='#C8C8C8'/><path d='M540 200 L548 208 M548 200 L540 208' stroke-width='1.2'/></g><g id='depuracao-e-pilha'><rect x='506' y='248' width='60' height='28' rx='2' fill='#2C6E47' stroke='none'/><rect x='509.0' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='509.0' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='513.6' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='513.6' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='518.2' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='518.2' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='522.8' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='522.8' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='527.4' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='527.4' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='532.0' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='532.0' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='536.6' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='536.6' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='541.2' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='541.2' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='545.8' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='545.8' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='550.4' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='550.4' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='555.0' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='555.0' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='559.6' y='251' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><rect x='559.6' y='264' width='2.6' height='8' fill='#D0D0D0' stroke='none'/><circle cx='477' cy='277' r='26' stroke='#F2EFE6' stroke-width='1.2'/><rect x='447' y='271' width='8' height='12' fill='#D0D0D0' stroke='none'/><rect x='499' y='271' width='8' height='12' fill='#D0D0D0' stroke='none'/><rect x='432' y='298' width='4' height='10' fill='#D0D0D0' stroke='none'/><rect x='438' y='298' width='4' height='10' fill='#D0D0D0' stroke='none'/><rect x='444' y='298' width='4' height='10' fill='#D0D0D0' stroke='none'/></g><g id='ponta-usb-frontal'><rect x='558' y='290' width='40' height='46' rx='3' fill='#B8B8B8'/></g></svg></div>
+        </div>
+        <div class="zctl" role="group" aria-label="Zoom do desenho">
+          <button id="zOut" aria-label="Afastar" title="Afastar" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button id="zIn" aria-label="Aproximar" title="Aproximar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="zFull" aria-label="Ecrã inteiro" title="Ecrã inteiro" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div id="leg" class="legend" role="group" aria-label="Filtrar por tensão"></div>
+      <div id="lmatch" class="lmatch" aria-live="polite"></div>
+      <div id="simp" aria-live="polite">
+        <h3 id="sT"></h3>
+        <p id="sX"></p>
+        <div class="sctl"><button id="sP">Anterior</button><button id="sN">Seguinte</button><button id="sA">Reproduzir</button><div class="dots" id="sD"></div></div>
+      </div>
+      <div id="fbar" class="fbar" aria-live="polite"></div>
+    </div>
+    <p class="hint" id="hint">Toca numa peça para ver o que faz. O verso está espelhado.</p>
+    </div>
+    <article id="det" class="card" aria-live="polite"></article>
+  </div>
+</section>
+
+<style>
+#energia .lead{max-width:68ch;color:var(--mut);margin:0 0 16px}
+.node small{display:none}.node.on small{display:block}
+.tree .vp{display:none}.node.on+.vp{display:inline-flex}
+@media(max-width:600px){.rt thead{display:none}.rt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}.rt td{border:0;padding:0}.rt td:nth-child(2){grid-column:2;grid-row:1}.rt td:nth-child(3),.rt td:nth-child(4){grid-column:1/-1;font-size:13px;color:var(--mut)}.rt td:nth-child(3)::before{content:"De: "}.rt td:nth-child(4)::before{content:"Para: "}.rt td:nth-child(5){grid-column:1/-1}.wrow{grid-template-columns:7.5em minmax(0,1fr) 4.5em}}
+.tree{list-style:none;margin:0;padding:0}
+.tree ul{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--line);margin-left:10px}
+.tree li{margin:6px 0;position:relative}
+.tree ul>li::before{content:"";position:absolute;left:-16px;top:22px;width:13px;border-top:2px solid var(--line)}
+.node{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:7px 10px;min-height:44px}
+.node:hover{border-color:var(--mut)}
+.node.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.node.path{border-color:var(--acc)}
+.node b{font-weight:600}
+.node small{color:var(--mut);font-size:14px;flex-basis:100%}
+.watt{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 26px;max-width:720px}
+.wrow{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.wbar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--pcb)}
+</style>
+<section id="energia" class="band">
+  <div class="wrap">
+    <h2>Energia</h2>
+    <div class="bar" style="margin-top:12px">
+      <div class="seg" role="group" aria-label="Vista">
+        <button id="eA" aria-pressed="true">Caminho</button>
+        <button id="eB" aria-pressed="false">Todos os trilhos</button>
+      </div>
+    </div>
+    <div id="vTree">
+      <p class="lead">Da tomada a cada chip. Toca num passo para ver o caminho.</p>
+      <div class="watt" id="watt"></div>
+      <ul class="tree" id="tree"></ul>
+    </div>
+    <div id="vTab" hidden>
+      <div class="filters" id="cf" role="group" aria-label="Filtrar por confiança"></div>
+      <table class="rt" id="rt"><thead><tr><th>Trilho</th><th>Tensão</th><th>Vem de</th><th>Alimenta</th><th>Confiança</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;background:var(--bg);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.filters button,.cats button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:44px;font-size:15px}
+.filters button[aria-pressed=true],.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<style>
+#medir .lead,#diagnostico .lead{max-width:68ch;color:var(--mut);margin:8px 0 14px}
+.mt td{vertical-align:middle}
+@media(max-width:600px){.mt thead{display:none}.mt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n i" "w i" "e s";gap:0 10px;padding:10px 12px;border-bottom:1px solid var(--line)}.mt td{border:0;padding:0}.mt td:nth-child(1){grid-area:n}.mt td:nth-child(2){grid-area:w;font-size:13px}.mt td:nth-child(3){grid-area:e;font-size:13px;color:var(--mut)}.mt td:nth-child(4){grid-area:i;align-self:center}.mt td:nth-child(5){grid-area:s;align-self:center;font-size:13px}.mt .lk{font-size:13px;padding:0}.mt input{width:5.5em}}
+.mt input{width:7.5em;font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.st{font-weight:600;white-space:nowrap}
+.st.ok{color:#1f8a4c}.st.lo,.st.hi{color:#d9480f}.st.no{color:#c92a2a}.st.na{color:var(--mut);font-weight:400}
+.lk{border:0;background:none;padding:6px 0;color:var(--ink);text-decoration:underline;font-size:15px;text-align:left;min-height:44px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.acts button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600}
+.acts button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sv{display:flex;flex-direction:column;gap:4px;margin-top:14px;max-width:420px}
+.sv label{font-size:14px;color:var(--mut)}
+.sv input,.cps select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;font:inherit}
+.cps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.cps label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.cl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:10px}
+.cr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.cr.chg{border-color:var(--acc)}
+.cr p{margin:0}
+.cr p+p{margin-top:4px}
+.cr .dl{color:var(--mut);font-size:13px;margin-left:4px}
+.cr .cs{font-size:13px;color:var(--mut)}
+.hs1 summary small{display:block;font-family:Inter,sans-serif;font-size:13px;color:var(--mut);font-weight:400}
+.hv{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px;font-size:14px}
+#copyOut{display:none;width:100%;min-height:120px;margin-top:10px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px}
+.sym{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sym button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;text-align:left}
+.sym button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.dsteps{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:860px;counter-reset:d}
+.dsteps li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px 6px 52px;position:relative;counter-increment:d}
+.dsteps li::before{content:counter(d);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--pcb);color:#fff;display:grid;place-items:center;font-weight:700}
+.dsteps p{margin:0}
+.dsteps .lks{display:flex;flex-wrap:wrap;gap:4px 16px}
+</style>
+<section id="medir" class="band">
+  <div class="wrap">
+    <h2>Medir na tua consola</h2>
+    <div class="seg pv" role="group" aria-label="Vista das medições"><button id="hA" aria-pressed="true">Medir agora</button><button id="hB" aria-pressed="false">Histórico</button></div>
+    <div id="vMed">
+    <p class="lead">Escreve o valor do multímetro em V⎓, com a ponta preta na massa (blindagem USB ou furo de parafuso). Fica guardado só neste browser.</p>
+    <div><table class="mt" id="mt"><thead><tr><th>Trilho</th><th>Onde medir</th><th>Esperado</th><th>Medido (V)</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint">Margens de ±5%. O núcleo do CPU e da GPU muda com a carga.</p>
+    <div class="sv"><label for="sName">Nome da sessão</label><input id="sName" maxlength="60" autocomplete="off" placeholder="Ex.: antes da reparação"></div>
+    <div class="acts"><button id="mSave" class="pri">Guardar sessão</button><button id="mCopy">Copiar resultados</button><button id="mClear">Limpar medições</button></div>
+    <p class="count" id="mMsg" aria-live="polite"></p>
+    <textarea id="copyOut" readonly aria-label="Resultados para copiar"></textarea>
+    </div>
+    <div id="vHist" hidden>
+      <p class="lead">Cada sessão guarda os valores e a data. Ficam só neste browser.</p>
+      <div id="cmp" class="cmp" hidden><h3 class="ech">Comparar</h3><div class="cps"><label>Antes<select id="cA"></select></label><label>Depois<select id="cB"></select></label></div></div>
+      <div id="cmpT"></div>
+      <h3 class="ech">Sessões</h3>
+      <p class="count" id="hEmpty"></p>
+      <div class="list" id="hl"></div>
+    </div>
+  </div>
+</section>
+
+<section id="diagnostico" class="band">
+  <div class="wrap">
+    <h2>Avarias</h2>
+    <div class="seg pv" role="group" aria-label="Vista das avarias"><button id="aA" aria-pressed="true">Sintomas</button><button id="aB" aria-pressed="false">Códigos E</button></div>
+    <div id="vSym">
+      <p class="lead">Escolhe o sintoma e segue os passos por ordem.</p>
+      <div class="sym" id="sym" role="group" aria-label="Sintoma"></div>
+      <ol class="dsteps" id="dst"></ol>
+      <p class="srcs" id="dsrc"></p>
+    </div>
+    <div id="vCod" hidden>
+      <p class="lead">Aparecem no ecrã "Algo correu mal" quando a consola não consegue arrancar o sistema. Fotografa sempre o código completo.</p>
+      <div class="search"><input id="ecq" type="search" autocomplete="off" placeholder="Escreve o código, ex.: E106" aria-label="Código de erro"></div>
+      <p class="count" id="ecr" aria-live="polite"></p>
+      <div class="list" id="ecl"></div>
+      <h3 class="ech">Como fazer</h3>
+      <div class="list">
+        <details class="grp"><summary><span>Abrir o Solucionador de arranque na Series S</span></summary><ol class="ecs">
+          <li>Desliga a consola e tira o cabo da tomada durante pelo menos 60 segundos. Volta a ligar o cabo.</li>
+          <li>Mantém premido o botão Emparelhar e carrega no botão Xbox. A Series S não tem botão de ejetar, por isso basta o Emparelhar.</li>
+          <li>Continua a segurar o Emparelhar 10 a 15 segundos, até aparecer o Solucionador.</li>
+          <li>Navega com as setas do comando e confirma com o botão A.</li></ol></details>
+        <details class="grp"><summary><span>Atualização offline (OSU1)</span></summary><ol class="ecs">
+          <li>Num PC com Windows e Internet, prepara uma pen USB de pelo menos 6 GB formatada em NTFS. Formatar apaga tudo o que tiver.</li>
+          <li>Descomprime o OSU1 e copia o $SystemUpdate para a raiz da pen, sem mais nenhum ficheiro.</li>
+          <li>Liga a pen à consola e abre o Solucionador: a opção "Atualização do sistema offline" fica ativa.</li></ol>
+          <p class="ecl2"><a class="lk" id="osuL" target="_blank" rel="noopener">Descarregar o OSU1 (Microsoft)</a></p></details>
+        <details class="grp"><summary><span>As duas reposições</span></summary><ul class="ecs">
+          <li><b>Manter jogos e apps:</b> reinstala o sistema e apaga dados que possam estar estragados, mas guarda os jogos e as apps.</li>
+          <li><b>Remover tudo:</b> apaga contas, jogos guardados, definições, jogos e apps. O que não estiver sincronizado com a rede Xbox perde-se. Só como último recurso.</li></ul></details>
+        <details class="grp"><summary><span>Quando passa a ser avaria da placa</span></summary><ul class="ecs">
+          <li>O Solucionador não chega ao fim.</li>
+          <li>A atualização offline falha sempre no mesmo ponto.</li>
+          <li>O SSD interno não é detetado.</li>
+          <li>A consola desliga-se a meio da recuperação.</li>
+          <li>O mesmo código completo volta depois de todos os passos.</li></ul>
+          <p class="ecl2"><button class="lk" data-c="ssd">Ver o SSD na placa</button><button class="lk" data-m="mssd">Medir os 3,3 V do SSD</button></p></details>
+      </div>
+      <p class="srcs" id="ecsrc"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.search{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.search input{flex:1 1 260px;font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+@media(max-width:600px){.cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cats button{flex:none}}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:44px}
+.item:hover{border-color:var(--mut)}
+.item b{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;font-weight:700}
+.item span{color:var(--mut);font-size:14px}
+.item .chip{color:#fff;font-size:12px}
+.item .vs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;grid-column:2;grid-row:1/3}
+.count{color:var(--mut);font-size:14px}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.grp summary{list-style:none;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-family:"Space Grotesk",Inter,sans-serif;font-size:18px}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:"+";font-size:22px;color:var(--mut)}
+.grp[open] summary::after{content:"−"}
+.grp summary .n{margin-left:auto;color:var(--mut);font-family:Inter,sans-serif;font-size:14px;font-weight:400}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px;padding:8px 0 6px}
+</style>
+<section id="componentes" class="band">
+  <div class="wrap">
+    <h2>Peças</h2>
+    <div class="seg pv" role="group" aria-label="Vista das peças"><button id="pA" aria-pressed="true">Por categoria</button><button id="pB" aria-pressed="false">Datasheets</button></div>
+    <div class="search"><input id="q" type="search" placeholder="Procurar: SSD, 3,3 V, J11, TPS56C215…" aria-label="Procurar componentes"></div>
+        <p class="count" id="cnt"></p>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<style>
+#fontes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+#fontes ul{padding-left:18px;margin:10px 0 0}
+#fontes li{margin:6px 0}
+#fontes a{color:var(--ink)}
+.warn{border-left:0;background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:18px}
+.foot{color:var(--mut);font-size:14px;margin-top:24px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.srcd{margin-top:16px}
+.pinsd{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.pinsd .pins{margin-top:4px}
+.pv{margin:12px 0 4px}
+.ech{font-size:20px;margin:20px 0 8px}
+.ecs{margin:8px 0 4px;padding-left:22px;display:grid;gap:6px}
+.ecl2{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0}
+.ecg .codes{display:flex;flex-wrap:wrap;gap:4px}
+.ecg .codes b{font-family:"Space Grotesk",Inter,sans-serif;font-size:15px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
+.ecg .codes b.hit{background:var(--acc);border-color:var(--acc);color:#fff}
+.ecg .m{color:var(--mut);font-size:14px;margin:8px 0 0}
+.ecg summary{flex-wrap:nowrap}
+.ecg .codes{flex:1;min-width:0}
+.ecg .n{white-space:nowrap}
+.dsd{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+.dsh{font-weight:600;margin:12px 0 0;color:var(--mut);font-size:14px}
+.dsr{border-top:1px solid var(--line);padding:10px 0}
+.dsd .dsr:first-of-type{border-top:0}
+.dsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;padding:8px 0 6px}
+.dsg .dsr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dsr p{margin:0}
+.dsr .t b{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px}
+.dsr .t span{color:var(--mut);font-size:14px}
+.dsr .f{font-size:14px;margin-top:2px}
+.dsr .b{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;border-radius:99px;padding:2px 8px;border:1px solid var(--line)}
+.t-c,.d-ds{background:color-mix(in srgb,var(--v25) 28%,var(--bg))}
+.t-x,.d-br,.d-pg{background:color-mix(in srgb,var(--v135) 22%,var(--bg))}
+.t-v,.t-p{background:color-mix(in srgb,var(--v5) 28%,var(--bg))}
+.t-n,.d-no{background:var(--soft);color:var(--mut)}
+.dsr .nt{font-size:13px;color:var(--mut);margin-top:6px}
+.dsr .ev{font-size:12px;color:var(--mut);margin-top:4px}
+.dsr .ev a{color:inherit}
+.dsr .ac{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}
+</style>
+<section id="fontes" class="band">
+  <div class="wrap">
+    <h2>Info</h2>
+    <div class="cols">
+      <div>
+        <h3 style="font-size:20px;margin-top:16px">Níveis de confiança</h3>
+        <ul id="cl"></ul>
+        <div class="warn"><b>Segurança.</b> A fonte interna trabalha com a tensão da tomada e pode guardar carga depois de desligada: não a abras. Mede tensões só com a consola desligada da tomada, a não ser que saibas o que estás a fazer.</div>
+      </div>
+      <div>
+        <details class="srcd"><summary id="slN">Fontes</summary><ul id="sl"></ul></details>
+      </div>
+    </div>
+    <p class="foot" id="offNote">Esta versão funciona sem internet depois da primeira visita. Os links para fontes e datasheets continuam a precisar de rede.</p>
+    <p class="foot">ExploreXS é um guia independente e não oficial, sem ligação à Microsoft. As posições no desenho são aproximadas e as tensões estimadas podem variar de consola para consola.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const V={ac:['100–240 V AC','var(--vac)'],v12:['12 V','var(--v12)'],v5:['5 V','var(--v5)'],v33:['3,3 V','var(--v33)'],v25:['2,5 V','var(--v25)'],v18:['1,8 V','var(--v18)'],v135:['1,35 V','var(--v135)'],core:['≈0,7–1,2 V','var(--vcore)']};
+const CF={c:'Confirmado',t:'Guia técnico',n:'Norma',e:'Estimado'};
+const CFL={c:'Lido na placa, nas fotos ou numa especificação oficial.',t:'Descrito em guias de reparação (RetroSix) para a Series S.',n:'Valor da norma do componente (USB, HDMI, GDDR6, M.2) ou da sua ficha técnica.',e:'Valor típico ou dedução pela posição; não foi medido nesta consola.'};
+const S={
+ ifx:['iFixit: substituição da placa-mãe da Xbox Series S (fotos)','https://www.ifixit.com/Guide/Xbox+Series+S+Motherboard+Replacement/141305'],
+ psu:['iFixit: fonte da Xbox Series S (entrada e saída)','https://eustore.ifixit.com/products/xbox-series-s-power-supply'],
+ rs:['RetroSix: Xbox Series S, primeiro arranque','https://www.retrosix.wiki/xbox-series-s-initial-power-up'],
+ rsi:['RetroSix: Xbox Series S, até ao arranque em espera','https://www.retrosix.wiki/xbox-series-s-getting-to-idle-boot'],
+ rsx:['RetroSix: placa filha da Xbox Series X','https://www.retrosix.wiki/xbox-series-x-daughterboard'],
+ rso:['RetroSix: tensões de arranque da Xbox One X','https://www.retrosix.wiki/power-on-voltages-xbox-one-x'],
+ ti:['Texas Instruments: TPS56C215','https://www.ti.com/product/TPS56C215'],
+ mic:['Micron: ficha técnica GDDR6 (VDD, VDDQ, VPP)','https://www.mouser.com/datasheet/2/671/MICT_S_A0010818333_1-2574641.pdf'],
+ ons:['onsemi: NB7NQ621M (redriver HDMI 2.1, 3,3 V)','https://www.onsemi.com/products/signal-conditioning-control/redrivers/nb7nq621m'],
+ tih:['TechInsights: GDDR6 SK hynix H56CBM24MIR-S2C da Series S','https://www.techinsights.com/ja/node/33655'],
+ sx:['iFixit: desmontagem da Xbox Series X (southbridge M1139994-001)','https://documents.cdn.ifixit.com/pdf/ifixit/guide_138451_en.pdf'],
+ spec:['Windows Central: especificações da Xbox Series S','https://www.windowscentral.com/xbox-series-s-specs'],
+ th:["Tom's Hardware: desmontagem da Xbox Series S",'https://www.tomshardware.com/news/xbox-series-s-teardown-reveals-a-well-designed-interior'],
+ xva:['Xbox Wire: Xbox Velocity Architecture','https://news.xbox.com/en-us/2020/07/14/a-closer-look-at-xbox-velocity-architecture/'],
+ el14:['element14: avaria de VRM numa Xbox One S','https://community.element14.com/technologies/experts/f/forum/33029/repair-challenge-xbox-one-s-beep-on-then-beep-off/184093'],
+ ifxh:['iFixit: Xbox Series S liga mas não dá imagem','https://www.ifixit.com/Answers/View/891180/Why+Does+My+Xbox+Turn+On+But+Nothing+Shows+Up+On+The+Screen'],
+ ifxt:['iFixit: díodos de proteção junto à porta HDMI','https://www.ifixit.com/Answers/View/766238/Missing+diodes+near+the+HDMI+port.+Can+anyone+ID+them'],
+ hdmip:['Rohde & Schwarz: pinos HDMI (pino 18, +5 V até 55 mA)','https://scdn.rohde-schwarz.com/ur/pws/dl_downloads/dl_common_library/dl_brochures_and_datasheets/pdf_1/HDMI_po_en_3606-8489-82_v0302.pdf'],
+ usbp:['AGG Software: pinos USB 3.0 tipo A','https://www.aggsoft.com/usb-pinout-cable/usb3.htm'],
+ m2p:['congatec AN43: pinos M.2 (chave M)','https://wiki.congatec.com/wiki/M.2_Pinout_Descriptions_and_Reference_Designs_(AN43)'],
+ ethp:['Wikipedia: Ethernet por par entrançado (1000BASE-T)','https://en.wikipedia.org/wiki/Ethernet_over_twisted_pair'],
+ tid:['TechInsights: chips da Xbox Series S 1883 (SoC 100-000000002, southbridge T6WD5XBG-0004)','https://www.techinsights.com/ja/node/33767'],
+ tps:['Texas Instruments: datasheet do TPS56C215 (PDF)','https://www.ti.com/lit/ds/symlink/tps56c215.pdf'],
+ tps8:['Texas Instruments: datasheet do TPS568230 (PDF)','https://www.ti.com/lit/ds/symlink/tps568230.pdf'],
+ sams:['LCSC: Samsung K4ZAF325BM-HC14 (GDDR6 de 16 Gb)','https://www.lcsc.com/product-detail/C2920183.html'],
+ fvram:['DayOne: memória Micron, Samsung ou SK hynix conforme a consola','https://forum.playday.one/t/xbox-series-x-s-ssd-are-not-soldered-to-the-pcb/4691?page=3'],
+ mp26:['MPS: MP2926, controlador multifase para SoC e memória','https://www.monolithicpower.com/en/mp2926.html'],
+ mp86:['MPS: MP86965, fase de potência de 60 A','https://www.monolithicpower.com/en/mp86965.html'],
+ rt56:['Digi-Key: Richtek RT6256B (buck de 6 A)','https://www.digikey.ca/en/products/detail/richtek-usa-inc/RT6256BGQUF/16376852'],
+ rtl:['Octopart: Realtek RTL8111H-CG','https://octopart.com/part/realtek/RTL8111H-CG'],
+ sn530:['Western Digital: resumo do PC SN530 (PDF)','https://www.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/pc-sn530-ssd/product-brief-sn530-ssd.pdf'],
+ chl:['ChargerLAB: desmontagem da fonte de 165 W da Series S','https://chargerlab.com/teardown-of-165w-power-supply-for-microsoft-xbox-series-s'],
+ tea:['NXP: TEA19162T, controlador PFC','https://www.nxp.com/products/power-management/ac-dc-solutions/ac-dc-controllers-with-integrated-pfc/pfc-controller:TEA19162T'],
+ mp69:['MPS: datasheet do MP6924A (PDF)','https://www.mouser.com/datasheet/2/277/MP6924-2005809.pdf'],
+ st18:['STMicroelectronics: STF18N60M2','https://www.st.com/en/power-transistors/stf18n60m2.html'],
+ aod:['AOS: datasheet do AOD280A60 (PDF)','https://www.aosmd.com/sites/default/files/res/datasheets/AOD280A60.pdf'],
+ st140:['STMicroelectronics: STL140N6F7','https://www.st.com/en/power-transistors/stl140n6f7.html'],
+ ms:['Microsoft (cópia em Manuals+): resolver erros de arranque da Xbox','https://manuals.plus/Xbox/xbox-system-error-code-troubleshooting-help'],
+ hark:['Harktech: códigos de erro da Xbox Series explicados','https://harktech.co.uk/help/xbox-series-x-error-codes-explained'],
+ tor:['TorusHyperV (GitHub): códigos EXXX da Xbox','https://github.com/TorusHyperV/XboxOne-EXXX-err-Codes'],
+ xsg:['Xbox Support: procurar um código de erro','https://support.xbox.com/help/errors/error-code-search-guide'],
+ osu:['Microsoft: descarregar o OSU1 (zip de vários GB)','https://www.xbox.com/xboxone/osu1'],
+ ifxp:['iFixit: porta HDMI da Series S (soldada à placa)','https://www.ifixit.com/products/microsoft-xbox-series-s-model-1883-14-digit-serial-number-hdmi-port-genuine']
+};
+const C=[
+ {id:'soc',f:'F',cat:'Processamento',n:'SoC AMD (CPU + GPU)',ref:'Chip personalizado AMD de 197 mm², no centro da chapa',fn:'CPU de 8 núcleos Zen 2 a 3,6 GHz (3,4 GHz com SMT) e GPU RDNA 2 com 20 CUs a 1,565 GHz (4 TFLOPS) no mesmo chip. Inclui o processador de segurança que valida o arranque.',vin:'VDDCR_CPU, VDDCR_GFX e VDDCR_SOC dos VRMs (≈0,7–1,2 V, mudam com a carga); 1,35 V para a interface da memória',vout:'—',rails:['core','v135'],conf:'c',vc:'e',src:['spec','th','ifx'],r:[[370,138,90,100]]},
+ {id:'gddr6',f:'F',cat:'Memória',n:'4 chips GDDR6 de 2 GB',ref:'Debaixo da chapa metálica, dois acima e dois abaixo do SoC',fn:'Formam os 8 GB rápidos (224 GB/s num barramento de 128 bits) partilhados pelo CPU e pela GPU.',vin:'VDD e VDDQ 1,35 V; VPP 1,8 V',vout:'—',rails:['v135','v18'],conf:'c',vc:'n',src:['th','spec','mic'],r:[[366,98,32,28],[426,98,32,28],[366,262,32,28],[426,262,32,28]]},
+ {id:'vgfx',f:'F',cat:'Energia',n:'VRM GFXCORE (núcleo da GPU)',ref:'Marcação GFXCORE; 4 bobinas R15 com MOSFETs',fn:'Conversor multifase que baixa os 12 V para a tensão do núcleo gráfico do SoC.',vin:'12 V',vout:'≈0,7–1,2 V (VDDCR_GFX, muda com a carga)',rails:['v12','core'],conf:'c',vc:'e',src:['ifx'],r:[[273,115,31,96]]},
+ {id:'vcpu',f:'F',cat:'Energia',n:'VRM do lado direito',ref:'5 bobinas R15 com MOSFETs, à direita da chapa',fn:'Segundo conversor multifase junto ao SoC. Pela posição, alimenta o núcleo do CPU e o domínio SoC.',vin:'12 V',vout:'≈0,7–1,2 V (VDDCR_CPU / VDDCR_SOC, provável)',rails:['v12','core'],conf:'e',vc:'e',src:['ifx'],r:[[522,110,33,120]]},
+ {id:'dram',f:'F',cat:'Energia',n:'Reguladores da memória',ref:'Marcações DRAM1P8 e VDD_MEMIO, por baixo do VRM GFXCORE',fn:'Geram as tensões das GDDR6: 1,8 V para o VPP e 1,35 V para o VDD/VDDQ e para a interface de memória do SoC.',vin:'12 V ou 5 V (não documentado)',vout:'1,8 V e 1,35 V',rails:['v18','v135'],conf:'c',vc:'n',src:['ifx','mic'],r:[[272,212,36,22]]},
+ {id:'r33',f:'F',cat:'Energia',n:'Regulador de 3,3 V (TPS56C215)',ref:'Texas Instruments TPS56C215, marcado 56C215 TI; posição no desenho provável',fn:'Conversor buck síncrono de até 12 A. É o primeiro regulador a verificar numa consola que não liga.',vin:'12 V (o chip aceita 3,8 a 17 V)',vout:'3,3 V',rails:['v12','v33'],conf:'t',vc:'t',src:['rs','ti'],r:[[79,144,32,38]]},
+ {id:'r5',f:'F',cat:'Energia',n:'Regulador de 5 V',ref:'Marcado QL=8E J50 ou QL=7F J20; posição no desenho provável',fn:'Baixa os 12 V para os 5 V usados pelo resto do sistema, incluindo o 2.º andar que faz 1,8 V.',vin:'12 V',vout:'5 V',rails:['v12','v5'],conf:'t',vc:'t',src:['rs'],r:[[141,102,19,27]]},
+ {id:'sb',f:'F',cat:'Processamento',n:'Southbridge M1139994-001',ref:'Microsoft M1139994-001 T6WD5XBG-0004, marcado XBOX ONE',fn:'Controlador de entradas e saídas (USB, Ethernet, flash SPI) com o SMC, que vigia o botão de ligar e manda arrancar os reguladores. É o mesmo chip da Series X.',vin:'3,3 V, 1,8 V e trilhos de espera (provável)',vout:'Sinais que ligam os reguladores',rails:['v33','v18'],conf:'c',vc:'e',src:['ifx','sx','rsx'],r:[[161,167,63,64]]},
+ {id:'spi',f:'F',cat:'Armazenamento',n:'Flash SPI do southbridge',ref:'Marcação SB SPI, chip de 8 pinos',fn:'Memória flash com o firmware do southbridge.',vin:'3,3 V ou 1,8 V (não confirmado)',vout:'—',rails:['v33'],conf:'c',vc:'e',src:['ifx'],r:[[124,251,20,18]]},
+ {id:'j11',f:'F',cat:'Energia',n:'Entrada de 12 V (J11)',ref:'Ficha de 2 contactos, marcações +12V e GND, junto à palavra Microsoft',fn:'Recebe os 12 V da fonte interna, que encaixa por cima. Daqui em diante tudo é convertido na placa.',vin:'12 V da fonte (até 13,75 A, 165 W)',vout:'12 V para os VRMs, os reguladores e a ventoinha',rails:['v12'],conf:'c',vc:'c',src:['rs','psu','ifx'],r:[[169,232,29,50]]},
+ {id:'caps',f:'F',cat:'Energia',n:'Condensadores de polímero',ref:'Latas prateadas com topo vermelho ou roxo',fn:'Filtram a tensão e guardam energia junto aos reguladores.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[117,189,18,18],[243,117,18,18],[244,212,18,18],[560,228,16,38],[524,292,16,16]]},
+ {id:'cfx',f:'F',cat:'Armazenamento',n:'Ranhura do cartão de expansão',ref:'Marcação CFX (CFexpress), com massa térmica azul por cima',fn:'Liga os cartões de expansão de armazenamento ao SoC por PCIe.',vin:'Alimentação do cartão (não documentada)',vout:'PCIe para o SoC',rails:[],conf:'c',vc:'e',src:['ifx'],r:[[145,14,73,66]]},
+ {id:'hdmi',f:'F',cat:'Ligações',n:'Porta HDMI',ref:'HDMI 2.1; o redriver NB7NQ621M não está desenhado',fn:'Saída de vídeo e áudio. O sinal passa por um redriver (NB7NQ621M, segundo vendedores de peças) que o reforça antes da ficha.',vin:'3,3 V no redriver',vout:'+5 V no pino de alimentação HDMI (norma)',rails:['v33','v5'],conf:'c',vc:'n',src:['ifx','ons'],r:[[243,9,33,46]]},
+ {id:'usb',f:'F',cat:'Ligações',n:'2 portas USB 3 traseiras',ref:'Marcações USB3 REAR P1 (J14) e P0 (J15)',fn:'USB 3.1 Gen 1 para comandos com fio, discos e acessórios.',vin:'5 V',vout:'5 V, até 900 mA por porta (norma USB 3)',rails:['v5'],conf:'c',vc:'n',src:['ifx','spec'],r:[[300,8,85,46]]},
+ {id:'eth',f:'F',cat:'Ligações',n:'Porta Ethernet',ref:'Marcação ENET (J13), com um fusível ao lado',fn:'Rede com fios 10/100/1000.',vin:'3,3 V (provável)',vout:'—',rails:['v33'],conf:'c',vc:'e',src:['ifx','spec'],r:[[404,4,39,52]]},
+ {id:'wifi',f:'F',cat:'Ligações',n:'Ligação da placa Wi-Fi',ref:'Marcação WIFI, na borda direita',fn:'Liga a placa Wi-Fi 802.11ac, presa à borda curta do chassi.',vin:'3,3 V (provável)',vout:'—',rails:['v33'],conf:'c',vc:'e',src:['ifx','spec'],r:[[536,63,23,49]]},
+ {id:'fan',f:'F',cat:'Ligações',n:'Ficha da ventoinha (J24)',ref:'Ficha branca, marcação J24 FAN',fn:'Alimenta e controla a ventoinha de cerca de 140 mm que fica por cima do dissipador.',vin:'12 V',vout:'12 V com controlo de velocidade (PWM, provável)',rails:['v12'],conf:'c',vc:'e',src:['ifx'],r:[[247,231,13,49]]},
+ {id:'front',f:'F',cat:'Ligações',n:'Ligação do painel frontal',ref:'Marcação FRONT PANEL',fn:'Liga a placa do botão de ligar e da luz. Na Series X, ligar um pino destes à massa liga a consola; aqui deve funcionar da mesma forma.',vin:'—',vout:'Sinal do botão para o SMC do southbridge',rails:[],conf:'c',vc:'e',src:['ifx','rsx'],r:[[101,287,61,32]]},
+ {id:'usbf',f:'F',cat:'Ligações',n:'USB frontal',ref:'Marcação FRONT USB',fn:'A porta USB da frente da consola.',vin:'5 V',vout:'5 V (norma USB)',rails:['v5'],conf:'c',vc:'n',src:['ifx'],r:[[2,286,40,50]]},
+ {id:'hdt',f:'F',cat:'Depuração',n:'Pontos de depuração HDT',ref:'Marcações DEBUG HDT e HDT',fn:'Contactos para a ferramenta de depuração da AMD (HDT), usados na fábrica.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[243,92,26,22],[241,173,22,34]]},
+ {id:'leds',f:'F',cat:'Depuração',n:'LEDs de diagnóstico',ref:'Marcações WARM, COLD e PWR',fn:'Lugares para LEDs de estado usados em testes.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[62,74,46,16]]},
+ {id:'shield',f:'F',cat:'Mecânica',n:'Chapa metálica e massa térmica',ref:'Chapa à volta do SoC, com massa térmica azul',fn:'Cobre os 4 chips de memória e passa o calor deles para o dissipador através da massa térmica.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx','th'],r:[[311,95,209,218]]},
+ {id:'copper',f:'F',cat:'Mecânica',n:'Barra de cobre',ref:'Faixa de cobre por baixo da chapa',fn:'Provável contacto de massa ou blindagem com o dissipador.',vin:'—',vout:'—',rails:[],conf:'e',vc:'',src:['ifx'],r:[[362,300,140,20]]},
+ {id:'brc',f:'F',cat:'Ligações',n:'Ficha preta da borda',ref:'Canto inferior direito',fn:'Função não identificada nas fotos.',vin:'—',vout:'—',rails:[],conf:'e',vc:'',src:['ifx'],r:[[565,281,24,38]]},
+ {id:'xc',f:'B',cat:'Mecânica',n:'Reforço em X',ref:'Cruz de metal com 4 parafusos, atrás do SoC',fn:'Aparafusado aos pinos do dissipador, aperta-o contra o SoC do outro lado da placa.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[80,95,209,218]]},
+ {id:'mem5',f:'B',cat:'Memória',n:'5.º chip GDDR6 (SK hynix)',ref:'SK hynix H56CBM24MIR-S2C, 2 GB; a marca pode variar',fn:'Os 2 GB mais lentos (56 GB/s), usados sobretudo pelo sistema operativo.',vin:'VDD e VDDQ 1,35 V; VPP 1,8 V',vout:'—',rails:['v135','v18'],conf:'c',vc:'n',src:['tih','th','mic'],r:[[226,186,36,32]]},
+ {id:'ssd',f:'B',cat:'Armazenamento',n:'SSD M.2 2230 de 512 GB',ref:'NVMe PCIe 4.0, preso com 1 parafuso',fn:'Armazenamento interno: 2,4 GB/s em bruto e 4,8 GB/s com dados comprimidos; 364 GB ficam livres para jogos.',vin:'3,3 V (norma M.2)',vout:'—',rails:['v33'],conf:'c',vc:'n',src:['ifx','xva','spec'],r:[[518,100,52,110]]},
+ {id:'facet',f:'B',cat:'Depuração',n:'Contactos J403 FACET',ref:'Fila de 26 contactos',fn:'Ligação de depuração e teste usada pela Microsoft.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[506,248,60,28]]},
+ {id:'bt1',f:'B',cat:'Energia',n:'Lugar vazio para pilha (BT1)',ref:'Círculo marcado BT1',fn:'Lugar para uma pilha de relógio; nesta placa está vazio.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[451,251,52,52]]},
+ {id:'smb',f:'B',cat:'Depuração',n:'Contactos DEBUG SMBUS',ref:'3 contactos',fn:'Acesso ao barramento SMBus para testes.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[430,296,18,14]]},
+ {id:'polyb',f:'B',cat:'Energia',n:'Condensadores do verso',ref:'Blocos pretos à volta do reforço em X',fn:'Filtram as tensões do SoC junto ao chip (provável).',vin:'—',vout:'—',rails:['core'],conf:'e',vc:'',src:['ifx'],r:[[56,120,16,134],[110,70,136,12]]},
+ {id:'portsb',f:'B',cat:'Ligações',n:'Traseiras das portas',ref:'Pinos soldados das portas',fn:'Os pinos das portas traseiras, soldados através da placa.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx'],r:[[157,20,300,26]]}
+];
+const T={id:'ac',l:'Tomada',v:'ac',d:'100–240 V AC, 50/60 Hz, até 2,3 A na entrada da fonte.',cf:'c',src:['psu'],k:[
+ {id:'psu',l:'Fonte interna de 165 W',v:'v12',d:'Converte a tensão da tomada em 12 V contínuos, até 13,75 A. Encaixa por cima da placa, sobre o southbridge.',cf:'c',src:['psu','th'],k:[
+  {id:'n12',l:'12 V principal, entra pelo J11',v:'v12',comp:'j11',d:'Ao ligar à tomada a placa puxa cerca de 2,5 A e depois fica em espera com uns 10 mA.',cf:'t',src:['rs','rsi'],k:[
+   {id:'nst',l:'Trilhos de espera para o SMC',v:'v33',comp:'sb',d:'Mantêm o SMC do southbridge à escuta do botão enquanto a consola está desligada.',cf:'e',src:['rso']},
+   {id:'ngfx',l:'VRM GFXCORE: núcleo da GPU',v:'core',comp:'vgfx',d:'≈0,7–1,2 V, muda com a carga.',cf:'e',src:['ifx']},
+   {id:'ncpu',l:'VRM do lado direito: CPU e SoC',v:'core',comp:'vcpu',d:'≈0,7–1,2 V, provável.',cf:'e',src:['ifx']},
+   {id:'nmem',l:'Reguladores da memória',v:'v135',comp:'dram',d:'1,35 V (VDD/VDDQ) e 1,8 V (VPP) para os 5 chips GDDR6. Não se sabe se partem dos 12 V ou dos 5 V.',cf:'n',src:['mic','ifx'],k:[
+     {id:'ng4',l:'4 chips GDDR6 rápidos',v:'v135',comp:'gddr6',d:'8 GB a 224 GB/s.',cf:'c',src:['spec']},
+     {id:'ng5',l:'5.º chip GDDR6',v:'v135',comp:'mem5',d:'2 GB a 56 GB/s.',cf:'c',src:['spec']}]},
+   {id:'n5',l:'Regulador de 5 V',v:'v5',comp:'r5',d:'12 V → 5 V.',cf:'t',src:['rs'],k:[
+     {id:'nusb',l:'Portas USB',v:'v5',comp:'usb',d:'5 V, até 900 mA por porta USB 3.',cf:'n',src:['spec']},
+     {id:'nh5',l:'Pino +5 V do HDMI',v:'v5',comp:'hdmi',d:'Exigido pela norma HDMI.',cf:'n',src:['ifx']},
+     {id:'n18',l:'2.º andar: 5 V → 1,8 V',v:'v18',d:'Lógica de 1,8 V do southbridge e de outros chips (provável).',cf:'t',src:['rs']}]},
+   {id:'n33',l:'Regulador de 3,3 V (TPS56C215)',v:'v33',comp:'r33',d:'12 V → 3,3 V, até 12 A.',cf:'t',src:['rs','ti'],k:[
+     {id:'nssd',l:'SSD M.2',v:'v33',comp:'ssd',d:'3,3 V pela norma M.2.',cf:'n',src:['xva']},
+     {id:'nrd',l:'Redriver HDMI NB7NQ621M',v:'v33',comp:'hdmi',d:'Funciona entre 3,135 e 3,465 V.',cf:'n',src:['ons']},
+     {id:'nio',l:'Southbridge, Ethernet, flash e placas Wi-Fi e Bluetooth',v:'v33',comp:'sb',d:'3,3 V provável.',cf:'e',src:['ifx']}]},
+   {id:'n25',l:'Trilho de 2,5 V',v:'v25',d:'Existe nesta placa, mas a origem e os destinos não estão documentados.',cf:'t',src:['rsi']},
+   {id:'nfan',l:'Ventoinha (J24)',v:'v12',comp:'fan',d:'12 V com controlo de velocidade (provável).',cf:'e',src:['ifx']}]}]}]};
+const R=[
+ ['Rede elétrica','ac','Tomada','Fonte interna','c'],
+ ['12 V principal','v12','Fonte, pelo J11 (até 13,75 A)','VRMs do SoC, reguladores de 5 V e 3,3 V, ventoinha','c'],
+ ['Espera','v12','12 V','SMC do southbridge (~10 mA com a consola desligada)','t'],
+ ['5 V','v5','Regulador de 5 V (J50/J20)','USB, HDMI, 2.º andar de 1,8 V','t'],
+ ['3,3 V','v33','TPS56C215','SSD, redriver HDMI, southbridge, Ethernet, placas sem fios','t'],
+ ['2,5 V','v25','Não documentado','Não documentado','t'],
+ ['1,8 V','v18','2.º andar a partir dos 5 V','Lógica de 1,8 V (southbridge e outros)','t'],
+ ['DRAM 1,8 V (VPP)','v18','Regulador DRAM1P8','5 chips GDDR6','n'],
+ ['MEMIO 1,35 V','v135','Regulador VDD_MEMIO','VDD/VDDQ das GDDR6 e interface de memória do SoC','n'],
+ ['VDDCR_GFX','core','VRM GFXCORE','Núcleo da GPU','e'],
+ ['VDDCR_CPU / SOC','core','VRM do lado direito','Núcleos do CPU e domínio SoC','e'],
+ ['USB','v5','5 V','Até 900 mA por porta','n'],
+ ['HDMI +5 V','v5','5 V','Pino de alimentação da ficha HDMI','n'],
+ ['SSD M.2','v33','3,3 V','SSD NVMe 2230','n'],
+ ['Ventoinha','v12','12 V','Ventoinha de ~140 mm (PWM provável)','e']
+];
+const ST=[['Ligar à tomada','A fonte passa a dar 12 V. A placa puxa cerca de 2,5 A e desce para uns 10 mA em espera.','t'],['Espera','Ficam ligados só os trilhos de espera, que mantêm o SMC do southbridge à escuta.','e'],['Botão','O botão do painel frontal liga um sinal à massa e o SMC deteta-o.','e'],['Reguladores','O SMC liga os reguladores principais: 5 V, 3,3 V, 2,5 V, 1,8 V e as tensões da memória.','t'],['SoC','Os VRMs alimentam o CPU, a GPU e o SoC, e o processador de segurança valida o arranque.','e'],['Luz branca','A ventoinha arranca, a luz branca acende e o sistema começa a carregar.','t']];
+
+const M=[
+ {id:'m12',v:'v12',n:'12 V principal',w:'Lado positivo do condensador mais próximo da ficha J11',c:'j11',lo:11.4,hi:12.6,cf:'t'},
+ {id:'m5',v:'v5',n:'5 V',w:'Pino 1 (VBUS) de uma porta USB traseira',c:'usb',lo:4.75,hi:5.25,cf:'n'},
+ {id:'m33',v:'v33',n:'3,3 V',w:'Saída da bobina grande ao lado do TPS56C215',c:'r33',lo:3.13,hi:3.47,cf:'t'},
+ {id:'m25',v:'v25',n:'2,5 V',w:'Ponto não documentado',c:null,lo:2.37,hi:2.63,cf:'t'},
+ {id:'m18',v:'v18',n:'1,8 V',w:'Saída do 2.º andar (5 V → 1,8 V); ponto não documentado',c:null,lo:1.71,hi:1.89,cf:'t'},
+ {id:'mvpp',v:'v18',n:'DRAM 1,8 V (VPP)',w:'Saída da bobina DRAM1P8',c:'dram',lo:1.75,hi:1.91,cf:'n'},
+ {id:'mmem',v:'v135',n:'MEMIO 1,35 V',w:'Saída da bobina VDD_MEMIO',c:'dram',lo:1.31,hi:1.39,cf:'n'},
+ {id:'mgfx',v:'core',n:'VDDCR_GFX',w:'Saída das bobinas R15 do VRM GFXCORE, com a consola ligada',c:'vgfx',lo:0.6,hi:1.25,cf:'e'},
+ {id:'mcpu',v:'core',n:'VDDCR_CPU / SOC',w:'Saída das bobinas R15 do lado direito, com a consola ligada',c:'vcpu',lo:0.6,hi:1.25,cf:'e'},
+ {id:'mssd',v:'v33',n:'SSD 3,3 V',w:'Pinos de 3,3 V do conector M.2 (por exemplo, 2 e 4)',c:'ssd',lo:3.13,hi:3.47,cf:'n'},
+ {id:'mhdmi',v:'v5',n:'HDMI +5 V',w:'Pino 18 da porta HDMI',c:'hdmi',lo:4.7,hi:5.3,cf:'n'}
+];
+const D=[
+ {id:'d1',t:'Não liga (sem luz nem som)',cf:'t',src:['rsi','rs'],s:[
+  ['Com a consola na tomada, mede os 12 V junto ao J11.','m12','j11'],
+  ['Sem 12 V: desliga da tomada e mede a resistência do trilho de 12 V à massa. Perto de 0 Ω é um curto-circuito; sem curto, a suspeita passa para a fonte.',null,'j11'],
+  ['Com 12 V mas sem 5 V, 3,3 V, 2,5 V ou 1,8 V, o mais comum é um curto no trilho de 5 V.','m5','r5'],
+  ['Com 12 V e 5 V mas faltando outros, procura curtos nas saídas dos reguladores de 3,3 V, 2,5 V e 1,8 V.','m33','r33'],
+  ['Numa fonte de bancada a 12 V (de pelo menos 5 A), o normal é a placa puxar cerca de 2,5 A ao início e descer para uns 10 mA em espera.',null,'j11']]},
+ {id:'d2',t:'Liga e desliga logo a seguir',cf:'e',src:['el14','ifx'],s:[
+  ['Confirma os trilhos da memória: 1,35 V e 1,8 V.','mmem','dram'],
+  ['Nas Xbox, uma avaria frequente nos VRMs é um MOSFET em curto. Com a consola desligada da tomada, mede a resistência à massa nas saídas das bobinas dos VRMs: muito perto de 0 Ω aponta para um curto.',null,'vgfx'],
+  ['Repete no VRM do lado direito.',null,'vcpu']]},
+ {id:'d3',t:'Liga mas não dá imagem',cf:'t',src:['ifxh','ifxt','ifxp'],s:[
+  ['Experimenta outro cabo HDMI e outra TV ou monitor.',null,'hdmi'],
+  ['Vê a porta HDMI à lupa: pinos dobrados, soldaduras partidas ou corrosão. A porta é soldada à placa, mas vende-se como peça.',null,'hdmi'],
+  ['Mede os 5 V no pino 18 do HDMI.','mhdmi','hdmi'],
+  ['Junto à porta há díodos de proteção (TVS) e um redriver HDMI. Com a porta e os díodos bons, o redriver é o suspeito seguinte.',null,'hdmi']]},
+ {id:'d4',t:'Aquece muito ou desliga a jogar',cf:'c',src:['ifx'],s:[
+  ['Limpa o pó das alhetas do dissipador: um dissipador entupido é uma causa comum de sobreaquecimento.',null,'xc'],
+  ['Confirma que a ventoinha roda e que a ficha J24 está bem encaixada.',null,'fan'],
+  ['Se trocares a pasta térmica, usa massa térmica espessa entre a chapa e o dissipador e pasta normal no SoC.',null,'shield']]},
+ {id:'d5',t:'Sem Wi-Fi ou Bluetooth',cf:'e',src:['ifx'],s:[
+  ['A placa Wi-Fi e a placa Bluetooth são peças à parte, presas ao chassi e encaixadas na placa: confirma que estão bem encaixadas ou troca-as.',null,'wifi'],
+  ['Mede os 3,3 V, a alimentação provável destas placas.','m33','r33']]},
+ {id:'d6',t:'O SSD não é reconhecido',cf:'n',src:['ifx','xva'],s:[
+  ['Confirma que o SSD está bem encaixado e preso com o parafuso.',null,'ssd'],
+  ['Mede os 3,3 V nos pinos do conector M.2.','mssd','ssd']]},
+ {id:'d7',t:'Ecrã "Algo correu mal" com código E',cf:'t',src:['ms','hark','tor'],s:[
+  ['Fotografa o código completo (por exemplo E106 00000703 80910002) e segue os passos desse código.',null,null,1],
+  ['Se a atualização offline falha sempre no mesmo ponto, confirma que o SSD está bem encaixado e preso com o parafuso. Na Series, o arranque lê o sistema de uma partição escondida do SSD.',null,'ssd'],
+  ['Mede os 3,3 V no conector do SSD.','mssd','ssd'],
+  ['Se a consola se desliga a meio da recuperação, segue o sintoma "Liga e desliga".',null,null]]}
+];
+const EC=[
+ {k:['E100','E200','E204','E207'],m:'Falha no arranque ou numa atualização. A Microsoft não diz a causa; o E200 é o código genérico.',s:['Reinicia a consola.','Repõe com "Manter jogos e apps".','Faz a atualização offline (OSU1) pelo Solucionador de arranque.','Restaura de fábrica com "Remover tudo".','Pede reparação.']},
+ {k:['E101'],m:'A atualização do sistema não se aplicou.',s:['Descarrega o OSU1 para uma pen USB.','Faz a atualização offline pelo Solucionador de arranque.','Pede reparação.']},
+ {k:['E102'],m:'Falha de arranque.',s:['Vê se o Solucionador de arranque abre.','Restaura de fábrica com "Remover tudo".','Tenta a reposição offline com pen USB.','Pede reparação.']},
+ {k:['E105'],m:'Falha de arranque.',s:['Restaura de fábrica com "Remover tudo".','Pede reparação.']},
+ {k:['E106','E203','E208','E305'],m:'Problema a aplicar ou acabar uma atualização. Na Xbox One, o E203 indica uma atualização interrompida.',s:['Repõe com "Manter jogos e apps".','Faz a atualização offline (OSU1).','Restaura de fábrica com "Remover tudo".','Pede reparação.']},
+ {k:['E206'],m:'Falha de arranque.',s:['Reinicia a consola.','Repõe com "Manter jogos e apps".','Restaura de fábrica com "Remover tudo".','Pede reparação.']}
+];
+
+const P={
+ j11:{s:['rs'],r:[['+12V','12 V da fonte','12 V'],['GND','Massa','0 V']]},
+ hdmi:{s:['hdmip'],r:[['1, 3','TMDS Data2 + / −','Sinal'],['4, 6','TMDS Data1 + / −','Sinal'],['7, 9','TMDS Data0 + / −','Sinal'],['10, 12','TMDS Clock + / −','Sinal'],['2, 5, 8, 11','Blindagens dos pares','Massa'],['13','CEC','Sinal'],['15, 16','SCL / SDA (DDC)','Sinal'],['17','Massa DDC/CEC','0 V'],['18','+5 V','5 V, até 55 mA'],['19','Hot Plug Detect','Sinal']]},
+ usb:{s:['usbp'],r:[['1','VBUS','5 V'],['2, 3','D− / D+ (USB 2.0)','Sinal'],['4','GND','0 V'],['5, 6','SSRX− / SSRX+','Sinal'],['7','GND_DRAIN','0 V'],['8, 9','SSTX− / SSTX+','Sinal']]},
+ usbf:{s:['usbp'],r:[['1','VBUS','5 V'],['2, 3','D− / D+','Sinal'],['4','GND','0 V'],['5–9','Pares SuperSpeed e GND_DRAIN','Sinal / 0 V']]},
+ ssd:{s:['m2p'],r:[['2, 4, 12, 14, 16, 18','3,3 V','3,3 V'],['70, 72, 74','3,3 V','3,3 V'],['3, 9, 15, 21…','GND','0 V'],['Restantes','PCIe ×4, relógio e controlo','Sinal']]},
+ eth:{s:['ethp'],r:[['1, 2','Par BI_DA','Sinal'],['3, 6','Par BI_DB','Sinal'],['4, 5','Par BI_DC','Sinal'],['7, 8','Par BI_DD','Sinal']]},
+ fan:{s:['rsx'],e:1,r:[['—','Massa','0 V'],['—','Alimentação','12 V'],['—','Tacómetro (velocidade)','Sinal'],['—','PWM (controlo)','Sinal']]}
+};
+const SIM=[
+ ['Desligada','Sem ficha na tomada, nada na placa tem tensão.',[]],
+ ['Ligada à tomada','A fonte passa a dar 12 V ao J11. A placa puxa cerca de 2,5 A e desce para uns 10 mA.',['j11','caps']],
+ ['Espera','Só os trilhos de espera ficam ligados, para o SMC do southbridge vigiar o botão (estimado).',['sb','spi']],
+ ['Botão','O botão do painel frontal liga um sinal à massa e o SMC deteta-o (estimado).',['front']],
+ ['Reguladores','O SMC liga os reguladores de 5 V, 3,3 V, 2,5 V e 1,8 V e as tensões da memória. As portas, o SSD e as placas sem fios recebem alimentação.',['r5','r33','dram','usb','usbf','hdmi','eth','wifi','cfx','ssd','portsb']],
+ ['SoC e memória','Os VRMs alimentam o CPU, a GPU e o SoC, e as GDDR6 ficam ativas. O processador de segurança valida o arranque (estimado).',['vgfx','vcpu','soc','gddr6','mem5','polyb']],
+ ['Luz branca','A ventoinha arranca e a luz branca acende.',['fan']]
+];
+const Z=[1,1.5,2,3,4],AR=600/340;let zi=0,full=false,rz=null;
+const DS=[
+ {c:'soc',p:'100-000000002',m:'AMD para a Microsoft',fn:'SoC com CPU Zen 2 e GPU RDNA 2',id:'c',d:'no',w:'tid',nt:'Chip feito por medida. Nem a AMD nem a Microsoft publicam a ficha.'},
+ {c:'sb',p:'M1139994-001 (T6WD5XBG-0004)',m:'Microsoft',fn:'Southbridge: USB, rede, arranque e gestão da energia',id:'c',d:'no',w:'tid',nt:'Chip próprio da Microsoft, sem ficha pública. É o mesmo da Series X.'},
+ {c:'gddr6',p:'MT61K512M32KPA-14 (D9WZX)',m:'Micron',fn:'GDDR6 de 16 Gb (2 GB) a 14 Gb/s',id:'v',d:'br',s:'mic',w:'sx',nt:'Visto na Series X. A marca da memória muda de consola para consola.'},
+ {c:'gddr6',p:'K4ZAF325BM-HC14',m:'Samsung',fn:'GDDR6 de 16 Gb (2 GB) a 14 Gb/s, 1,35 V',id:'v',d:'pg',s:'sams',w:'fvram',nt:'Modelo provável se a tua consola tiver memória Samsung. A Samsung não publica a ficha completa.'},
+ {c:['mem5','gddr6'],p:'H56CBM24MIR-S2C',m:'SK hynix',fn:'GDDR6 de 2 GB',id:'c',d:'no',w:'tih',nt:'A SK hynix não publica a ficha deste modelo. As tensões seguem a norma GDDR6, como na ficha da Micron.'},
+ {c:['vgfx','vcpu','dram'],p:'MP2926',m:'MPS',fn:'Controlador digital multifase para o SoC e a memória',id:'x',d:'pg',s:'mp26',w:'sx',nt:'Visto na Series X. Na Series S ainda não foi confirmado.'},
+ {c:['vgfx','vcpu'],p:'MP86965',m:'MPS',fn:'Fase de potência de 60 A, com MOSFETs e driver',id:'x',d:'pg',s:'mp86',w:'sx',nt:'Visto na Series X, junto às bobinas dos VRMs.'},
+ {c:'r33',p:'TPS56C215',m:'Texas Instruments',fn:'Conversor buck de 12 A, entrada de 3,8 a 17 V',id:'c',d:'ds',s:'tps',w:'rs'},
+ {c:'dram',p:'TPS568230',m:'Texas Instruments',fn:'Conversor buck, entrada de 4,5 a 18 V',id:'x',d:'ds',s:'tps8',w:'sx',nt:'Visto na Series X. Não se sabe que trilho alimenta na Series S.'},
+ {c:'r5',p:'Marcação QL=',m:'Richtek (pelo formato da marcação)',fn:'Regulador de 5 V',id:'p',d:'no',w:'rs',nt:'O formato "QL=" seguido da data é o da Richtek, mas o modelo não está identificado.'},
+ {c:'r5',p:'RT6256B / RT6256C',m:'Richtek',fn:'Buck de 6 A com saída fixa de 3,3 V (B) ou 5 V (C)',id:'x',d:'pg',s:'rt56',w:'sx',nt:'Usado na Series X. Serve de referência: estes chips vêm marcados L8= e L9=, não QL=.'},
+ {c:'hdmi',p:'NB7NQ621M',m:'onsemi',fn:'Redriver HDMI 2.1 de 12 Gb/s, alimentado a 3,3 V',id:'x',d:'pg',s:'ons',w:'sx',nt:'Visto na Series X e vendido como peça de reparação da Series S.'},
+ {c:'eth',p:'RTL8111H',m:'Realtek',fn:'Controlador Gigabit Ethernet ligado por PCIe',id:'x',d:'pg',s:'rtl',w:'sx',nt:'A Series X usa o RTL8111HM com o mesmo southbridge. A Realtek só dá a ficha completa a parceiros.'},
+ {c:'ssd',p:'PC SN530 (SDBPTPZ-512G)',m:'Western Digital',fn:'SSD NVMe M.2 2230 de 512 GB',id:'c',d:'br',s:'sn530',w:'th',nt:'O resumo é o da versão PCIe 3.0 à venda. A da Xbox é uma versão própria que liga a PCIe 4.0.'},
+ {c:'spi',p:'Por identificar',m:'—',fn:'Flash SPI de 8 pinos do southbridge',id:'n',d:'no',nt:'Se leres a marcação do chip, eu procuro a ficha.'},
+ {c:'wifi',p:'Por identificar',m:'—',fn:'Rádio Wi-Fi, na placa separada',id:'n',d:'no',nt:'O chip está na placa Wi-Fi, que encaixa nesta ficha, e ainda não foi publicado.'},
+ {c:'j11',ps:1,p:'TEA19162T',m:'NXP',fn:'Controlador PFC da fonte',id:'c',d:'pg',s:'tea',w:'chl'},
+ {c:'j11',ps:1,p:'MP6924A',m:'MPS',fn:'Controlador do retificador síncrono LLC',id:'c',d:'ds',s:'mp69',w:'chl'},
+ {c:'j11',ps:1,p:'STF18N60M2',m:'STMicroelectronics',fn:'MOSFET de 600 V e 13 A do PFC',id:'c',d:'pg',s:'st18',w:'chl'},
+ {c:'j11',ps:1,p:'AOD280A60',m:'AOS',fn:'MOSFET de 600 V do meio-ponte LLC',id:'c',d:'ds',s:'aod',w:'chl'},
+ {c:'j11',ps:1,p:'STL140N6F7',m:'STMicroelectronics',fn:'MOSFET de 60 V e 140 A do retificador síncrono',id:'c',d:'pg',s:'st140',w:'chl'},
+ {c:'j11',ps:1,p:'SH3P0022T',m:'Não indicado',fn:'Controlador principal da fonte',id:'c',d:'no',w:'chl',nt:'A desmontagem não diz de que fabricante é.'}
+];
+const IDL={c:'Confirmado na Series S',x:'Visto na Series X',v:'Varia por consola',p:'Fabricante provável',n:'Por identificar'};
+const DL={ds:'Datasheet completa',br:'Resumo do fabricante',pg:'Página do fabricante',no:'Sem ficha pública'};
+const dsOf=id=>DS.filter(d=>[].concat(d.c).includes(id));
+function dsRow(d,place){
+ const c0=[].concat(d.c)[0];
+ const link=d.s?`<a class="lk" href="${S[d.s][1]}" target="_blank" rel="noopener">${d.d==='ds'?'Abrir datasheet':d.d==='br'?'Abrir resumo':'Abrir página'}</a>`:'';
+ const pl=place&&!d.ps?`<button class="lk" data-c="${c0}">Ver na placa</button>`:'';
+ const ev=d.w?`<p class="ev">Identificação: <a href="${S[d.w][1]}" target="_blank" rel="noopener">${esc(S[d.w][0])}</a></p>`:'';
+ return `<div class="dsr"><p class="t"><b>${esc(d.p)}</b> <span>${esc(d.m)}</span></p><p class="f">${esc(d.fn)}</p><p class="b"><span class="tag t-${d.id}">${IDL[d.id]}</span><span class="tag d-${d.d}">${DL[d.d]}</span></p>${d.nt?`<p class="nt">${esc(d.nt)}</p>`:''}${ev}${link||pl?`<p class="ac">${link}${pl}</p>`:''}</div>`;
+}
+function dsHTML(id){const ds=dsOf(id);if(!ds.length)return '';const pb=ds.filter(d=>d.ps),pl=ds.filter(d=>!d.ps);return `<details class="dsd"><summary>Datasheets (${ds.length})</summary>${pl.map(d=>dsRow(d,false)).join('')}${pb.length?`<p class="dsh">Na fonte de 165 W, do outro lado da ficha</p>${pb.map(d=>dsRow(d,false)).join('')}`:''}</details>`}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip=k=>V[k]?`<span class="chip" style="background:${V[k][1]}${['v5','v33','v25','v18'].includes(k)?';color:#141414':''}">${V[k][0]}</span>`:'';
+const conf=k=>k?`<span class="conf" title="${esc(CFL[k])}">${CF[k]}</span>`:'';
+const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+let face='F',sel='soc',energy=false;
+const NS='http://www.w3.org/2000/svg';
+
+function addLayers(){
+ for(const f of ['F','B']){
+  const svg=document.querySelector(`#f${f} svg`); if(!svg) continue;
+  const ov=document.createElementNS(NS,'g'); ov.setAttribute('class','ov');
+  {const vb=svg.viewBox.baseVal,d=document.createElementNS(NS,'rect');d.setAttribute('x',vb.x);d.setAttribute('y',vb.y);d.setAttribute('width',vb.width);d.setAttribute('height',vb.height);d.setAttribute('fill','#000');d.setAttribute('class','dim');ov.appendChild(d)}
+  const hs=document.createElementNS(NS,'g'); hs.setAttribute('class','hs');
+  for(const c of C.filter(c=>c.f===f)){
+   const g=document.createElementNS(NS,'g'); g.dataset.id=c.id; g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',c.n);
+   const ttl=document.createElementNS(NS,'title'); ttl.textContent=c.n; g.appendChild(ttl);
+   for(const [x,y,w,h] of c.r){
+    const r=document.createElementNS(NS,'rect'); r.setAttribute('x',x-2);r.setAttribute('y',y-2);r.setAttribute('width',w+4);r.setAttribute('height',h+4);r.setAttribute('rx',4); g.appendChild(r);
+    const rail=c.rails[c.rails.length-1];
+    if(!['shield','xc','copper'].includes(c.id)){const o=document.createElementNS(NS,'rect');o.setAttribute('x',x);o.setAttribute('y',y);o.setAttribute('width',w);o.setAttribute('height',h);o.setAttribute('rx',3);o.setAttribute('fill',rail?V[rail][1]:'#ffffff');o.dataset.id=c.id;if(!rail)o.setAttribute('class','nr');ov.appendChild(o)}
+   }
+   g.addEventListener('click',()=>pick(c.id,false));
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(c.id,false)}});
+   hs.appendChild(g);
+  }
+  svg.appendChild(ov); svg.appendChild(hs);
+ }
+}
+function showFace(f){
+ face=f; $('fF').hidden=f!=='F'; $('fB').hidden=f!=='B'; if(zi||full) requestAnimationFrame(()=>applyZoom(true));
+ $('bF').setAttribute('aria-pressed',f==='F'); $('bB').setAttribute('aria-pressed',f==='B');
+}
+function pick(id,scroll){
+ const c=byId[id]; if(!c) return; sel=id;
+ if(c.f!==face) showFace(c.f);
+ document.querySelectorAll('.hs g').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+ const vs=c.rails.map(chip).join(' ');
+ $('det').innerHTML=`<h3>${esc(c.n)}</h3><p class="ref">${esc(c.ref)} · ${c.f==='F'?'Frente':'Verso'}</p><p class="fn">${esc(c.fn)}</p>
+ <dl><dt>Entrada</dt><dd>${esc(c.vin)}</dd><dt>Saída</dt><dd>${esc(c.vout)}</dd>${vs?`<dt>Trilhos</dt><dd>${vs}</dd>`:''}</dl>
+ <div class="meta"><span class="conf">Identificação: ${CF[c.conf]}</span>${c.vc?`<span class="conf">Tensões: ${CF[c.vc]}</span>`:''}<span class="conf">${esc(c.cat)}</span></div>
+ ${pinsHTML(c.id)}${dsHTML(c.id)}<p class="srcs">Fonte: ${[...c.src,...(P[c.id]?P[c.id].s:[])].filter((k,i,a)=>a.indexOf(k)===i).map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(' · ')}</p>`;
+ if(full) fbarUpd();
+ if(scroll){go('mapa');$('mapa').scrollIntoView({behavior:'smooth'});setTimeout(()=>focusPart(id),80)}
+}
+let rf=null;
+function legend(){$('leg').innerHTML='<span class="lt">Toca numa tensão:</span>'+Object.keys(V).filter(k=>k!=='ac').map(k=>`<button class="lch" data-r="${k}" aria-pressed="${k===rf}" aria-label="Mostrar só as peças de ${V[k][0]}">${chip(k)}</button>`).join('');$('leg').classList.toggle('on',!!rf)}
+function setRail(k){
+ rf=k&&k!==rf?k:null;
+ $('stage').classList.toggle('f',!!rf);
+ document.querySelectorAll('.ov rect[data-id]').forEach(r=>{const c=byId[r.dataset.id];const m=!!rf&&c.rails.includes(rf);r.classList.toggle('m',m);r.style.fill=m?V[rf][1]:''});
+ legend();
+ const lm=$('lmatch');
+ if(!rf){lm.classList.remove('show');lm.innerHTML='';return}
+ const ps=C.filter(c=>c.rails.includes(rf));
+ lm.innerHTML=`<p style="margin:0">${chip(rf)} em ${ps.length} peças:</p><div class="lks">${ps.map(c=>`<button class="lk" data-c="${c.id}">${esc(c.n)}${c.f==='B'?' (verso)':''}</button>`).join('')}</div>`;
+ lm.classList.add('show');
+}
+function toggleEnergy(){if(!energy&&sim)simToggle();if(energy&&rf)setRail(null);energy=!energy;$('stage').classList.toggle('energy',energy);$('leg').classList.toggle('show',energy);$('bE').setAttribute('aria-pressed',energy)}
+
+const paths={};
+function walk(n,anc){paths[n.id]=[...anc,n.id];(n.k||[]).forEach(k=>walk(k,[...anc,n.id]))}
+function treeHTML(n){
+ return `<li><button class="node" data-n="${n.id}">${chip(n.v)}<b>${esc(n.l)}</b><small>${esc(n.d)} ${conf(n.cf)}</small></button>${n.comp?`<button class="lk vp" data-c="${n.comp}">Ver na placa →</button>`:''}${n.k?`<ul>${n.k.map(treeHTML).join('')}</ul>`:''}</li>`;
+}
+const flat={};
+function index(n){flat[n.id]=n;(n.k||[]).forEach(index)}
+function pickNode(id){
+ const p=paths[id]||[];
+ document.querySelectorAll('.node').forEach(b=>{b.classList.toggle('on',b.dataset.n===id);b.classList.toggle('path',p.includes(b.dataset.n)&&b.dataset.n!==id)});
+ const n=flat[id]; if(n&&n.comp) pick(n.comp,false);
+}
+function watts(){
+ const rows=[['Fonte (máximo)',165,'165 W'],['Consola em jogo',82.5,'≈82,5 W']];
+ $('watt').innerHTML=rows.map(r=>`<div class="wrow"><span>${r[0]}</span><div class="wbar"><i style="width:${r[1]/165*100}%"></i></div><b>${r[2]}</b></div>`).join('')+`<p class="hint" style="margin:0">Consumo em jogo medido pela Digital Foundry, citado pela Tom's Hardware; a fonte tem o dobro da margem.</p>`;
+}
+let cfSel='all';
+function rails(){
+ $('cf').innerHTML=[['all','Todos'],...Object.entries(CF)].map(([k,l])=>`<button data-c="${k}" aria-pressed="${k===cfSel}">${l}</button>`).join('');
+ $('rt').tBodies[0].innerHTML=R.filter(r=>cfSel==='all'||r[4]===cfSel).map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${chip(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${conf(r[4])}</td></tr>`).join('');
+}
+const cats=[...new Set(C.map(c=>c.cat))];const openG=new Set();
+let pv='cat';
+function dsList(q){
+ const rows=DS.filter(d=>!q||[d.p,d.m,d.fn,d.nt||'',IDL[d.id],DL[d.d]].join(' ').toLowerCase().includes(q));
+ const pub=rows.filter(d=>d.s).length;
+ $('cnt').textContent=`${rows.length} chips · ${pub} com ficha, resumo ou página do fabricante`;
+ const gs=[...cats.map(k=>[k,rows.filter(d=>!d.ps&&byId[[].concat(d.c)[0]].cat===k)]),['Fonte de 165 W',rows.filter(d=>d.ps)]].filter(g=>g[1].length);
+ $('list').innerHTML=gs.map(([k,rs])=>`<details class="grp" data-k="ds:${esc(k)}"${q||openG.has('ds:'+k)?' open':''}><summary><span>${esc(k)}</span><span class="n">${rs.length}</span></summary><div class="dsg">${rs.map(d=>dsRow(d,true)).join('')}</div></details>`).join('')||'<p class="count">Nada encontrado.</p>';
+}
+function list(){
+ const q=$('q').value.trim().toLowerCase();
+ if(pv==='ds'){dsList(q);return}
+ const rows=C.filter(c=>(!q||[c.n,c.ref,c.fn,c.vin,c.vout,c.cat,...c.rails.map(r=>V[r][0])].join(' ').toLowerCase().includes(q)));
+ $('cnt').textContent=`${rows.length} de ${C.length} componentes`;
+ $('list').innerHTML=cats.map(k=>[k,rows.filter(c=>c.cat===k)]).filter(g=>g[1].length).map(([k,rs])=>`<details class="grp" data-k="${esc(k)}"${q||openG.has(k)?' open':''}><summary><span>${esc(k)}</span><span class="n">${rs.length}</span></summary><div class="gl">${rs.map(c=>`<button class="item" data-id="${c.id}"><b>${esc(c.n)}</b><span>${c.f==='F'?'Frente':'Verso'}</span><div class="vs">${c.rails.map(chip).join('')}</div></button>`).join('')}</div></details>`).join('')||'<p class="count">Nada encontrado.</p>';
+}
+
+function pinsHTML(id){const p=P[id];if(!p)return '';return `<details class="pinsd"><summary>Ver pinos${p.e?' (provável, como na Series X)':''}</summary><table class="pins"><thead><tr><th>Pino</th><th>Sinal</th><th>Tensão</th></tr></thead><tbody>${p.r.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></details>`}
+let sim=false,si=0,timer=null;
+function simShow(){
+ const lit=new Set(SIM.slice(0,si+1).flatMap(s=>s[2]));
+ document.querySelectorAll('.ov rect').forEach(r=>r.classList.toggle('lit',lit.has(r.dataset.id)));
+ $('sT').textContent=`${si+1}/${SIM.length} · ${SIM[si][0]}`; $('sX').textContent=SIM[si][1];
+ $('sD').innerHTML=SIM.map((s,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+ $('sP').disabled=si===0; $('sN').disabled=si===SIM.length-1;
+}
+function simStop(){clearInterval(timer);timer=null;$('sA').textContent='Reproduzir'}
+function simToggle(){
+ sim=!sim; if(sim&&energy) toggleEnergy();
+ $('stage').classList.toggle('sim',sim); $('simp').classList.toggle('show',sim); $('bS').setAttribute('aria-pressed',sim);
+ if(sim){si=0;simShow()}else{simStop();document.querySelectorAll('.ov rect.lit').forEach(r=>r.classList.remove('lit'))}
+}
+
+const fmt=n=>String(n).replace('.',',');
+let saved={};try{saved=JSON.parse(localStorage.getItem('explorexs-medicoes')||'{}')}catch(e){saved={}}
+function status(m,val){
+ const s=String(val||'').trim().replace(',','.'); if(!s) return ['na','Por medir'];
+ const x=parseFloat(s); if(isNaN(x)) return ['na','Valor inválido'];
+ if(x<0.1) return ['no','Sem tensão'];
+ if(x<m.lo) return ['lo','Abaixo do esperado'];
+ if(x>m.hi) return ['hi','Acima do esperado'];
+ return ['ok','Dentro do esperado'];
+}
+function measures(){
+ $('mt').tBodies[0].innerHTML=M.map(m=>`<tr><td>${chip(m.v)} <b>${esc(m.n)}</b></td><td>${m.c?`<button class="lk" data-c="${m.c}">${esc(m.w)}</button>`:esc(m.w)}</td><td>${fmt(m.lo)}–${fmt(m.hi)} V ${conf(m.cf)}</td><td><input id="${m.id}" inputmode="decimal" autocomplete="off" aria-label="Medido em ${esc(m.n)}" value="${esc(saved[m.id]||'')}"></td><td><span class="st" id="s_${m.id}"></span></td></tr>`).join('');
+ M.forEach(upd);
+}
+function upd(m){const [k,l]=status(m,$(m.id).value);const e=$('s_'+m.id);e.className='st '+k;e.textContent=l}
+function saveM(){const o={};M.forEach(m=>{const v=$(m.id).value.trim();if(v)o[m.id]=v});saved=o;try{localStorage.setItem('explorexs-medicoes',JSON.stringify(o))}catch(e){}}
+function report(){return 'ExploreXS: medições\n'+M.map(m=>`${m.n}: ${$(m.id).value.trim()||'—'} V (esperado ${fmt(m.lo)}–${fmt(m.hi)} V) → ${status(m,$(m.id).value)[1]}`).join('\n')}
+let sym='d1';
+function diag(){
+ $('sym').innerHTML=D.map(d=>`<button data-d="${d.id}" aria-pressed="${d.id===sym}">${esc(d.t)}</button>`).join('');
+ const d=D.find(x=>x.id===sym);
+ $('dst').innerHTML=d.s.map(([txt,m,c,e])=>`<li><p>${esc(txt)}</p><div class="lks">${e?`<button class="lk" data-e="1">Abrir os códigos E</button>`:''}${c?`<button class="lk" data-c="${c}">Ver na placa: ${esc(byId[c].n)}</button>`:''}${m?`<button class="lk" data-m="${m}">Ir para a medição</button>`:''}</div></li>`).join('');
+ $('dsrc').innerHTML=`Confiança: ${CF[d.cf]} · Fonte: `+d.src.map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(' · ');
+}
+
+legend();addLayers();pick('soc',false);measures();diag();
+walk(T,[]);index(T);$('tree').innerHTML=treeHTML(T);
+watts();rails();list();
+$('cl').innerHTML=Object.entries(CF).map(([k,l])=>`<li><b>${l}:</b> ${esc(CFL[k])}</li>`).join('');
+$('slN').textContent=`Ver as ${Object.keys(S).length} fontes`;
+$('sl').innerHTML=Object.values(S).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
+
+$('mt').addEventListener('input',e=>{const m=M.find(x=>x.id===e.target.id);if(m){upd(m);saveM()}});
+$('mt').addEventListener('click',e=>{const b=e.target.closest('.lk');if(b)pick(b.dataset.c,true)});
+const SK='explorexs-sessoes';let sess=[];try{sess=JSON.parse(localStorage.getItem(SK)||'[]');if(!Array.isArray(sess))sess=[]}catch(e){sess=[]}
+let cA=null,cB=null,delArm=null;
+function saveS(){try{localStorage.setItem(SK,JSON.stringify(sess))}catch(e){}}
+const fdt=t=>{try{return new Date(t).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})}catch(e){return String(t)}};
+const num=v=>parseFloat(String(v||'').trim().replace(',','.'));
+function sumS(s){let ok=0,bad=0;M.forEach(m=>{if(s.v[m.id]){status(m,s.v[m.id])[0]==='ok'?ok++:bad++}});return [ok,bad]}
+function sessText(s){return `ExploreXS: ${s.n} (${fdt(s.t)})\n`+M.filter(m=>s.v[m.id]).map(m=>`${m.n}: ${s.v[m.id]} V (esperado ${fmt(m.lo)}–${fmt(m.hi)} V) → ${status(m,s.v[m.id])[1]}`).join('\n')}
+function copyTxt(txt,btn,lab){const o=$('copyOut');const show=()=>{hView(false);o.value=txt;o.style.display='block';o.select()};try{navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copiado';setTimeout(()=>{btn.textContent=lab},1500)},show)}catch(e){show()}}
+function hLabel(){$('hB').textContent=sess.length?`Histórico (${sess.length})`:'Histórico'}
+function hView(b){$('vMed').hidden=b;$('vHist').hidden=!b;$('hA').setAttribute('aria-pressed',!b);$('hB').setAttribute('aria-pressed',b);if(b)hist()}
+function hist(){
+ hLabel();
+ const L=[...sess].sort((a,b)=>b.id-a.id);
+ $('hEmpty').textContent=L.length?'':'Ainda não há sessões. Em "Medir agora", escreve os valores e carrega em "Guardar sessão".';
+ $('hl').innerHTML=L.map(s=>{const [ok,bad]=sumS(s);return `<details class="grp hs1" data-s="${s.id}"><summary><span><b>${esc(s.n)}</b><small>${fdt(s.t)}</small></span><span class="n">${ok} ok${bad?` · ${bad} fora`:''}</span></summary><ul class="hv">${M.filter(m=>s.v[m.id]).map(m=>{const [k,l]=status(m,s.v[m.id]);return `<li>${chip(m.v)} ${esc(m.n)}: <b>${esc(s.v[m.id])} V</b> <span class="st ${k}">${l}</span></li>`}).join('')}</ul><p class="ecl2"><button class="lk" data-a="load">Carregar para medir</button><button class="lk" data-a="copy">Copiar</button><button class="lk" data-a="del">Apagar</button></p></details>`}).join('');
+ const two=L.length>=2; $('cmp').hidden=!two;
+ if(!two){$('cmpT').innerHTML=L.length===1?'<p class="count">Guarda mais uma sessão para comparar o antes e o depois.</p>':'';return}
+ if(!L.some(s=>s.id==cA))cA=L[1].id; if(!L.some(s=>s.id==cB))cB=L[0].id;
+ const opt=v=>L.map(s=>`<option value="${s.id}"${s.id==v?' selected':''}>${esc(s.n)} · ${fdt(s.t)}</option>`).join('');
+ $('cA').innerHTML=opt(cA); $('cB').innerHTML=opt(cB); cmp();
+}
+function cmp(){
+ const a=sess.find(s=>s.id==cA),b=sess.find(s=>s.id==cB); if(!a||!b) return;
+ const rows=M.filter(m=>a.v[m.id]||b.v[m.id]); let ch=0;
+ $('cmpT').innerHTML=`<div class="cl2">${rows.map(m=>{const va=a.v[m.id],vb=b.v[m.id],[ka,la]=status(m,va),[kb,lb]=status(m,vb),na=num(va),nb=num(vb);
+  const d=isNaN(na)||isNaN(nb)?'':(nb-na>=0?'+':'−')+fmt(Math.round(Math.abs(nb-na)*100)/100)+' V';const c=ka!==kb;if(c)ch++;
+  return `<div class="cr${c?' chg':''}"><p>${chip(m.v)} <b>${esc(m.n)}</b></p><p><span class="st ${ka}" title="${la}">${va?esc(va)+' V':'—'}</span> → <span class="st ${kb}" title="${lb}">${vb?esc(vb)+' V':'—'}</span><span class="dl">${d}</span></p>${c?`<p class="cs">${la} → ${lb}</p>`:''}</div>`}).join('')}</div><p class="count">${rows.length?(ch?`${ch} ${ch===1?'trilho mudou':'trilhos mudaram'} de estado.`:'Nenhum trilho mudou de estado.'):'Estas sessões não têm valores.'}</p>`;
+}
+$('hA').addEventListener('click',()=>hView(false));
+$('hB').addEventListener('click',()=>hView(true));
+$('cA').addEventListener('change',e=>{cA=e.target.value;cmp()});
+$('cB').addEventListener('change',e=>{cB=e.target.value;cmp()});
+$('mSave').addEventListener('click',()=>{
+ const v={};M.forEach(m=>{const x=$(m.id).value.trim();if(x)v[m.id]=x});
+ if(!Object.keys(v).length){$('mMsg').textContent='Escreve pelo menos um valor antes de guardar.';return}
+ const n=$('sName').value.trim()||`Sessão ${sess.length+1}`;
+ sess.push({id:Date.now(),t:new Date().toISOString(),n,v});saveS();hLabel();$('sName').value='';
+ $('mMsg').textContent=`Guardada: ${n}. Está no Histórico.`;
+});
+$('hl').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;const d=b.closest('.hs1'),s=sess.find(x=>x.id==d.dataset.s);if(!s)return;
+ if(b.dataset.a==='load'){M.forEach(m=>{$(m.id).value=s.v[m.id]||'';upd(m)});saveM();hView(false);$('mMsg').textContent=`Carregados os valores de "${s.n}".`}
+ if(b.dataset.a==='copy')copyTxt(sessText(s),b,'Copiar');
+ if(b.dataset.a==='del'){if(delArm===s.id){sess=sess.filter(x=>x.id!==s.id);saveS();delArm=null;hist()}else{delArm=s.id;b.textContent='Tocar de novo para apagar';setTimeout(()=>{if(delArm===s.id){delArm=null;b.textContent='Apagar'}},3000)}}
+});
+hLabel();
+$('mClear').addEventListener('click',()=>{M.forEach(m=>{$(m.id).value='';upd(m)});saveM();$('copyOut').style.display='none';$('mMsg').textContent='Medições limpas. As sessões guardadas não mudam.'});
+$('mCopy').addEventListener('click',()=>{const r=report();const o=$('copyOut');const show=()=>{o.value=r;o.style.display='block';o.select()};try{navigator.clipboard.writeText(r).then(()=>{$('mCopy').textContent='Copiado';setTimeout(()=>{$('mCopy').textContent='Copiar resultados'},1500)},show)}catch(err){show()}});
+let av=false;
+function aView(b){av=b;$('vSym').hidden=b;$('vCod').hidden=!b;$('aA').setAttribute('aria-pressed',!b);$('aB').setAttribute('aria-pressed',b);if(b)codes()}
+function codes(){
+ const raw=$('ecq').value.toUpperCase(),mm=raw.match(/E\s*(\d{3})/),code=mm?'E'+mm[1]:'';
+ const hit=code?EC.filter(g=>g.k.includes(code)):[];
+ $('ecr').innerHTML=!code?`${EC.length} grupos de códigos, com os passos da Microsoft por ordem.`:hit.length?`${code}: segue os passos por ordem e pára no primeiro que resolver.`:`O ${esc(code)} não está nesta lista. Procura-o no <a href="${S.xsg[1]}" target="_blank" rel="noopener">site de suporte da Xbox</a>.`;
+ $('ecl').innerHTML=EC.map((g,i)=>{const on=hit.includes(g);return `<details class="grp ecg"${on?' open':''}><summary><span class="codes">${g.k.map(k=>`<b class="${k===code?'hit':''}">${k}</b>`).join('')}</span><span class="n">${g.s.length} passos</span></summary><p class="m">${esc(g.m)}</p><ol class="ecs">${g.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`}).join('');
+}
+$('aA').addEventListener('click',()=>aView(false));
+$('aB').addEventListener('click',()=>aView(true));
+$('ecq').addEventListener('input',codes);
+$('osuL').href=S.osu[1];
+$('ecsrc').innerHTML='Fonte: '+['ms','hark','tor','xsg'].map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(' · ');
+$('vCod').addEventListener('click',e=>{const b=e.target.closest('button.lk');if(!b)return;if(b.dataset.c)pick(b.dataset.c,true);if(b.dataset.m){go('medir');const i=$(b.dataset.m);i.scrollIntoView({behavior:'smooth',block:'center'});i.focus({preventScroll:true})}});
+$('sym').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sym=b.dataset.d;diag()}});
+$('dst').addEventListener('click',e=>{const b=e.target.closest('.lk');if(!b)return;if(b.dataset.e){aView(true);$('ecq').focus({preventScroll:true});return}if(b.dataset.c)pick(b.dataset.c,true);if(b.dataset.m){go('medir');const i=$(b.dataset.m);i.scrollIntoView({behavior:'smooth',block:'center'});i.focus({preventScroll:true})}});
+$('bS').addEventListener('click',simToggle);
+$('sP').addEventListener('click',()=>{simStop();if(si>0){si--;simShow()}});
+$('sN').addEventListener('click',()=>{simStop();if(si<SIM.length-1){si++;simShow()}});
+$('sA').addEventListener('click',()=>{if(timer){simStop();return}if(si>=SIM.length-1)si=0;simShow();$('sA').textContent='Pausa';timer=setInterval(()=>{if(si<SIM.length-1){si++;simShow()}else simStop()},2200)});
+$('bF').addEventListener('click',()=>showFace('F'));
+$('bB').addEventListener('click',()=>showFace('B'));
+$('bE').addEventListener('click',toggleEnergy);
+$('tree').addEventListener('click',e=>{const v=e.target.closest('.vp');if(v){pick(v.dataset.c,true);return}const b=e.target.closest('.node');if(b)pickNode(b.dataset.n)});
+$('cf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cfSel=b.dataset.c;rails()}});
+$('list').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('grp')&&!$('q').value.trim()){d.open?openG.add(d.dataset.k):openG.delete(d.dataset.k)}},true);
+$('q').addEventListener('input',list);
+$('list').addEventListener('click',e=>{const v=e.target.closest('button[data-c]');if(v){pick(v.dataset.c,true);return}const b=e.target.closest('.item');if(b)pick(b.dataset.id,true)});
+function setPV(v){pv=v;$('pA').setAttribute('aria-pressed',v==='cat');$('pB').setAttribute('aria-pressed',v==='ds');list()}
+$('pA').addEventListener('click',()=>setPV('cat'));
+$('pB').addEventListener('click',()=>setPV('ds'));
+const ICF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICX='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function applyZoom(keep){
+ const st=$('stage'); if(!st.clientWidth) return;
+ let cx=.5,cy=.5; if(keep){cx=(st.scrollLeft+st.clientWidth/2)/st.scrollWidth;cy=(st.scrollTop+st.clientHeight/2)/st.scrollHeight}
+ const svgs=st.querySelectorAll('svg.board');
+ if(zi===0&&!full){svgs.forEach(s=>{s.style.width='';s.style.minWidth='';s.style.maxWidth=''})}
+ else{
+  const cw=st.clientWidth-20,ch=st.clientHeight-20,mob=matchMedia('(max-width:600px)').matches;
+  const base=full?Math.max(Math.min(cw,ch*AR),Math.min(640,ch*AR)):Math.max(cw,mob?640:0);
+  svgs.forEach(s=>{s.style.width=Math.round(base*Z[zi])+'px';s.style.minWidth='0';s.style.maxWidth='none'});
+ }
+ st.classList.toggle('zm',zi>0&&!full);
+ if(keep){st.scrollLeft=cx*st.scrollWidth-st.clientWidth/2;st.scrollTop=cy*st.scrollHeight-st.clientHeight/2}
+ $('zOut').disabled=zi===0; $('zIn').disabled=zi===Z.length-1;
+}
+function zoom(d){const n=Math.max(0,Math.min(Z.length-1,zi+d));if(n===zi)return;zi=n;applyZoom(true)}
+function focusPart(id){
+ const st=$('stage'),g=st.querySelector(`#f${face} .hs g[data-id="${id}"]`); if(!g) return;
+ if(st.scrollWidth<=st.clientWidth&&st.scrollHeight<=st.clientHeight) return;
+ const r=g.getBoundingClientRect(),s=st.getBoundingClientRect();
+ st.scrollLeft+=(r.left+r.width/2)-(s.left+s.width/2); st.scrollTop+=(r.top+r.height/2)-(s.top+s.height/2);
+}
+function fbarUpd(){const c=byId[sel];if(!c)return;$('fbar').innerHTML=`<b>${esc(c.n)}</b>${c.rails.map(chip).join(' ')}<button class="lk" id="fDet">Ver detalhes</button>`}
+function setFull(on){
+ full=on; $('sw').classList.toggle('full',on); document.body.classList.toggle('lock',on);
+ const b=$('zFull'); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',on?'Sair do ecrã inteiro':'Ecrã inteiro'); b.title=b.getAttribute('aria-label'); b.innerHTML=on?ICX:ICF;
+ zi=0; applyZoom(false); if(on){fbarUpd();setTimeout(()=>focusPart(sel),30)}
+}
+$('zFull').innerHTML=ICF;
+$('zIn').addEventListener('click',()=>zoom(1));
+$('zOut').addEventListener('click',()=>zoom(-1));
+$('zFull').addEventListener('click',()=>setFull(!full));
+$('fbar').addEventListener('click',e=>{if(e.target.closest('#fDet')){setFull(false);$('det').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('leg').addEventListener('click',e=>{const b=e.target.closest('.lch');if(b)setRail(b.dataset.r)});
+$('lmatch').addEventListener('click',e=>{const b=e.target.closest('.lk');if(b){pick(b.dataset.c,false);setTimeout(()=>focusPart(b.dataset.c),30)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&full)setFull(false)});
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>applyZoom(true),120)});
+const TABS=['mapa','energia','medir','diagnostico','componentes','fontes'];
+function go(tab,top){
+ if(!TABS.includes(tab)) tab='mapa';
+ TABS.forEach(x=>{$(x).hidden=x!==tab});
+ document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')==='#'+tab){a.setAttribute('aria-current','page');const n=a.parentNode;if(a.offsetLeft<n.scrollLeft||a.offsetLeft+a.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=a.offsetLeft-12}else a.removeAttribute('aria-current')});
+ if(tab!=='mapa'&&timer) simStop();
+ if(tab!=='mapa'&&full) setFull(false);
+ if(tab==='mapa') requestAnimationFrame(()=>applyZoom(false));
+ if(top){try{history.replaceState(null,'','#'+tab)}catch(e){}}
+ if(top){const y=document.querySelector('.navbar').offsetTop;if(scrollY>y)scrollTo({top:y})}
+}
+document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();go(a.getAttribute('href').slice(1),true)});
+function eView(b){$('vTree').hidden=b;$('vTab').hidden=!b;$('eA').setAttribute('aria-pressed',!b);$('eB').setAttribute('aria-pressed',b)}
+$('eA').addEventListener('click',()=>eView(false));
+$('eB').addEventListener('click',()=>eView(true));
+go((location.hash||'').slice(1)||'mapa');
+addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(TABS.includes(h))go(h,true)});
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
