@@ -26,28 +26,26 @@ button:focus-visible,.seg label:has(:focus-visible){outline:3px solid #fff;outli
 .big.dois{min-height:50px;font-size:20px;background:var(--enc);color:#fff;box-shadow:inset 0 3px 0 #ff8f80,0 6px 0 #8f1f2b,0 8px 0 var(--ink)}
 .big:disabled{background:#8d97b8;box-shadow:0 6px 0 #5d678a,0 8px 0 var(--ink);font-size:19px;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#bat{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#vista header{padding-top:calc(8px + env(safe-area-inset-top,0px))}.hero h1{top:calc(20px + env(safe-area-inset-top,0px))}.bar{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}.pag{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+#bat{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#vista header{padding-top:calc(8px + env(safe-area-inset-top,0px))}.hero h1{top:calc(20px + env(safe-area-inset-top,0px))}.jog{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}.cmd{left:calc(10px + env(safe-area-inset-left,0px))}.pag{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
 
 <style>
-#home{min-height:100%}
-.hero{position:relative;height:clamp(290px,47vh,470px);overflow:hidden;border-bottom:6px solid var(--ink)}
+#home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.hero{container-type:inline-size;position:relative;flex:1 1 auto;min-height:280px;overflow:hidden;border-bottom:6px solid var(--ink)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero h1 b{font-weight:900;color:#ffce3a}.hero h1{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:clamp(30px,10.4vw,62px);white-space:nowrap;font-weight:900;line-height:.95;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+.hero h1 b{font-weight:900;color:#ffce3a}.hero h1{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:clamp(30px,10.4vw,62px);font-size:clamp(24px,10.6cqw,78px);white-space:nowrap;font-weight:900;line-height:.95;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
 .tro{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;background:var(--ink);border-radius:99px;padding:5px 14px 5px 6px;font-weight:800}
 .tro svg{width:26px;height:26px}
-.jog,.bar{padding:20px max(16px,4vw)}
-.jog{display:grid;gap:16px;max-width:620px;margin:auto}
+.jog{flex:none;display:grid;gap:14px;width:100%;max-width:620px;margin:0 auto;padding:20px max(16px,4vw) 26px}
+@media (max-height:660px){.hero{min-height:230px}.jog{gap:10px;padding:14px max(16px,4vw) 20px}.m3 i{aspect-ratio:1.7!important}}
 fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:800}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--az2);border-radius:14px;padding:4px;gap:4px}
 .seg.q{grid-template-columns:repeat(4,1fr)}.seg.q label{font-size:15px}.lvd{font-size:15px;color:#e2ecff;margin-top:8px}
 .seg label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:11px;font-weight:800;cursor:pointer;text-align:center}
 .seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .seg label:has(:checked){background:var(--cal);color:var(--ink)}
-.bar{background:var(--az2);border-top:6px solid var(--ink);padding-bottom:36px}
-.bar>div{max-width:620px;margin:auto}
 .cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}
 .cab p{font-size:15px;color:#cfe0ff}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -60,29 +58,26 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:800}
 .carta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .troca .carta{animation:tre .5s infinite alternate}
 @keyframes tre{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
-.reg{margin-top:24px;padding:0 0 0 20px;display:grid;gap:6px;color:#e2ecff}
-@media(min-width:900px){#home{display:grid;grid-template-columns:1.05fr 1fr;height:100%}#home>div{display:flex;flex-direction:column;height:100%}.hero{flex:1;height:auto}.jog{width:100%}.bar{border-top:0;border-left:6px solid var(--ink);overflow:auto}}
+.reg{margin:10px 0 0;padding:0 0 0 20px;display:grid;gap:6px;color:#e2ecff;font-size:15px;line-height:1.35}
+.cmd{position:absolute;left:10px;bottom:12px;display:flex;gap:8px}.cmd button{position:relative;width:48px;height:48px;border-radius:14px;background:var(--ink);display:grid;place-items:center}.cmd button:active{transform:translateY(2px)}.cmd svg{width:29px;height:29px}.cmd em{position:absolute;right:-4px;top:-4px;width:17px;height:17px;border-radius:50%;border:3px solid var(--ink);background:#5fd35a}.cmd em.n{background:#ff4a3d}
+@media (max-width:359px){.tro .pal{display:none}#home .m3 button{font-size:14px}}
+@media (min-width:700px) and (min-height:600px){.cmd{gap:10px}.cmd button{width:60px;height:60px;border-radius:17px}.cmd svg{width:36px;height:36px}.cmd em{width:20px;height:20px}.tro{font-size:20px;padding:8px 18px 8px 10px}}
+.defs{display:grid;gap:18px;text-align:left}.campos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.campos label{position:relative;display:block;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--az2);font-weight:800;font-size:15px;text-align:center;line-height:1.2;cursor:pointer}.campos svg{display:block;width:100%;aspect-ratio:1.25}.campos span{display:block;padding:6px 2px 4px;text-align:center}.campos input{position:absolute;opacity:0;inset:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}.campos label:has(:checked){border-color:var(--sol);background:var(--cal);color:var(--ink)}.campos label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.defs details{background:var(--az2);border-radius:12px;padding:0 14px}.defs summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:800;cursor:pointer;list-style:none;padding-top:3px}.defs summary::-webkit-details-marker{display:none}.defs summary::after{content:"";width:10px;height:10px;border:solid var(--sol);border-width:0 4px 4px 0;transform:translateY(-4px) rotate(45deg)}.defs details[open] summary::after{transform:translateY(2px) rotate(225deg)}.defs details[open]{padding-bottom:12px}
+.trocar{position:sticky;top:-1px;z-index:2;display:flex;align-items:center;gap:10px;background:var(--sol);color:var(--ink);border:4px solid var(--ink);border-radius:14px;padding:6px 6px 6px 14px;font-weight:800;line-height:1.25}.trocar span{flex:1}.trocar button{min-height:44px;padding:2px 14px 0;border-radius:10px;background:var(--ink);color:#fff8e8;font-weight:800}.cartas{gap:14px}.cartas .cab{margin:6px 0 0}.cartas .grid{gap:12px 11px;padding:4px 4px 0}.cartas .grid+.cab{margin-top:14px}
+@media (orientation:landscape) and (min-width:640px){#home{flex-direction:row}.hero{border-bottom:0;border-right:6px solid var(--ink);min-height:100vh;min-height:100dvh}.jog{width:min(440px,46vw);margin:0;align-content:center;padding:20px}}
 </style>
 <main id="home">
-  <div>
     <header class="hero"><canvas id="cena"></canvas><h1>Portugal <b>Royale</b></h1>
-      <button id="bs" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff8e8"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="#fff8e8" stroke-width="2.2" stroke-linecap="round"/><path class="off" d="M16 9l5 6M21 9l-5 6" stroke="#ff6b5e" stroke-width="2.6" stroke-linecap="round"/></svg></button><p class="tro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16v8a8 8 0 0 1-16 0zM13 19h6v4h4v4H9v-4h4z" fill="#ffc93c"/><path d="M8 6H3c0 6 2 8 6 8M24 6h5c0 6-2 8-6 8" fill="none" stroke="#ffc93c" stroke-width="2.6"/></svg><span><span id="nt">0</span> troféus</span></p></header>
+      <div class="cmd"><button id="bs" type="button" title="Som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff8e8"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="#fff8e8" stroke-width="2.2" stroke-linecap="round"/><path class="off" d="M16 9l5 6M21 9l-5 6" stroke="#ff6b5e" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        <button id="bd" type="button" aria-label="Definições" title="Definições"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13.6 2h4.8l.9 4 2.4 1 3.5-2.2 3.4 3.4L26.400 11.700l1 2.400 4 .9v4.800l-4 .9-1 2.400 2.200 3.500-3.400 3.400-3.500-2.200-2.400 1-.9 4h-4.800l-.9-4-2.400-1-3.500 2.200-3.400-3.400 2.200-3.500-1-2.400-4-.9V14.900l4-.9 1-2.400L3.400 8.200l3.400-3.400L10.300 7l2.400-1z" transform="translate(0 -1.300) scale(.98)" fill="#ffce3a"/><circle cx="16" cy="16" r="5.200" fill="#2a1830"/></svg></button>
+        <button id="bc2" type="button" aria-label="Cartas" title="Cartas"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="15" height="21" rx="3" transform="rotate(-14 12 16)" fill="#4f8ff0" stroke="#fff8e8" stroke-width="2"/><rect x="13" y="6" width="15" height="21" rx="3" transform="rotate(10 20 16)" fill="#ffce3a" stroke="#fff8e8" stroke-width="2"/><path d="M21.200 10.800l1.500 3.200 3.400.5-2.500 2.400.5 3.500-3-1.700-3.200 1.500.7-3.400-2.400-2.500 3.500-.4z" fill="#c2332e"/></svg><em id="bce" hidden></em></button></div><p class="tro"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16v8a8 8 0 0 1-16 0zM13 19h6v4h4v4H9v-4h4z" fill="#ffc93c"/><path d="M8 6H3c0 6 2 8 6 8M24 6h5c0 6-2 8-6 8" fill="none" stroke="#ffc93c" stroke-width="2.6"/></svg><span><span id="nt">0</span><span class="pal"> troféus</span></span></p></header>
     <section class="jog" aria-label="Preparar batalha">
       <button class="big" id="go">Batalhar</button>
       <button class="lig" id="lig" type="button" aria-label="Ver a classificação"></button>
       <button class="big dois" id="ami">Contra um amigo</button>
       <div class="m3" id="m3"></div>
-      <fieldset><legend>Computador, quando não há ninguém</legend><div class="seg q" id="slv"></div><p class="lvd" id="lvd"></p></fieldset>
-      <fieldset><legend>Campo</legend><div class="seg" id="sar"></div></fieldset>
     </section>
-  </div>
-  <section class="bar"><div>
-    <div class="cab"><h2>O teu baralho</h2><p id="med"></p></div>
-    <div class="grid" id="gd"></div>
-    <div class="cab"><h2>Reserva</h2><button class="alt" id="rnd">Baralho ao acaso</button></div>
-    <div class="grid" id="gr"></div>
-    <ul class="reg"><li>Batalhar procura primeiro outra pessoa. Se não houver ninguém livre, jogas contra o computador. Todas contam para a classificação.</li><li>Arrasta cartas para o teu lado do rio. Cada uma gasta energia.</li><li>As tropas atravessam as pontes sozinhas e atacam as torres.</li><li>As vitórias dão troféus. Toca numa carta para a evoluir até ao nível 6.</li><li>Ganha quem derrubar mais torres em 2:30. Se cair o castelo, acaba logo.</li></ul>
-  </div></section>
 </main>
 
 <style>
@@ -129,7 +124,7 @@ dd small{font-size:15px;color:#8dfa88;font-weight:800}
 claude-share{display:block}claude-share .alt{width:100%}
 #chefe{flex:1;min-width:0;max-width:280px;background:var(--enc);border:3px solid var(--ink);border-radius:10px;padding:3px 7px 5px;line-height:1.1}#chefe b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#chefe div{height:13px;border:2px solid var(--ink);border-radius:7px;background:var(--ink);overflow:hidden}#chefe i{display:block;height:100%;background:linear-gradient(#fff3c4,#ffc93c);border-radius:4px;transform-origin:0 50%}#riv:has(+#chefe:not([hidden])){display:none}
 .m3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.m3 button{position:relative;border:4px solid var(--ink);border-radius:16px;background:var(--az2);box-shadow:0 5px 0 var(--ink);font-weight:800;font-size:16px}.m3 button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.m3 i{display:block;aspect-ratio:1.25;background:var(--az3) center 30%/cover;border-radius:11px 11px 0 0}.m3 b{display:block;padding:5px 2px 3px;line-height:1.2}.m3 em{position:absolute;right:-8px;top:-10px;min-width:30px;height:30px;border-radius:15px;border:3px solid var(--ink);background:var(--enc);color:#fff;font:900 16px/25px Grandstander,sans-serif;padding:0 6px}
-#bs{position:absolute;left:10px;bottom:12px;width:44px;height:44px;border-radius:14px;background:var(--ink);display:grid;place-items:center}#bs svg{width:26px;height:26px}#bs .off,#bs.mudo .on{display:none}#bs.mudo .off{display:inline}
+#bs .off,#bs.mudo .on{display:none}#bs.mudo .off{display:inline}
 .vol{display:grid;gap:4px;text-align:left;font-weight:800;font-size:18px;margin:0 0 14px}.vol input{border:0;padding:0;border-radius:0;-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0}.vol input::-webkit-slider-runnable-track{height:16px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(90deg,var(--sol) var(--p),#0c2350 var(--p))}.vol input::-moz-range-track{height:10px;border-radius:9px;border:3px solid var(--ink);background:linear-gradient(90deg,var(--sol) var(--p),#0c2350 var(--p))}.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff8e8;border:4px solid var(--ink)}.vol input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff8e8;border:4px solid var(--ink)}
 #vista{position:fixed;inset:0;z-index:3;background:var(--az2);display:flex;flex-direction:column}#vista header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--az);border-bottom:5px solid var(--ink);min-height:60px}#vista h1{font-size:24px;font-weight:900;line-height:1.1;padding-top:3px}#vv{width:44px;height:44px;border-radius:12px;background:var(--ink);display:grid;place-items:center;flex:none}#vr{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:18px}#vr b{padding-top:3px}#vc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .regiao{position:relative;margin:auto;overflow:hidden}.regiao.prado{background:#5d8f34}.regiao.vinha{background:#bd9244}.regiao.festa{background:#2f5a58}.regiao canvas{position:absolute;inset:0;width:100%;height:100%}.regiao h2{position:absolute;right:14px;top:14px;font-size:26px;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
@@ -1935,7 +1930,7 @@ const BG3 = { reitouro: ['#ffb27a', '#7a1f1c'], caretomor: ['#ffd34e', '#8a2a1c'
 async function icones() { for (const k of Object.keys(BG3)) { const ar = R3.ar; if (R3.on) luz3('prado'); ICO[k] = (R3.on ? carta3({ id: k, bg: BG3[k] }, 240, 240, 1) : icone2(k)).toDataURL('image/jpeg', .9); if (R3.on) luz3(ar); await new Promise(r => setTimeout(r, 0)); } azulejos(); if (vista) ver(vista, 1); }
 function icone2(k) { const n = document.createElement('canvas'); n.width = n.height = 240; const g = n.getContext('2d'), q = g.createRadialGradient(100, 80, 5, 120, 120, 180); q.addColorStop(0, BG3[k][0]); q.addColorStop(1, BG3[k][1]); g.fillStyle = q; g.fillRect(0, 0, 240, 240); const o = INK; INK = ESC; if (SP[k]) drawUnit(g, k, 1, 120, 222, 190, A0); else { c = g; g.save(); g.translate(120, 120); g.lineJoin = 'round'; if (k === 'taca') { S('M-50 -70H50Q50 10 8 20V50H30V70H-30V50H-8V20Q-50 10 -50 -70Z', '#ffc93c', 8); } else { S('M-78 0H78V66H-78Z', k === 'bau' ? '#8a5230' : '#7a2430', 8); S('M-78 0Q-78 -60 0 -60Q78 -60 78 0Z', k === 'bau' ? '#a8693a' : '#a33040', 8); S('M-16 -12H16V22H-16Z', '#ffc93c', 6); } g.restore(); } INK = o; return n; }
 function azulejos() { const n = avisos(), p = proxima(), t = [['camp', ICO[['reitouro', 'caretomor', 'grandecoca'][Math.min(2, p / 4 | 0)]], 'Campanha', ''], ['mis', ICO.bau, 'Missões', n || ''], ['rank', ICO.taca, 'Torneio', '']]; $('m3').innerHTML = t.map(([k, i, x, a]) => `<button data-v="${k}" aria-label="${x}${a ? ', ' + a + ' por receber' : ''}"><i style="background-image:url(${i || ''})"></i><b>${x}</b>${a ? `<em>${a}</em>` : ''}</button>`).join(''); }
-function ver(v, fica) { vista = v; const s = $('vista'), y = $('vc').scrollTop; s.hidden = !v; if (!v) { $('m3') && azulejos(); return; } $('vt').textContent = { camp: 'Campanha', mis: 'Missões e baús', rank: 'Classificação' }[v]; ({ camp: verCamp, mis: verMis, rank: verRank })[v](fica); if (fica) $('vc').scrollTop = y; }
+function ver(v, fica) { vista = v; const s = $('vista'), y = $('vc').scrollTop; s.hidden = !v; if (v !== 'cartas') swap = null; if (!v) { $('m3') && azulejos(); return; } $('vt').textContent = { camp: 'Campanha', mis: 'Missões e baús', rank: 'Classificação', cartas: 'As tuas cartas' }[v]; ({ camp: verCamp, mis: verMis, rank: verRank, cartas: verCartas })[v](fica); if (fica) $('vc').scrollTop = y; }
 function verCamp(fica) {
   const p = proxima(), tot = sv.camp.reduce((a, b) => a + b, 0), larg = Math.min(620, $('vista').clientWidth), alt = Math.round(larg * 1.36); $('vr').innerHTML = `<b>${tot} / ${CAMP.length * 3}</b><svg viewBox="0 0 24 24" width="20" height="20" aria-label="estrelas"><path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.7l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z" fill="#ffc93c"/></svg>`;
   $('vc').innerHTML = ['prado', 'vinha', 'festa'].map((ar, j) => `<div class="regiao ${ar}" id="rg-${ar}" style="height:${alt}px;max-width:${larg}px"><h2>${['Prado', 'Vindima', 'São João'][j]}</h2>${MAPA2.map(([x, y], q) => { const i = j * 4 + q, b = q === 3, ok = aberta(i), n = sv.camp[i] || 0, im = ICO[CAMP[i].rg?.boss]; return `<button class="no${b ? ' chefe' : ''}${ok ? '' : ' fechado'}${i === p && ok ? ' agora' : ''}" data-l="${i}" style="left:${x * 100}%;top:${y * 100}%;${b && im ? `background-image:url(${im})` : ''}" aria-label="${CAMP[i].n}${ok ? '' : ', fechada'}">${b ? '' : ok ? i + 1 : ''}${ok ? '' : '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10zm3 0h6V8a3 3 0 0 0-6 0z" fill="#fff8e8"/></svg>'}${n ? EST(n, b ? 22 : 18) : ''}</button>`; }).join('')}</div>`).join('');
@@ -1961,7 +1956,7 @@ function abrirBau(o) {
   const f = () => { if (id !== bauT || !$('bc')) return; const s = CALM ? 2 : (performance.now() - t0) / 1000, g = n.getContext('2d'); if (R3.on) bau3(g, w, h, d, o, s); else if (s > 1 || !f.x) { f.x = 1; g.clearRect(0, 0, n.width, n.height); const q = icone2(o ? 'bauo' : 'bau'); g.drawImage(q, 40 * d, 0, 220 * d, 220 * d); } if (s > 1 && !som) { som = 1; snd('baua'); if (o || L.length > 1) snd('evo', { at: .5, v: .8 }); } if (s > 1.5 && $('br').hidden) { $('br').hidden = $('bb').hidden = false; $('bb').focus({ preventScroll: true }); } if (s < 12) requestAnimationFrame(f); }; f();
 }
 function acaoExtra(a) { // botões destes ecrãs; devolve true se tratou
-  const D = diaria(); if (a.startsWith('nv-')) { unbox(); ver(''); start(null, 'cpu', +a.slice(3)); } else if (a === 'fim-b') { bauT++; unbox(); menu(); ver(vista, 1); if (R3.on) luz3(sv.ar); } else if (a === 'mapa') { unbox(); home(); ver('camp'); } else if (a === 'missoes') { unbox(); home(); ver('mis'); }
+  const D = diaria(); if (a === 'rnd') { aoAcaso(); return true; } if (a === 'naotroca') { snd('ui'); swap = null; menu(); return true; } if (a.startsWith('nv-')) { unbox(); ver(''); start(null, 'cpu', +a.slice(3)); } else if (a === 'fim-b') { bauT++; unbox(); menu(); ver(vista, 1); if (R3.on) luz3(sv.ar); } else if (a === 'mapa') { unbox(); home(); ver('camp'); } else if (a === 'missoes') { unbox(); home(); ver('mis'); }
   else if (a === 'b-dia') { if (!D.b) { D.b = 1; abrirBau(0); } } else if (a === 'b-m') { if (sv.bm > 0) { sv.bm--; abrirBau(0); } } else if (a === 'b-o') { if (sv.bo > 0) { sv.bo--; abrirBau(1); } } else if (a === 'b-tres') { if (!D.o && D.m.every(m => m[2])) { D.o = 1; abrirBau(1); } }
   else if (/^m-\d$/.test(a)) { const m = D.m[+a[2]]; if (!m[2] && m[1] >= MIS[m[0]][0]) { m[2] = 1; ganha(MIS[m[0]][1]); save(); snd('moeda'); menu(); ver('mis', 1); } }
   else if (a === 'aba-tab' || a === 'aba-tor') { aba = a.slice(4); verRank(); } else if (a.startsWith('t-')) torAcao(a.slice(2)); else return false; return true;
@@ -2097,12 +2092,29 @@ const GOLPE = { galo: 'a_bico', andorinha: 'a_bico', careto: 'a_pau', caretomor:
 
 // ---------- Menu ----------
 let swap = null;
-function seg(id, obj, key) { $(id).innerHTML = Object.entries(obj).map(([k, o]) => `<label><input type="radio" name="${id}" id="${id}-${k}" value="${k}" ${sv[key] === k ? 'checked' : ''}>${o.n}</label>`).join(''); $(id).onchange = e => { sv[key] = e.target.value; save(); snd('ui'); if (key === 'ar') hero(1); else dif(); }; }
-const dif = () => { const l = LV[sv.lv]; $('lvd').textContent = `Vale ${l.tro} troféus. Cartas de nível ${l.nv}.`; };
+function seg(id, obj, key, d) { // escolhas com radio; d: desenho de cada opção
+  const n = $(id); if (!n) return; n.innerHTML = Object.entries(obj).map(([k, o]) => `<label><input type="radio" name="${id}" id="${id}-${k}" value="${k}" ${sv[key] === k ? 'checked' : ''}>${d ? d[k] + `<span>${o.n}</span>` : o.n}</label>`).join('');
+  n.onchange = e => { sv[key] = e.target.value; save(); snd('ui'); if (key === 'ar') hero(1); else dif(); };
+}
+const dif = () => { const l = LV[sv.lv], n = $('lvd'); if (n) n.textContent = `Ganhar vale ${l.tro} troféus. Cartas de nível ${l.nv}.`; };
+const VISTAS = (() => { const f = (a, b, sol, m1, m2, x) => `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cp${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0 0H100V80H0Z" fill="url(#cp${a.slice(1)})"/>${sol}<path d="M0 50Q25 34 52 46T100 40V80H0Z" fill="${m1}"/><path d="M0 62Q30 50 58 60T100 56V80H0Z" fill="${m2}"/>${x}</svg>`, arv = (x, y, c) => `<path d="M${x - 1.5} ${y}h3v9h-3z" fill="#5f4128"/><circle cx="${x}" cy="${y - 4}" r="8" fill="${c}"/><circle cx="${x + 6}" cy="${y}" r="6" fill="${c}"/><circle cx="${x - 6}" cy="${y}" r="6" fill="${c}"/>`;
+  return { prado: f('#3f8fd8', '#d4efff', '<circle cx="78" cy="18" r="8" fill="#fff6cf"/>', '#7cbf5a', '#5a9a3a', arv(22, 58, '#3f7f2e') + arv(80, 62, '#4c8f36')),
+    vinha: f('#d8743c', '#ffe3a8', '<circle cx="24" cy="24" r="9" fill="#fff0c0"/>', '#c98a45', '#a8652f', [8, 28, 48, 68, 88].map((x, i) => `<path d="M${x} 80L${46 + i * 3} 58" stroke="#5d7a2a" stroke-width="6" stroke-linecap="round"/><circle cx="${x + 3}" cy="72" r="2.600" fill="#6b2f74"/>`).join('')),
+    festa: f('#0a1036', '#5a4a9a', '<circle cx="80" cy="16" r="7" fill="#f2f4ff"/>' + [[10, 12], [30, 22], [52, 10], [64, 26], [42, 30], [92, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.200" fill="#fff"/>`).join(''), '#2c4a6a', '#24556a', '<path d="M0 40Q50 58 100 38" fill="none" stroke="#fff8e8" stroke-width="1.200"/>' + [[16, 46, '#ff6b5a'], [38, 50, '#ffc93c'], [62, 50, '#7dd0ff'], [84, 45, '#8dfa88']].map(([x, y, c2]) => `<path d="M${x - 6} ${y}q6-5 12 0v8q-6 5-12 0z" fill="${c2}"/>`).join('')) }; })();
+function defs() {
+  box(`<h2 class="m">Definições</h2><div class="defs"><fieldset><legend>Dificuldade do computador</legend><div class="seg q" id="slv"></div><p class="lvd" id="lvd"></p></fieldset><fieldset><legend>Campo</legend><div class="campos" id="sar"></div></fieldset><details><summary>Como se joga</summary><ul class="reg"><li>Batalhar procura primeiro outra pessoa. Se não houver ninguém livre, jogas contra o computador. Todas contam para a classificação.</li><li>Arrasta cartas para o teu lado do rio. Cada uma gasta energia.</li><li>As tropas atravessam as pontes sozinhas e atacam as torres.</li><li>As vitórias dão troféus. Toca numa carta para a evoluir até ao nível 6.</li><li>Ganha quem derrubar mais torres em 2:30. Se cair o castelo, acaba logo.</li></ul></details></div><button class="big" data-a="x">Pronto</button>`);
+  seg('slv', LV, 'lv'); seg('sar', ARENAS, 'ar', VISTAS); dif();
+}
 function menu() {
-  $('nt').textContent = sv.tro; ligaTxt(); $('med').textContent = swap ? 'Escolhe a que sai' : 'Custo médio ' + (sv.deck.reduce((s, k) => s + CB[k].cost, 0) / 8).toFixed(1).replace('.', ',');
+  $('nt').textContent = sv.tro; ligaTxt(); azulejos(); const nv = CARDS.some(k => nova(k.id)), up = sv.deck.some(k => lvl(k) < NMAX && PRECO[lvl(k)] <= sv.tro), m = $('bce'); m.hidden = !nv && !up; m.className = nv ? 'n' : ''; $('bc2').setAttribute('aria-label', 'Cartas' + (nv ? ', há cartas novas' : up ? ', podes evoluir uma carta' : ''));
+  if (vista === 'cartas') cartasLista();
+}
+const TRO = '<svg viewBox="0 0 32 32" width="24" height="24" aria-label="troféus"><path d="M8 4h16v8a8 8 0 0 1-16 0zM13 19h6v4h4v4H9v-4h4z" fill="#ffc93c"/></svg>';
+function verCartas() { $('vc').innerHTML = '<div class="pag cartas"><div id="tro2"></div><div class="cab"><h2>O teu baralho</h2><p id="med"></p></div><div class="grid" id="gd"></div><div class="cab"><h2>Reserva</h2><button class="alt" data-a="rnd">Baralho ao acaso</button></div><div class="grid" id="gr"></div></div>'; cartasLista(); }
+function cartasLista() {
+  if (!$('gd')) return; $('vr').innerHTML = `<b>${sv.tro}</b>${TRO}`; $('med').textContent = 'Custo médio ' + (sv.deck.reduce((s, k) => s + CB[k].cost, 0) / 8).toFixed(1).replace('.', ',');
+  $('tro2').className = swap ? 'trocar' : ''; $('tro2').innerHTML = swap ? `<span>Toca na carta que sai para entrar: ${CB[swap].full}</span><button data-a="naotroca">Cancelar</button>` : '';
   $('gd').className = 'grid' + (swap ? ' troca' : ''); $('gd').innerHTML = sv.deck.map(k => cardH(CB[k], `data-k="${k}"`, mark(CB[k]))).join('');
-  azulejos();
   $('gr').innerHTML = CARDS.filter(k => !sv.deck.includes(k.id)).sort((a, b) => nova(b.id) - nova(a.id)).map(k => cardH(k, `data-k="${k.id}"`, mark(k))).join('');
 }
 const box = h => { $('cx').innerHTML = h; $('veu').hidden = false; $('cx').querySelector('button:not(.carta)')?.focus({ preventScroll: true }); };
@@ -2114,13 +2126,13 @@ function info(id) {
   box(`<div class="inf">${cardH(k, 'tabindex="-1"', `<em>Nv ${n}</em>`)}<div><h2>${k.full}</h2><p>${k.d}</p></div></div><dl>${st.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${n >= NMAX ? '<p>Nível máximo.</p>' : `<button class="big" data-a="evo" ${sv.tro < c0 ? 'disabled' : ''}>${sv.tro < c0 ? `Faltam ${c0 - sv.tro} troféus para evoluir` : `Evoluir por ${c0} troféus`}</button>`}${no ? '' : '<button class="alt" data-a="por">Pôr no baralho</button>'}<button class="alt" data-a="x">Fechar</button>`);
   $('cx').dataset.k = id;
 }
-$('gd').onclick = e => { const k = e.target.closest('.carta')?.dataset.k; if (!k) return; snd('ui'); if (swap) { sv.deck = sv.deck.map(x => x === k ? swap : x); swap = null; save(); menu(); } else info(k); };
-$('gr').onclick = e => { const k = e.target.closest('.carta')?.dataset.k; if (k) { snd('ui'); swap = null; menu(); info(k); } };
-$('rnd').onclick = () => { swap = null; do { sv.deck = shuf(CARDS.map(k => k.id)).slice(0, 8); } while (sv.deck.filter(k => CB[k].sp).length > 2 || !sv.deck.some(k => U[CB[k].u]?.ob)); save(); menu(); snd('ui'); };
+function tocaCarta(k, meu) { snd('ui'); if (swap && meu) { sv.deck = sv.deck.map(x => x === k ? swap : x); swap = null; save(); menu(); } else { if (swap) { swap = null; menu(); } info(k); } }
+function aoAcaso() { swap = null; do { sv.deck = shuf(CARDS.map(k => k.id)).slice(0, 8); } while (sv.deck.filter(k => CB[k].sp).length > 2 || !sv.deck.some(k => U[CB[k].u]?.ob)); save(); menu(); snd('ui'); }
+$('bd').onclick = () => { snd('ui'); defs(); }; $('bc2').onclick = () => { snd('abre'); ver('cartas'); torFaixa(); };
 $('go').onclick = () => procura(); $('lig').onclick = () => { snd('abre'); aba = 'tab'; ver('rank'); torFaixa(); };
 $('m3').onclick = e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) { snd('abre'); if (v === 'rank') aba = TV || !RK.size ? 'tor' : 'tab'; ver(v); torFaixa(); } };
 $('vv').onclick = () => { snd('ui'); ver(''); torFaixa(); hero(1); };
-$('vc').onclick = e => { const l = e.target.closest('[data-l]'), a = e.target.closest('[data-a]')?.dataset.a; if (l) { snd('ui'); nivel(+l.dataset.l); } else if (a) acaoExtra(a); };
+$('vc').onclick = e => { const k = e.target.closest('.grid .carta[data-k]'); if (k) return tocaCarta(k.dataset.k, k.parentNode.id === 'gd'); const l = e.target.closest('[data-l]'), a = e.target.closest('[data-a]')?.dataset.a; if (l) { snd('ui'); nivel(+l.dataset.l); } else if (a) acaoExtra(a); };
 $('tbar').onclick = () => { snd('ui'); aba = 'tor'; ver('rank'); torFaixa(); };
 $('bs').onclick = () => { snd('ui'); somBox(); }; altifalante();
 $('ami').onclick = () => { snd('ui'); friends(); };
@@ -2130,10 +2142,10 @@ $('veu').onclick = e => {
   const id = $('cx').dataset.k; if (a && acaoExtra(a)) return;
   if (a === 'evo') { const n = lvl(id); if (n < NMAX && sv.tro >= PRECO[n]) { sv.tro -= PRECO[n]; sv.nv = { ...sv.nv, [id]: n + 1 }; save(); snd('evo'); menu(); info(id); if (!CALM) $('cx').querySelector('.carta').animate([{ transform: 'scale(.8) rotate(-8deg)' }, { transform: 'scale(1.18) rotate(5deg)' }, { transform: 'none' }], 420); } }
   else if (a === 'duo') { unbox(); NET.open = 0; start(null, 'duo'); } else if (a === 'aceita') accept(); else if (a === 'recusa') refuse(); else if (a === 'cancela') { NET.ch = null; tell({ ch: null, vs: null }); friends(); } else if (a === 'tor') { unbox(); home(); aba = 'tor'; ver('rank'); } else if (a === 'rev') { const o = M?.opp; unbox(); home(); friends(); if (o) challenge(o); }
-  else if (a === 'por') { swap = $('cx').dataset.k; unbox(); menu(); $('gd').scrollIntoView({ block: 'center', behavior: CALM ? 'auto' : 'smooth' }); }
+  else if (a === 'por') { swap = $('cx').dataset.k; unbox(); if (vista === 'cartas') menu(); else ver('cartas'); $('vc').scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }
   else if (a === 'som') somBox(); else if (a === 'som-ok') { if (scr === 'bat') pause(1); else unbox(); }
   else if (a.startsWith('p-')) challenge(a.slice(2));
-  else if (a === 'cont') { unbox(); pau = 0; } else if (a === 'sair') { unbox(); if (G.over || G.md === 'duo') home(); else { if (M) tell({ q: M.n }); G.over = 1; G.win = 1; done(1); } } else if (a === 'outra') { const d = G?.md, i = G?.cp; unbox(); if (d !== 'duo' && i == null) { home(); procura(); } else start(null, d === 'duo' ? 'duo' : 'cpu', i); } else if (a === 'menu') { unbox(); home(); } else { unbox(); NET.open = 0; }
+  else if (a === 'cont') { unbox(); pau = 0; } else if (a === 'sair') { unbox(); if (G.over || G.md === 'duo') home(); else { if (M) tell({ q: M.n }); G.over = 1; G.win = 1; done(1); } } else if (a === 'outra') { const d = G?.md, i = G?.cp; unbox(); if (d !== 'duo' && i == null) { home(); procura(); } else start(null, d === 'duo' ? 'duo' : 'cpu', i); } else if (a === 'menu') { unbox(); home(); } else if (a === 'cartas') { unbox(); home(); ver('cartas'); torFaixa(); } else { unbox(); NET.open = 0; }
 };
 function home() { scr = 'home'; G = null; M = NET.ac = null; pau = 0; prep = 0; PR.on = 0; tell({ s: null, c: null, ac: null, ch: null, vs: null, b: null }); PR.b = null; $('bat').hidden = true; $('home').hidden = false; menu(); hero(1); torFaixa(); torPremio(); if (R3.espera) tres(); }
 function pause(f) { if (scr !== 'bat' || !G || G.over && !f) return; pau = M ? 0 : 1; for (const p of P) p.drag = p.gh = null; box(`<h2>${M ? 'Menu' : 'Pausa'}</h2>${M ? '<p>O jogo online continua a correr.</p>' : ''}<button class="big" data-a="cont">Continuar</button><button class="alt" data-a="som">Som</button><button class="alt" data-a="sair">${G.md === 'duo' ? 'Sair' : 'Desistir'}</button>`); }
@@ -2201,7 +2213,7 @@ function done(w = G.win, txt = '') {
   if (!G.paid) { G.paid = 1; if (!duo) { if (cp) { K = campanhaFim(w); g += K.g; N.push(...K.t); } N.push(...conta(w)); if (w === 0) { sv.vis++; if (on) sv.vo++; } ganha(g); G.lug = lugar(); pt = G.pt = pontua(w); save(); } } pt = G.pt;
   if (on && M?.tn >= 0 && TV && w !== -1) { const i = meuI(), m = TV.m[M.tn]; if (m) { tell({ tr: [TV.id, M.tn, w === 0 ? i : m[1] === i ? m[2] : m[1]] }); const fi = M.tn === TV.m.length - 1; N.push(w === 0 ? (fi ? 'Ganhaste a final do torneio!' : 'Passas à fase seguinte do torneio.') : fi ? 'Ficaste em segundo no torneio.' : 'Ficas por aqui no torneio.'); } }
   endT = 0; pau = 1; for (const p of P) p.drag = p.gh = null; $('dic').hidden = true; $('chefe').hidden = true; const up = !duo && sv.deck.some(k => lvl(k) < NMAX && PRECO[lvl(k)] <= sv.tro), tor = on && M?.tn >= 0, seg = cp && w === 0 && G.cp + 1 < CAMP.length;
-  box(`<h2>${fim(w)}</h2>${K && w === 0 ? `<div class="vitE">${EST(K.n, 46)}</div><ul class="estr">${estreQ(G.cp).map((t, i) => `<li>${EST(K.e[i], 20).replace(/(<svg.*?<\/svg>).*<\/span>/s, '$1</span>')}${t}</li>`).join('')}</ul>` : `<div class="plf"><span>${a.tk}</span><span>${b.tk}</span></div>`}${txt ? `<p>${txt}</p>` : ''}${pt == null ? '' : ptsTxt(pt)}${duo ? '' : `<p>${g ? `Ganhaste ${g} troféus. Tens ${sv.tro}.` : `Tens ${sv.tro} troféus.`}${up ? ' Já podes evoluir uma carta.' : ''}</p>`}${N.map(t => `<p class="novo">${t}</p>`).join('')}${tor ? '<button class="big" data-a="tor">Voltar ao torneio</button>' : seg ? `<button class="big" data-a="nv-${G.cp + 1}">Próxima batalha</button>` : `<button class="big" data-a="${on && !M?.pub ? 'rev' : 'outra'}">${on && !M?.pub ? 'Pedir desforra' : cp && w ? 'Tentar outra vez' : 'Jogar outra vez'}</button>`}${cp ? '<button class="alt" data-a="mapa">Ver mapa</button>' : ''}${avisos() && N.length ? '<button class="alt" data-a="missoes">Receber prémios</button>' : ''}${tor ? '' : `<button class="alt" data-a="menu">${up ? 'Evoluir cartas' : 'Voltar ao menu'}</button>`}`);
+  box(`<h2>${fim(w)}</h2>${K && w === 0 ? `<div class="vitE">${EST(K.n, 46)}</div><ul class="estr">${estreQ(G.cp).map((t, i) => `<li>${EST(K.e[i], 20).replace(/(<svg.*?<\/svg>).*<\/span>/s, '$1</span>')}${t}</li>`).join('')}</ul>` : `<div class="plf"><span>${a.tk}</span><span>${b.tk}</span></div>`}${txt ? `<p>${txt}</p>` : ''}${pt == null ? '' : ptsTxt(pt)}${duo ? '' : `<p>${g ? `Ganhaste ${g} troféus. Tens ${sv.tro}.` : `Tens ${sv.tro} troféus.`}${up ? ' Já podes evoluir uma carta.' : ''}</p>`}${N.map(t => `<p class="novo">${t}</p>`).join('')}${tor ? '<button class="big" data-a="tor">Voltar ao torneio</button>' : seg ? `<button class="big" data-a="nv-${G.cp + 1}">Próxima batalha</button>` : `<button class="big" data-a="${on && !M?.pub ? 'rev' : 'outra'}">${on && !M?.pub ? 'Pedir desforra' : cp && w ? 'Tentar outra vez' : 'Jogar outra vez'}</button>`}${cp ? '<button class="alt" data-a="mapa">Ver mapa</button>' : ''}${avisos() && N.length ? '<button class="alt" data-a="missoes">Receber prémios</button>' : ''}${tor ? '' : `${up ? '<button class="alt" data-a="cartas">Evoluir cartas</button>' : ''}<button class="alt" data-a="menu">Voltar ao menu</button>`}`);
   if (on) tell({ st: 'menu' }); if (M) M.ate = Date.now();
 }
 function hud() {
@@ -2380,7 +2392,7 @@ async function cloud() {
     if (nova && !minha) sv = { ...sv, ...o, bs: o.ts };
     else if (nova) { const nv = { ...o.nv }; for (const k in sv.nv) nv[k] = Math.max(nv[k] || 1, sv.nv[k]); sv = { ...sv, nv, tro: Math.max(sv.tro, o.tro || 0), vis: Math.max(sv.vis, o.vis || 0), nome: sv.nome || o.nome || '', ts: Date.now(), bs: o.ts, camp: CAMP.map((_, i) => Math.max(sv.camp[i] || 0, o.camp?.[i] || 0)), dia: o.dia && sv.dia && o.dia.d === sv.dia.d ? { d: o.dia.d, b: Math.max(o.dia.b, sv.dia.b), o: Math.max(o.dia.o, sv.dia.o), m: sv.dia.m.map((m, i) => [m[0], Math.max(m[1], o.dia.m[i][1]), Math.max(m[2], o.dia.m[i][2]), m[3]]) } : o.dia && (!sv.dia || o.dia.d > sv.dia.d) ? o.dia : sv.dia }; if (nova && minha) { for (const k of ['bm', 'bo', 'vc', 'tt', 'vo', 'tv']) sv[k] = Math.max(sv[k], o[k] || 0); if ((o.jr || 0) > sv.jr) for (const k of ['pr', 'jr', 'vr']) sv[k] = o[k] || 0; } }
     cdoc = cloud.d; keep(); if (minha) push();
-    if (scr === 'home' && (first || r)) { seg('slv', LV, 'lv'); seg('sar', ARENAS, 'ar'); dif(); if (!swap) menu(); hero(1); if (vista) ver(vista, 1); }
+    if (scr === 'home' && (first || r)) { if ($('slv')) { seg('slv', LV, 'lv'); seg('sar', ARENAS, 'ar', VISTAS); dif(); } if (!swap) menu(); hero(1); if (vista) ver(vista, 1); }
   } catch { }
 }
 
@@ -2552,7 +2564,7 @@ function loop(ts) {
     if (endT > 0 && (endT -= dt) <= 0) done();
   } else { now += dt; if (!CALM && !vista && $('cena').getBoundingClientRect().bottom > 0) hero(); }
 }
-seg('slv', LV, 'lv'); seg('sar', ARENAS, 'ar'); dif(); menu();
+menu();
 const boot = d => { if (d?.G && d.scr === 'bat' && !d.G.over && (d.G.md === 'cpu' || d.G.md === 'duo')) { start(d.G); pause(); } else hero(1); requestAnimationFrame(loop); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ G, scr })); hot?.ready ? hot.ready(boot) : boot(hot?.data);
 net(); cloud();
