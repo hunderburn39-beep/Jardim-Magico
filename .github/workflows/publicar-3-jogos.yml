@@ -31,6 +31,7 @@ on:
       - 'Strikers-1945/**'
       - 'Blocos-Neon/**'
       - 'ExploreXS/**'
+      - 'Portugal-Royale/**'
       - 'Ponte-Brava/**'
       - '!Ponte-Brava/servidor/**'
       - '.github/workflows/publicar-3-jogos.yml'
@@ -156,6 +157,7 @@ jobs:
           cp -a templo-do-trovao Farao-Eterno Halloween Raspadinha-100X Pantanal Classic-Slot Blackline-Pinball Pinball-Action pinball-action Blocos-Neon public/
           if test -d Strikers-1945; then cp -a Strikers-1945 public/; fi
           if test -d ExploreXS; then cp -a ExploreXS public/; fi
+          if test -d Portugal-Royale; then cp -a Portugal-Royale public/; fi
           if test -d Ponte-Brava; then cp -a Ponte-Brava public/; rm -rf public/Ponte-Brava/servidor; fi
           cp pinball-action.html public/
           cp -a Pinball-Action-3D public/
@@ -489,7 +491,7 @@ jobs:
           for f in index.html index2.html pinball-action.html; do
             if test -f "$f"; then cp "$f" "public/$f"; fi
           done
-          for d in css js assets jardim-phaser jardim-3d stake-preview templo-do-trovao Farao-Eterno Halloween Raspadinha-100X Pantanal Classic-Slot Blackline-Pinball Pinball-Action Pinball-Action-3D pinball-action Strikers-1945 Blocos-Neon ExploreXS Ponte-Brava; do
+          for d in css js assets jardim-phaser jardim-3d stake-preview templo-do-trovao Farao-Eterno Halloween Raspadinha-100X Pantanal Classic-Slot Blackline-Pinball Pinball-Action Pinball-Action-3D pinball-action Strikers-1945 Blocos-Neon ExploreXS Portugal-Royale Ponte-Brava; do
             if test -d "$d"; then cp -a "$d" public/; fi
           done
           mkdir -p public/Sugar-Rush-1000/standalone public/Sugar-Rush-1000/play
