@@ -314,9 +314,12 @@ th{font-size:14px;color:var(--mut);font-weight:600}
     </div>
     <div id="vCod" hidden>
       <p class="lead">Aparecem no ecrã "Algo correu mal" quando a consola não consegue arrancar o sistema. Fotografa sempre o código completo.</p>
-      <div class="search"><input id="ecq" type="search" autocomplete="off" placeholder="Escreve o código, ex.: E106" aria-label="Código de erro"></div>
+      <div class="search"><input id="ecq" type="search" autocomplete="off" placeholder="Escreve o código, ex.: E106 ou 0x87E10007" aria-label="Código de erro"></div>
       <p class="count" id="ecr" aria-live="polite"></p>
       <div class="list" id="ecl"></div>
+      <h3 class="ech">Mensagens do sistema</h3>
+      <p class="count">Estes códigos não são avaria da placa: vêm de jogos, apps ou da rede.</p>
+      <div class="list" id="sml"></div>
       <h3 class="ech">Como fazer</h3>
       <div class="list">
         <details class="grp"><summary><span>Abrir o Solucionador de arranque na Series S</span></summary><ol class="ecs">
@@ -486,6 +489,13 @@ const S={
  tor:['TorusHyperV (GitHub): códigos EXXX da Xbox','https://github.com/TorusHyperV/XboxOne-EXXX-err-Codes'],
  xsg:['Xbox Support: procurar um código de erro','https://support.xbox.com/help/errors/error-code-search-guide'],
  osu:['Microsoft: descarregar o OSU1 (zip de vários GB)','https://www.xbox.com/xboxone/osu1'],
+ ifq1:['iFixit Respostas: luz da Series S pisca e apaga','https://www.ifixit.com/Answers/View/749656/Why+is+the+Xbox+Series+S+power+light+flicker+and+then+turning+off'],
+ ifq2:['iFixit Respostas: a Series S desliga-se sozinha','https://www.ifixit.com/Answers/View/749582/Xbox+Series+S+keeps+shutting+off'],
+ ifq3:['iFixit: fórum de reparação da Series S (USB, HDMI, botão)','https://www.ifixit.com/Answers/Device/Xbox_Series_S/All'],
+ ifq4:['iFixit: consola liga mas não arranca (verificações)','https://ts.ifixit.com/Answers/View/913479/xbox+not+turn+on+but+power+supply+is+working'],
+ sg:['Stealthy Gaming: tabela de códigos de erro da Xbox','https://stealthygaming.com/xbox-error-codes/'],
+ twc:['The Windows Club: erros 80159018, 0x87DF2EE7 e 876C0100','https://www.thewindowsclub.com/fix-80159018-0x87df2ee7-or-876c0100-xbox'],
+ wr:['Windows Report: erro 0x8027025A','https://windowsreport.com/xbox-one-error-0x8027025a/'],
  ifxp:['iFixit: porta HDMI da Series S (soldada à placa)','https://www.ifixit.com/products/microsoft-xbox-series-s-model-1883-14-digit-serial-number-hdmi-port-genuine']
 };
 const C=[
@@ -603,7 +613,36 @@ const D=[
   ['Fotografa o código completo (por exemplo E106 00000703 80910002) e segue os passos desse código.',null,null,1],
   ['Se a atualização offline falha sempre no mesmo ponto, confirma que o SSD está bem encaixado e preso com o parafuso. Na Series, o arranque lê o sistema de uma partição escondida do SSD.',null,'ssd'],
   ['Mede os 3,3 V no conector do SSD.','mssd','ssd'],
-  ['Se a consola se desliga a meio da recuperação, segue o sintoma "Liga e desliga".',null,null]]}
+  ['Se a consola se desliga a meio da recuperação, segue o sintoma "Liga e desliga".',null,null]]},
+ {id:'d8',t:'A luz pisca um instante e apaga, a ventoinha não roda',cf:'t',src:['ifq1','rs'],s:[
+  ['Tira o cabo da tomada 1 minuto e tenta outra vez com outra tomada e outro cabo.',null,null],
+  ['Com a consola aberta, mede os 12 V no J11. Sem 12 V, o problema está na fonte ou num curto no trilho de 12 V.','m12','j11'],
+  ['Com 12 V, mede os 5 V. Se faltar, o mais comum é um curto no trilho de 5 V.','m5','r5'],
+  ['Com 12 V e 5 V, mede as saídas de 3,3 V, 2,5 V e 1,8 V.','m33','r33']]},
+ {id:'d9',t:'Desliga-se sozinha, sem aviso de temperatura',cf:'t',src:['ifq2','ifq4'],s:[
+  ['Experimenta a imagem a 60 Hz em vez de 120 Hz, com outro cabo HDMI e outra TV: há quem tenha resolvido assim.',null,'hdmi'],
+  ['Confirma que a ventoinha arranca. Se tenta rodar e pára, a consola desliga-se para se proteger.',null,'fan'],
+  ['Limpa o pó das grelhas e do dissipador.',null,'xc'],
+  ['Mede os 12 V enquanto a consola está ligada: uma queda antes de desligar aponta para a fonte.','m12','j11']]},
+ {id:'d10',t:'Todas as portas USB sem energia',cf:'e',src:['ifq3'],s:[
+  ['Experimenta um comando por cabo em cada porta, de frente e de trás.',null,'usb'],
+  ['Mede os 5 V no pino 1 de uma porta USB (VBUS).','m5','usb'],
+  ['Se há 5 V na placa mas não nas portas, procura um fusível ou interruptor de energia aberto junto às portas.',null,'usb']]},
+ {id:'d11',t:'Porta HDMI partida ou com pinos tortos',cf:'c',src:['ifq3','ifxp'],s:[
+  ['Vê a porta com uma lanterna: pinos tortos ou partidos fazem a imagem falhar ou desaparecer.',null,'hdmi'],
+  ['A porta está soldada à placa: troca-se com estação de ar quente, fluxo e malha.',null,'hdmi'],
+  ['Depois da troca, mede os 5 V no pino 18 e confirma os componentes pequenos ao lado da porta.','mhdmi','hdmi']]},
+ {id:'d12',t:'O botão de ligar não responde',cf:'t',src:['ifq3'],s:[
+  ['Experimenta ligar com o botão Xbox do comando.',null,null],
+  ['Abre e confirma a ficha de 4 pinos do botão no painel frontal: pode soltar-se ao limpar a consola.',null,'front'],
+  ['Se continuar sem responder, segue o sintoma "Não liga".',null,null]]}
+];
+const SM=[
+ {k:['0x87E10007'],m:'O jogo ou a app não é compatível com esta consola.',f:'Confirma as plataformas do jogo.',s:'sg'},
+ {k:['0x87E1000F'],m:'O jogo precisa de um Kinect, que a Series S não suporta.',f:'Não tem solução na Series S.',s:'sg'},
+ {k:['0x8027025A'],m:'Uma app demorou demasiado a abrir, muitas vezes ao iniciar sessão.',f:'Reinicia a app e depois a consola.',s:'wr'},
+ {k:['80159018','0x87DF2EE7'],m:'Problema de rede ou do serviço Xbox ao entrar ou ao descarregar conteúdo.',f:'Vê o estado da rede Xbox e testa a ligação nas definições.',s:'twc'},
+ {k:['876C0100'],m:'Falha ao ver vídeo.',f:'Reinicia a app de vídeo e a consola.',s:'twc'}
 ];
 const EC=[
  {k:['E100','E200','E204','E207'],m:'Falha no arranque ou numa atualização. A Microsoft não diz a causa; o E200 é o código genérico.',s:['Reinicia a consola.','Repõe com "Manter jogos e apps".','Faz a atualização offline (OSU1) pelo Solucionador de arranque.','Restaura de fábrica com "Remover tudo".','Pede reparação.']},
@@ -867,7 +906,10 @@ $('mCopy').addEventListener('click',()=>{const r=report();const o=$('copyOut');c
 let av=false;
 function aView(b){av=b;$('vSym').hidden=b;$('vCod').hidden=!b;$('aA').setAttribute('aria-pressed',!b);$('aB').setAttribute('aria-pressed',b);if(b)codes()}
 function codes(){
- const raw=$('ecq').value.toUpperCase(),mm=raw.match(/E\s*(\d{3})/),code=mm?'E'+mm[1]:'';
+ const raw=$('ecq').value.toUpperCase(),mm=raw.match(/(?:^|[^0-9A-F])E\s*(\d{3})/)||raw.match(/^E\s*(\d{3})/),code=mm?'E'+mm[1]:'';
+ const hx=raw.replace(/\s/g,'').replace(/^0X/,''),smHit=hx.length>=6&&!code?SM.filter(x=>x.k.some(k=>k.toUpperCase().replace(/^0X/,'')===hx)):[];
+ $('sml').innerHTML=SM.map(x=>`<details class="grp ecg"${smHit.includes(x)?' open':''}><summary><span class="codes">${x.k.map(k=>`<b class="${smHit.includes(x)?'hit':''}">${k}</b>`).join('')}</span></summary><p class="m">${esc(x.m)}</p><p class="m">${esc(x.f)} <a href="${S[x.s][1]}" target="_blank" rel="noopener">Fonte</a></p></details>`).join('');
+ if(smHit.length){$('ecr').textContent=`${smHit[0].k.join(' / ')}: mensagem do sistema, não é avaria da placa.`;$('ecl').innerHTML=EC.map(g=>`<details class="grp ecg"><summary><span class="codes">${g.k.map(k=>`<b>${k}</b>`).join('')}</span><span class="n">${g.s.length} passos</span></summary><p class="m">${esc(g.m)}</p><ol class="ecs">${g.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`).join('');return}
  const hit=code?EC.filter(g=>g.k.includes(code)):[];
  $('ecr').innerHTML=!code?`${EC.length} grupos de códigos, com os passos da Microsoft por ordem.`:hit.length?`${code}: segue os passos por ordem e pára no primeiro que resolver.`:`O ${esc(code)} não está nesta lista. Procura-o no <a href="${S.xsg[1]}" target="_blank" rel="noopener">site de suporte da Xbox</a>.`;
  $('ecl').innerHTML=EC.map((g,i)=>{const on=hit.includes(g);return `<details class="grp ecg"${on?' open':''}><summary><span class="codes">${g.k.map(k=>`<b class="${k===code?'hit':''}">${k}</b>`).join('')}</span><span class="n">${g.s.length} passos</span></summary><p class="m">${esc(g.m)}</p><ol class="ecs">${g.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`}).join('');
