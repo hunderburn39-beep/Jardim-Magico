@@ -86,7 +86,8 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:800}
 #topo{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:6px 8px;pointer-events:none}
 #topo button{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:var(--ink);display:grid;place-items:center}
 #topo svg{width:22px;height:22px;fill:#fff}
-#riv{font-size:15px;line-height:1.1;font-weight:800;background:var(--enc);border:3px solid var(--ink);border-radius:10px;padding:4px 9px 2px;max-width:max(25vw,96px)}
+#riv{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.1;font-weight:800;background:var(--enc);border:3px solid var(--ink);border-radius:12px;padding:3px 10px 2px 3px;max-width:min(48vw,230px);min-height:40px;pointer-events:auto;cursor:pointer}#riv:empty{display:none}#riv:active{transform:translateY(1px)}#riv span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#riv .av{width:32px;height:32px;border-width:2px;box-shadow:0 0 0 1.5px var(--ink)}#riv:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ficha{position:absolute;z-index:3;left:8px;top:58px;width:min(340px,calc(100% - 16px));display:flex;gap:12px;align-items:center;background:var(--az);border:4px solid var(--ink);border-radius:16px;padding:10px 12px;color:#fff8e8;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:desce .25s both;cursor:pointer}#ficha[hidden]{display:none}#ficha .av{width:62px;height:62px;border-width:4px}#ficha div{min-width:0;display:grid;gap:2px}#ficha b{font-size:19px;line-height:1.15;overflow-wrap:anywhere}#ficha span{font-size:14px;line-height:1.25;color:#cfe0ff}#ficha em{font-size:14px;line-height:1.3;font-style:italic;color:#fff8e8}
 #rel{margin-left:auto;background:var(--ink);border-radius:12px;padding:6px 10px 3px;font-size:20px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
 #rel.x2{background:var(--sol);color:var(--ink)}
 .plc{display:grid;gap:3px}.plc span{width:30px;border:2px solid var(--ink);border-radius:6px;font-weight:900;font-size:15px;line-height:19px;padding-top:1px;text-align:center;background:var(--enc)}.plc span+span{background:#2470d8}
@@ -149,7 +150,8 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;text-align:left}d
 </style>
 <section id="bat" hidden aria-label="Batalha">
   <canvas id="cv" aria-label="Campo de batalha"></canvas>
-  <div id="topo"><button id="bp" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><span id="riv"></span><div id="chefe" hidden><b></b><div><i></i></div></div><span id="rel">2:30</span><div class="plc" aria-label="Torres derrubadas"><span id="p1">0</span><span id="p0">0</span></div></div>
+  <div id="topo"><button id="bp" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><span id="riv" role="button" tabindex="0" aria-label="Ver o adversário"></span><div id="chefe" hidden><b></b><div><i></i></div></div><span id="rel">2:30</span><div class="plc" aria-label="Torres derrubadas"><span id="p1">0</span><span id="p0">0</span></div></div>
+  <div id="ficha" role="status" hidden></div>
   <div id="avi" role="status"></div><p id="prep" hidden>A preparar o campo…</p><p id="dic">Arrasta uma carta para o teu lado do rio</p>
   <div class="mao" id="mao2" hidden><div class="fil" id="fil2"></div><div class="ene" id="ene2"><div></div><i></i><b>5</b></div></div>
   <div class="mao" id="mao"><div class="fil" id="fil"></div><div class="ene" id="ene"><div></div><i></i><b>5</b></div></div>
@@ -2209,7 +2211,7 @@ $('veu').onclick = e => {
   else if (a.startsWith('p-')) challenge(a.slice(2));
   else if (a === 'cont') { unbox(); pau = 0; } else if (a === 'sair') { unbox(); if (G.over || G.md === 'duo') home(); else { if (M) tell({ q: M.n }); G.over = 1; G.win = 1; done(1); } } else if (a === 'outra') { const d = G?.md, i = G?.cp; unbox(); if (d !== 'duo' && i == null) { home(); procura(); } else start(null, d === 'duo' ? 'duo' : 'cpu', i); } else if (a === 'menu') { unbox(); home(); } else if (a === 'cartas') { unbox(); home(); ver('cartas'); torFaixa(); } else if (a === 'perfil') { unbox(); if (scr !== 'home') home(); ver('perfil'); torFaixa(); } else { unbox(); NET.open = 0; }
 };
-function home() { scr = 'home'; G = null; M = NET.ac = null; pau = 0; prep = 0; PR.on = 0; tell({ s: null, c: null, ac: null, ch: null, vs: null, b: null }); PR.b = null; $('bat').hidden = true; $('home').hidden = false; menu(); hero(1); torFaixa(); torPremio(); if (R3.espera) tres(); }
+function home() { $('ficha').hidden = true; scr = 'home'; G = null; M = NET.ac = null; pau = 0; prep = 0; PR.on = 0; tell({ s: null, c: null, ac: null, ch: null, vs: null, b: null }); PR.b = null; $('bat').hidden = true; $('home').hidden = false; menu(); hero(1); torFaixa(); torPremio(); if (R3.espera) tres(); }
 function pause(f) { if (scr !== 'bat' || !G || G.over && !f) return; pau = M ? 0 : 1; for (const p of P) p.drag = p.gh = null; box(`<h2>${M ? 'Menu' : 'Pausa'}</h2>${M ? '<p>O jogo online continua a correr.</p>' : ''}<button class="big" data-a="cont">Continuar</button><button class="alt" data-a="som">Som</button><button class="alt" data-a="sair">${G.md === 'duo' ? 'Sair' : 'Desistir'}</button>`); }
 
 // ---------- Batalha ----------
@@ -2219,7 +2221,7 @@ function start(G0, md = 'cpu', cp = null) {
   unlock(); swap = null; if (!G0) M = null;
   if (G0) G = G0; else if (md === 'duo') { G = newGame(sv.deck, sv.deck, 'normal', { md, noai: 1 }); G.riv = ''; G.ar = sv.ar; } else if (cp != null) { const k = CAMP[cp]; G = newGame(sv.deck, k.d, k.lv, { nv: [{ ...sv.nv }, k.nv], rg: k.rg || {}, cp }); G.riv = k.riv; G.ar = k.ar; } else { let d; do { d = shuf(CARDS.map(k => k.id)).slice(0, 8); } while (d.filter(k => CB[k].sp).length > 2 || d.filter(k => U[CB[k].u]?.ha).length < 2 || !d.some(k => U[CB[k].u]?.ob)); G = newGame(sv.deck, d, sv.lv, { nv: [{ ...sv.nv }, LV[sv.lv].nv] }); const r = RIV[sv.lv]; G.riv = r[Math.random() * r.length | 0]; G.ar = sv.ar; }
   scr = 'bat'; pau = 0; if (vista) ver(''); $('tbar').hidden = true; $('chefe').hidden = true; for (const p of P) { p.sel = -1; p.drag = p.gh = null; p.key = ''; } fx = []; DN.length = 0; shake = 0; endT = 0; acc = 0; played = G0 ? 1 : 0;
-  $('home').hidden = true; $('bat').hidden = false; $('bat').className = G.md; $('mao2').hidden = G.md !== 'duo'; tell(); $('riv').innerHTML = esc(G.riv) + (M ? `<small>${M.or} pontos</small>` : G.md === 'cpu' && cp == null ? '<small>computador</small>' : ''); $('dic').hidden = !!played; $('dic').textContent = PR.sem ? 'Ninguém livre agora: jogas contra o computador.' : PR.conta ? 'Contra o computador. Entra no teu perfil para jogares contra pessoas.' : DIC; PR.sem = PR.conta = 0; $('avi').className = ''; hud(); if (R3.on) { prep = 1; V = {}; $('cv').width = 1; $('prep').hidden = false; const q = G; requestAnimationFrame(() => setTimeout(() => { if (G !== q) return; layout(); prep = 0; $('prep').hidden = true; if (!pau) say('Às pontes!'); }, M ? 150 : 30)); } // num duelo, primeiro avisa a outra pessoa e só depois prepara o campo, que pode demorar
+  $('home').hidden = true; $('bat').hidden = false; $('bat').className = G.md; $('mao2').hidden = G.md !== 'duo'; tell(); $('riv').innerHTML = rivH(); $('ficha').hidden = true; $('dic').hidden = !!played; $('dic').textContent = PR.sem ? 'Ninguém livre agora: jogas contra o computador.' : PR.conta ? 'Contra o computador. Entra no teu perfil para jogares contra pessoas.' : DIC; PR.sem = PR.conta = 0; $('avi').className = ''; hud(); if (R3.on) { prep = 1; V = {}; $('cv').width = 1; $('prep').hidden = false; const q = G; requestAnimationFrame(() => setTimeout(() => { if (G !== q) return; layout(); prep = 0; $('prep').hidden = true; if (!pau) say('Às pontes!'); }, M ? 150 : 30)); } // num duelo, primeiro avisa a outra pessoa e só depois prepara o campo, que pode demorar
   else { layout(); if (!pau) say('Às pontes!'); }
 }
 function layout() {
@@ -2282,6 +2284,7 @@ EV = (k, o, a, b) => {
 const DIC = 'Arrasta uma carta para o teu lado do rio';
 const fim = w => w === -1 ? 'Empate!' : G.md === 'duo' ? (w ? 'Ganhou o vermelho!' : 'Ganhou o azul!') : w ? 'Derrota!' : 'Vitória!';
 function done(w = G.win, txt = '') {
+  $('ficha').hidden = true;
   const [a, b] = G.tm, on = G.md === 'host' || G.md === 'guest', duo = G.md === 'duo', cp = G.cp != null; let pt = 0; let g = duo ? 0 : w === 0 ? (on ? 40 : cp ? 10 : LV[G.lv].tro) : a.tk * 5, K = null, N = [];
   if (!G.paid) { G.paid = 1; if (!duo) { if (cp) { K = campanhaFim(w); g += K.g; N.push(...K.t); } N.push(...conta(w)); if (w === 0) { sv.vis++; if (on) sv.vo++; } ganha(g); G.lug = lugar(); pt = G.pt = pontua(w); save(); } } pt = G.pt;
   if (on && M?.tn >= 0 && TV && w !== -1) { const i = meuI(), m = TV.m[M.tn]; if (m) { tell({ tr: [TV.id, M.tn, w === 0 ? i : m[1] === i ? m[2] : m[1]] }); const fi = M.tn === TV.m.length - 1; N.push(w === 0 ? (fi ? 'Ganhaste a final do torneio!' : 'Passas à fase seguinte do torneio.') : fi ? 'Ficaste em segundo no torneio.' : 'Ficas por aqui no torneio.'); } }
@@ -2476,7 +2479,7 @@ const NET = { room: null, me: '', ok: false, no: 0, open: 0, ch: null, inc: null
 const esc = t => String(t ?? '').slice(0, 14).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
 // nomes de outras pessoas: sem palavrões, porque qualquer um os pode ver
 const MAUS = /pnenyu|chgn|sbqn|zreqn|pnoenb|cnaryrveb|cvebpn|ohprgn|cbeen|shpx|fuvg|avtt|uvgyre|anmv|pnoebrf|ivnqb/, rot = t => t.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)), limpo = (t, n = 14, vazio = 'Jogador') => { t = String(t ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n); const q = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0134578@$]/g, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's' })[c]).replace(/[^a-z]/g, ''); return !t || MAUS.test(rot(q)) ? vazio : t; };
-const tell = (x = {}) => NET.room?.presence({ g: 1, nm: sv.nome || 'Jogador', st: scr === 'bat' && !G?.over ? 'bat' : 'menu', pt: pontos(), ...x }).catch(() => { });
+const tell = (x = {}) => NET.room?.presence({ g: 1, nm: sv.nome || 'Jogador', fr: sv.fr || null, st: scr === 'bat' && !G?.over ? 'bat' : 'menu', pt: pontos(), ...x }).catch(() => { });
 const peer = id => NET.room?.peers().find(p => p.peer === id), nomeDe = p => limpo(p?.presence?.nm);
 async function net() {
   try { const r = await window.claude?.use?.('room'); if (!r) { NET.no = 1; return people(); } NET.room = r; const die = () => { NET.no = 1; NET.room = null; people(); }; r.onPeers(peers, die); r.onConnection(c => { NET.ok = c; people(); }, die); tell(); } catch { NET.no = 1; people(); }
@@ -2501,7 +2504,7 @@ function challenge(to) {
 function accept() { const i = NET.inc; if (!i) return; NET.inc = null; NET.old.add(i.n); NET.ac = { ...i, t: Date.now() }; tell({ ac: { to: i.from, n: i.n, d: sv.deck }, vs: i.from, ch: null, s: null, c: null, q: null, z: null }); if (!PR.on) box('<h2 class="m">A começar…</h2><button class="alt" data-a="menu">Cancelar</button>'); else procuraTxt(); }
 function refuse() { const i = NET.inc; if (i) { NET.old.add(i.n); tell({ no: i.n }); } NET.inc = null; unbox(); if (scr === 'bat' && G?.over) home(); }
 function match(n, opp, host, deck) {
-  M = { n, opp, host, f: 0, seq: 0, q: [], ack: 0, tx: 0, gone: 0, idle: 0, sent: 0, tn: partida(opp), or: clamp(Math.floor(+peer(opp)?.presence.pt?.[4] || 0), 0, 5000), pub: PR.on, okT: Date.now() }; PR.on = 0; PR.b = null; convite(); NET.ch = NET.ac = NET.inc = null; NET.open = 0; unbox();
+  M = { n, opp, host, f: 0, seq: 0, q: [], ack: 0, tx: 0, gone: 0, idle: 0, sent: 0, tn: partida(opp), or: clamp(Math.floor(+peer(opp)?.presence.pt?.[4] || 0), 0, 5000), pub: PR.on, okT: Date.now(), ficha: { pt: peer(opp)?.presence.pt, fr: limpo(peer(opp)?.presence.fr, 40, ''), by: peer(opp)?.by } }; PR.on = 0; PR.b = null; convite(); NET.ch = NET.ac = NET.inc = null; NET.open = 0; unbox();
   const g = newGame(sv.deck, deckOk(deck) ? deck : START, 'normal', { md: host ? 'host' : 'guest', noai: 1, rem: host ? 0 : 1 }); if (!host) g.e = []; sv.pe = { p: muda(1, M.or, 50), t: Date.now() }; keep();
   g.riv = nomeDe(peer(opp)); g.ar = sv.ar; start(g); pau = 0; played = 0; $('dic').hidden = false; tell(host ? { ch: null, ac: null, b: null, vs: opp, s: { n, f: ++M.f, a: 0, ...enc(G) } } : { c: null, b: null, vs: opp });
 }
@@ -2536,6 +2539,24 @@ function sync(dt) {
   if (!NET.ok) M.okT = Date.now(); if (sv.pe && Date.now() - sv.pe.t > 5000) { sv.pe.t = Date.now(); keep(); }
   if (lost > 15 && Date.now() - M.okT > 8000) { tell({ z: M.n }); quit('O adversário perdeu a ligação.'); } else if (lost > 45) { G.over = 1; G.win = -1; G.nula = 1; done(-1, 'A ligação caiu. Esta partida não conta.'); } // quem ficou sem internet não ganha por isso
 }
+
+// ---------- Ficha do adversário: toca no nome dele, lá em cima. Não pára a batalha ----------
+const RAV = { 'Zeferino Broa': 'gaiteiro', 'Tia Albertina': 'padeira', 'Capitão Sardão': 'besteiro', 'Dona Urraca': 'dama', 'Mestra Trovisco': 'moura', 'Conde Barbaças': 'lobo' };
+const escL = t => String(t ?? '').replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
+function rival() {
+  if (M) { const pp = peer(M.opp)?.presence, f = { ...M.ficha }; if (pp) { if (Array.isArray(pp.pt)) f.pt = pp.pt; f.fr = limpo(pp.fr, 40, '') || f.fr; } const q = Array.isArray(f.pt) ? f.pt : []; return { pessoa: 1, n: G.riv, av: AVS[q[7]] || 'galo', co: CN[q[8]] || 'vermelho', fr: f.fr || '', r: M.or, j: Math.floor(+q[5] || 0), v: Math.floor(+q[6] || 0), t: Math.floor(+q[3] || 0), by: f.by, pos: f.pos }; }
+  const c = G.cp != null ? CAMP[G.cp] : null; return { n: G.riv, av: RAV[G.riv] || (c ? ['touro', 'careto', 'coca'][CHEFES.indexOf(G.cp)] : '') || 'gigantone', co: 'vermelho', cpu: c ? `Campanha · ${c.n}` : `Computador · ${LV[G.lv].n}` };
+}
+function rivH() { if (!G || G.md === 'duo') return ''; const o = rival(); return `${avH(o.av, o.co)}<span>${esc(o.n)}${o.pessoa ? `<small>${o.r} pontos</small>` : G.cp == null ? '<small>computador</small>' : ''}</span>`; }
+let fichaT = 0;
+function ficha() {
+  const n = $('ficha'); if (!G || G.md === 'duo') return; snd('ui'); if (!n.hidden) { n.hidden = true; return; }
+  const o = rival(), eu = sv.jr && !semConta() && sv.pr > o.r ? 1 : 0, l = o.pos || 1 + eu + [...RK].filter(([i, e]) => i !== o.by && i !== rkEu && e.j > 0 && e.r > o.r).length;
+  const pinta = () => { n.innerHTML = `${avH(o.av, o.co)}<div><b>${esc(o.n)}</b><span>${o.pessoa ? `${o.r} pontos${o.j ? ` · ${o.pos || l}.º lugar` : ''}` : o.cpu}</span>${o.pessoa ? `<span>${TIT[o.t] || TIT[0]}${o.j ? ` · ${o.v} ${o.v === 1 ? 'vitória' : 'vitórias'} em ${o.j}` : ''}</span>` : ''}${o.fr ? `<em>«${escL(o.fr)}»</em>` : ''}</div>`; };
+  pinta(); n.hidden = false; clearTimeout(fichaT); fichaT = setTimeout(() => { n.hidden = true; }, 6000);
+  if (o.pessoa && window.CONTA?.on && /^v[0-9a-f]{15}$/.test(o.by || '')) CONTA.pede('ver', { id: o.by }).then(r => { const p = r.p; o.fr = p.frase || o.fr; o.pos = p.pos; o.j = p.j; o.v = p.v; o.t = p.t; if (M?.ficha) Object.assign(M.ficha, { fr: o.fr, pos: p.pos }); if (!n.hidden) pinta(); }).catch(() => { });
+}
+$('riv').onclick = ficha; $('riv').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); ficha(); } }; $('ficha').onclick = () => { $('ficha').hidden = true; };
 
 // ---------- Batalhar: primeiro uma pessoa, só depois o computador. Todas estas partidas mexem nos pontos ----------
 // Presença b: 1 à procura · 2 livre no menu · 3 a jogar contra o computador, mas disponível · nada: ocupado
