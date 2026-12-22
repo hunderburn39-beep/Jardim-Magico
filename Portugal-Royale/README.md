@@ -9,6 +9,11 @@ Endereço: https://hunderburn39-beep.github.io/Jardim-Magico/Portugal-Royale/
 Em **Contra um amigo**, toca em **Convidar amigos** e envia o link. Quem o abrir entra no mesmo grupo (código de 5 letras ou números, até 16 pessoas).
 Cada grupo tem os seus torneios. O progresso fica guardado em cada aparelho.
 
+## Contas e perfis
+
+Quem entra com a conta Google fica com um perfil (nome, imagem, cor e frase), o progresso guardado em qualquer aparelho e lugar na classificação. Quem não entra joga contra o computador, na campanha e com amigos, sem pontos.
+As contas vivem no Neon, no projeto `portugal-royale` (função `contas`, código em `../Ponte-Brava/servidor/contas`). Da conta Google só se guarda o número que a Google lhe dá; nem o email nem o nome verdadeiro. A entrada com a Apple está preparada e fica desligada até haver conta de programador da Apple.
+
 ## Batalhar e classificação
 
 O botão **Batalhar** procura primeiro outra pessoa ligada, de qualquer grupo. Se ninguém aceitar em poucos segundos, a batalha é contra o computador, e quem chegar entretanto pode ser convidado a meio.
