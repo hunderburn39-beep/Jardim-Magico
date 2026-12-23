@@ -65,12 +65,13 @@ test('expansões não desenham barra horizontal nem leitura vertical',()=>{
  assert.doesNotMatch(visual,/beamY-4/);
  assert.doesNotMatch(visual,/top\+gh\*3\*progress-4/);
  assert.doesNotMatch(gameSrc,/scanY-2/);
- assert.match(visual,/const ease=expanding\?progress:0/);
+ // A expansão é uma transição por linha (expansionRowEase), sem varrimento.
+ assert.match(visual,/const ease=expanding\s*\?\(phaseReveal\?[^;]*expansionRowEase\(raw,r\)/);
 });
 
 test('Free Spins usam tempos curtos nas sequências, preservando crédito faseado',()=>{
  assert.match(gameSrc,/const freeLine=item\.free&&isLine;/);
- assert.match(gameSrc,/const perReel=freeLine\?/);
+ assert.match(gameSrc,/const perReel=expansionStage\?[^;]*:freeLine\?/);
  assert.match(gameSrc,/const creditAt=cursor\+preDelay/);
  assert.match(gameSrc,/this\.audio\.paylineChime\?\.\(stage\.index\)/);
 });
