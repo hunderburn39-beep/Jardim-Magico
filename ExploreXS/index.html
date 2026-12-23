@@ -402,6 +402,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .ecg .codes{flex:1;min-width:0}
 .ecg .n{white-space:nowrap}
 .dsd{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+.mp{margin:8px 0 0;font-size:15px;line-height:1.5}
 .dsh{font-weight:600;margin:12px 0 0;color:var(--mut);font-size:14px}
 .dsr{border-top:1px solid var(--line);padding:10px 0}
 .dsd .dsr:first-of-type{border-top:0}
@@ -498,6 +499,11 @@ const S={
  wr:['Windows Report: erro 0x8027025A','https://windowsreport.com/xbox-one-error-0x8027025a/'],
  xor:['Xbox One Research: HDT, a ferramenta de depuração da AMD','https://xboxoneresearch.github.io/wiki/hardware/hdt_amd_hardware_debug_tool'],
  jtag:['Wikipedia: JTAG (IEEE 1149.1)','https://en.wikipedia.org/wiki/JTAG'],
+ timp:['Texas Instruments: reguladores buck multifase (PDF)','https://www.ti.com/content/dam/videos/external-videos/1/3816841626001/3873670639001.mp4/subassets/4.2-multi-phase-presentation.pdf'],
+ micds:['Micron: datasheet GDDR6 de 16 Gb (PDF)','https://www.mouser.com/datasheet/2/671/MICT_S_A0010818333_1-2574641.pdf'],
+ wev:['Wevolver: guia técnico da GDDR6','https://www.wevolver.com/article/what-is-gddr6-memory-high-bandwidth-engineering-guide-applications-2025'],
+ xvel:['Xbox Wire: a Xbox Velocity Architecture','https://news.xbox.com/en-us/2020/07/14/a-closer-look-at-xbox-velocity-architecture/'],
+ dsx:['Microsoft Learn: DirectStorage na Xbox Series X|S','https://learn.microsoft.com/gaming/gdk/docs/features/console/storage/directstorage/directstorage-overview'],
  ifxp:['iFixit: porta HDMI da Series S (soldada à placa)','https://www.ifixit.com/products/microsoft-xbox-series-s-model-1883-14-digit-serial-number-hdmi-port-genuine']
 };
 const C=[
@@ -710,6 +716,37 @@ function dsRow(d,place){
  return `<div class="dsr"><p class="t"><b>${esc(d.p)}</b> <span>${esc(d.m)}</span></p><p class="f">${esc(d.fn)}</p><p class="b"><span class="tag t-${d.id}">${IDL[d.id]}</span><span class="tag d-${d.d}">${DL[d.d]}</span></p>${d.nt?`<p class="nt">${esc(d.nt)}</p>`:''}${ev}${link||pl?`<p class="ac">${link}${pl}</p>`:''}</div>`;
 }
 function dsHTML(id){const ds=dsOf(id);if(!ds.length)return '';const pb=ds.filter(d=>d.ps),pl=ds.filter(d=>!d.ps);return `<details class="dsd"><summary>Datasheets (${ds.length})</summary>${pl.map(d=>dsRow(d,false)).join('')}${pb.length?`<p class="dsh">Na fonte de 165 W, do outro lado da ficha</p>${pb.map(d=>dsRow(d,false)).join('')}`:''}</details>`}
+const MORE={
+ j11:{t:'Saber mais: arranque trilho a trilho',s:['rs'],p:[
+  'Cada estágio alimenta o seguinte: se um falha, tudo o que vem depois fica sem tensão.',
+  '1. Na tomada, a fonte dá 12 V ao J11. A placa puxa cerca de 2,5 A durante um instante e desce para uns 10 mA em espera.',
+  '2. Em espera, só o mínimo fica ligado para o southbridge vigiar o botão.',
+  '3. Ao carregar no botão, ligam os 5 V, depois os 3,3 V (TPS56C215) e, a partir dos 5 V, os 1,8 V.',
+  '4. Com as tensões baixas estáveis, os VRMs grandes ligam o CPU, a GPU e a memória.',
+  '5. O processador de segurança é o primeiro a correr dentro do SoC e valida o arranque antes dos núcleos Zen 2.',
+  'Na bancada: mede sempre de cima para baixo, 12 V, depois 5 V, depois 3,3 V. Um curto nos 5 V apaga tudo o resto, mesmo com a fonte boa.']},
+ vgfx:{t:'Saber mais: VRMs multifase',s:['timp','sx'],p:[
+  'O SoC precisa de cerca de 1 V mas de muita corrente. Em vez de um só regulador, há vários buck em paralelo a trabalhar desfasados: cada bobina R15 da coluna é uma fase.',
+  'Com 4 fases, cada uma liga num quarto diferente do ciclo. As ondulações compensam-se e são precisos menos condensadores.',
+  'As fases não dividem a corrente por igual sozinhas: o controlador mede cada uma e corrige.',
+  'Na Series X, o controlador é o MPS MP2926, com PMBus, e as fases são MP86965 (MOSFETs e driver no mesmo chip). O SoC pede-lhe tensões diferentes conforme a carga. Na Series S é provável, não confirmado.',
+  'Na bancada: uma fase morta nem sempre impede o arranque, mas faz a consola desligar-se a jogar. Uma bobina ou fase muito mais quente que as outras é a pista.']},
+ gddr6:{t:'Saber mais: como trabalha a GDDR6',s:['micds','wev'],p:[
+  'A Series S tem 8 GB a 224 GB/s em 128 bits, mais 2 GB a 56 GB/s.',
+  'A GDDR6 tem dois relógios: um para os comandos (CK) e outro, muito mais rápido, para os dados (WCK).',
+  'Em cada arranque o SoC treina a memória: calibração ZQ, treino do barramento de comandos, treino WCK2CK e treino de leitura e escrita. Experimenta atrasos diferentes em cada pino até todos os bits chegarem limpos.',
+  'As transferências levam CRC: um bit corrompido é detetado e reenviado.',
+  'Na bancada: uma soldadura fraca num chip ou um VDDQ instável fazem o treino falhar. Sintoma típico: luz acesa, ventoinha a rodar e sem imagem. Mede primeiro os 1,35 V e os 1,8 V do VPP.']},
+ ssd:{t:'Saber mais: SSD e Velocity Architecture',s:['xvel','dsx'],p:[
+  'A Velocity Architecture junta quatro peças: o SSD NVMe, os blocos de descompressão por hardware, a camada DirectStorage e o Sampler Feedback Streaming.',
+  'O SSD dá 2,4 GB/s em bruto. Com compressão de 2:1, chegam ao jogo 4,8 GB/s efetivos.',
+  'A descompressão por hardware suporta LZ e BCPack (feito para texturas). Com o DirectStorage, cada leitura pode ir do SSD direto para esse bloco, sem gastar CPU.',
+  'O Sampler Feedback Streaming só carrega as partes das texturas que são precisas, o que conta muito com a memória da Series S.',
+  'Caminho dos dados: SSD (comprimido) → MSP (desencripta) → descompressão → GDDR6 → GPU.',
+  'Na bancada: um SSD com problemas costuma dar cargas muito lentas ou Quick Resume a falhar antes dos códigos E.']}
+};
+MORE.vcpu=MORE.vgfx; MORE.mem5=MORE.gddr6;
+function moreHTML(id){const m=MORE[id];if(!m)return '';return `<details class="dsd"><summary>${esc(m.t)}</summary>${m.p.map(x=>`<p class="mp">${esc(x)}</p>`).join('')}<p class="srcs">Fonte: ${m.s.map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(' · ')}</p></details>`}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chip=k=>V[k]?`<span class="chip" style="background:${V[k][1]}${['v5','v33','v25','v18'].includes(k)?';color:#141414':''}">${V[k][0]}</span>`:'';
@@ -751,7 +788,7 @@ function pick(id,scroll){
  $('det').innerHTML=`<h3>${esc(c.n)}</h3><p class="ref">${esc(c.ref)} · ${c.f==='F'?'Frente':'Verso'}</p><p class="fn">${esc(c.fn)}</p>
  <dl><dt>Entrada</dt><dd>${esc(c.vin)}</dd><dt>Saída</dt><dd>${esc(c.vout)}</dd>${vs?`<dt>Trilhos</dt><dd>${vs}</dd>`:''}</dl>
  <div class="meta"><span class="conf">Identificação: ${CF[c.conf]}</span>${c.vc?`<span class="conf">Tensões: ${CF[c.vc]}</span>`:''}<span class="conf">${esc(c.cat)}</span></div>
- ${pinsHTML(c.id)}${dsHTML(c.id)}<p class="srcs">Fonte: ${[...c.src,...(P[c.id]?P[c.id].s:[])].filter((k,i,a)=>a.indexOf(k)===i).map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(' · ')}</p>`;
+ ${moreHTML(c.id)}${pinsHTML(c.id)}${dsHTML(c.id)}<p class="srcs">Fonte: ${[...c.src,...(P[c.id]?P[c.id].s:[])].filter((k,i,a)=>a.indexOf(k)===i).map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(' · ')}</p>`;
  if(full) fbarUpd();
  if(scroll){go('mapa');$('mapa').scrollIntoView({behavior:'smooth'});setTimeout(()=>focusPart(id),80)}
 }
