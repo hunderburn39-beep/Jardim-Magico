@@ -16,7 +16,7 @@ As contas vivem no Neon, no projeto `portugal-royale` (função `contas`, códig
 
 ## Batalhar e classificação
 
-O botão **Batalhar** procura primeiro outra pessoa ligada, de qualquer grupo. Se ninguém aceitar em poucos segundos, a batalha é contra o computador, e quem chegar entretanto pode ser convidado a meio.
+O botão **Batalhar** procura primeiro outra pessoa ligada, de qualquer grupo. Se ninguém aceitar em 30 segundos, a batalha é contra o computador, e quem chegar entretanto pode ser convidado a meio.
 Todas estas batalhas, os duelos com amigos e os torneios mexem nos pontos da classificação, que é uma só para todos. Ganhar a quem tem mais pontos vale mais. A campanha e o modo de dois no mesmo aparelho não contam.
 
 ## O que está aqui

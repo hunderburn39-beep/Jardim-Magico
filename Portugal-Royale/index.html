@@ -2581,13 +2581,16 @@ function desertor() { // fechou o jogo a meio de um duelo: conta como derrota, a
 const livre = () => semConta() || document.hidden || NET.ch || NET.ac || NET.inc || Date.now() < PR.mudo || TV && TV.e !== 'fim' ? null : scr === 'home' ? 2 : scr === 'bat' && G?.md === 'cpu' && G.cp == null && !G.over && !pau ? 3 : null;
 function procura(alvo = '') {
   unlock(); convite(); if (NET.no || !NET.room || semConta()) { PR.conta = semConta(); return start(); } PR.on = 1; PR.t0 = Date.now(); PR.ok = NET.ok ? PR.t0 : 0; PR.quem = ''; PR.alvo = alvo; PR.volta = scr === 'bat' && G && !G.over ? G : null; if (PR.volta) pau = 1; NET.open = 0; NET.ch = NET.ac = NET.inc = null; PR.b = 1; tell({ b: 1, ch: null, ac: null, vs: null });
-  box(`<h2 class="m" id="prh"></h2><div class="radar" aria-hidden="true"><i></i><i></i><i></i><img src="${ICO.taca || ''}" alt=""><span id="prv"></span></div><p id="prt" aria-live="polite"></p><button class="big" data-a="pc">${PR.volta ? 'Voltar à batalha' : 'Contra o computador'}</button><button class="alt" data-a="para" ${PR.volta ? 'hidden' : ''}>Cancelar</button>`); procuraTxt(); peers();
+  box(`<h2 class="m" id="prh"></h2><div class="radar" aria-hidden="true"><i></i><i></i><i></i><img src="${ICO.taca || ''}" alt=""><span id="prv"></span></div><p id="prt" aria-live="polite"></p><p id="prc" class="peq"></p><button class="big" data-a="pc">${PR.volta ? 'Voltar à batalha' : 'Contra o computador'}</button><button class="alt" data-a="para" ${PR.volta ? 'hidden' : ''}>Cancelar</button>`); procuraTxt(); peers();
 }
+// Tempo à procura: 30 s depois de ligar. O servidor pode estar a acordar, por isso espera até 60 s pela ligação; sem internet desiste logo
+const PROCURA = 30, faltam = () => { const t = Date.now(); return Math.ceil(PR.ok ? PROCURA - (t - PR.ok) / 1000 : (navigator.onLine === false ? 5 : 60) - (t - PR.t0) / 1000); };
 const aVista = () => NET.room ? NET.room.peers().filter(p => !p.sameTab && !p.isMe && p.kind === 'viewer' && p.presence.b > 0) : [];
 function procuraTxt() {
   const h = $('prh'), t = $('prt'); if (!h || !t) return; const n = aVista().length, o = NET.ac ? peer(NET.ac.from) : NET.ch ? peer(NET.ch.to) : null, set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
   const pv = $('prv'), q = o?.presence.pt, hv2 = o && (NET.ac || Date.now() - PR.t0 > 800) ? avH(AVS[q?.[7]], CN[q?.[8]]) : ''; if (pv.innerHTML !== hv2) pv.innerHTML = hv2;
-  set(h, NET.ac ? 'Encontrámos alguém!' : 'À procura de adversário'); set(t, NET.ac || o && Date.now() - PR.t0 > 800 ? `Vais jogar contra ${nomeDe(o)}.` : !NET.ok ? 'A ligar ao servidor…' : n ? (n > 1 ? `Há ${n} pessoas livres. Já foram chamadas.` : 'Há uma pessoa livre. Já foi chamada.') : 'Ainda não há mais ninguém livre.');
+  set(h, NET.ac ? 'Encontrámos alguém!' : 'À procura de adversário'); set(t, NET.ac || o && Date.now() - PR.t0 > 800 ? `Vais jogar contra ${nomeDe(o)}.` : !NET.ok ? (Date.now() - PR.t0 > 5000 ? 'O servidor está a acordar. Pode demorar um minuto.' : 'A ligar ao servidor…') : n ? (n > 1 ? `Há ${n} pessoas livres. Já foram chamadas.` : 'Há uma pessoa livre. Já foi chamada.') : 'Ainda não há mais ninguém livre.');
+  const c = $('prc'); if (c) set(c, NET.ac || !PR.ok ? '' : PR.volta ? `A procurar mais ${Math.max(0, faltam())} s` : `Contra o computador daqui a ${Math.max(0, faltam())} s`);
 }
 function paraProcura() { const v = PR.volta; PR.on = 0; PR.volta = null; NET.ch = NET.ac = null; PR.b = null; tell({ b: null, ch: null, ac: null, vs: null }); unbox(); if (v && G === v) pau = 0; }
 function semGente() { const v = PR.volta; paraProcura(); if (v) { say('De volta!'); return; } if (scr !== 'bat') { PR.sem = 1; start(); } }
@@ -2607,7 +2610,7 @@ function convite(p) {
 $('conv').onclick = e => { const c2 = e.target.closest('[data-c]')?.dataset.c; if (!c2) return; snd('ui'); const a = PR.conv; convite(); if (c2 === 'sim') { if (vista) ver(''); unbox(); procura(a); } else PR.mudo = Date.now() + 6e5; };
 setInterval(() => {
   if (!NET.room) return; const t = Date.now();
-  if (PR.on) { if (NET.ok && !PR.ok) PR.ok = t; peers(); if (!PR.on) return; procuraTxt(); const n = aVista().length, lim = !PR.ok ? t - PR.t0 > 6000 : t - PR.ok > (n ? 14000 : 4000); if (lim && !NET.ac && !(NET.ch && t - NET.ch.t < 3000)) semGente(); return; }
+  if (PR.on) { if (NET.ok && !PR.ok) PR.ok = t; peers(); if (!PR.on) return; procuraTxt(); const n = aVista().length, lim = faltam() <= 0; if (lim && !NET.ac && !(NET.ch && t - NET.ch.t < 3000)) semGente(); return; }
   const b = livre(); if (b !== PR.b) { PR.b = b; tell({ b }); } if (scr === 'home' && !vista) ligaTxt();
   const q = NET.room.peers().filter(p => !p.sameTab && !p.isMe && p.kind === 'viewer' && p.presence.b === 1); for (const i of PR.desde.keys()) if (!q.some(p => p.peer === i)) PR.desde.delete(i); for (const p of q) if (!PR.desde.has(p.peer)) PR.desde.set(p.peer, t);
   if (PR.conv) { if (!b || !q.some(p => p.peer === PR.conv)) convite(); return; } if (!b || b === 2 && !$('veu').hidden || t - PR.ult < 30000 || b === 3 && G.t < 2) return; const p = q.find(p => t - PR.desde.get(p.peer) > 1600); if (p) convite(p);
