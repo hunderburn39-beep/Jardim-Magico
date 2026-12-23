@@ -497,6 +497,7 @@ const S={
  twc:['The Windows Club: erros 80159018, 0x87DF2EE7 e 876C0100','https://www.thewindowsclub.com/fix-80159018-0x87df2ee7-or-876c0100-xbox'],
  wr:['Windows Report: erro 0x8027025A','https://windowsreport.com/xbox-one-error-0x8027025a/'],
  xor:['Xbox One Research: HDT, a ferramenta de depuração da AMD','https://xboxoneresearch.github.io/wiki/hardware/hdt_amd_hardware_debug_tool'],
+ jtag:['Wikipedia: JTAG (IEEE 1149.1)','https://en.wikipedia.org/wiki/JTAG'],
  ifxp:['iFixit: porta HDMI da Series S (soldada à placa)','https://www.ifixit.com/products/microsoft-xbox-series-s-model-1883-14-digit-serial-number-hdmi-port-genuine']
 };
 const C=[
@@ -519,7 +520,7 @@ const C=[
  {id:'fan',f:'F',cat:'Ligações',n:'Ficha da ventoinha (J24)',ref:'Ficha branca, marcação J24 FAN',fn:'Alimenta e controla a ventoinha de cerca de 140 mm que fica por cima do dissipador.',vin:'12 V',vout:'12 V com controlo de velocidade (PWM, provável)',rails:['v12'],conf:'c',vc:'e',src:['ifx'],r:[[247,231,13,49]]},
  {id:'front',f:'F',cat:'Ligações',n:'Ligação do painel frontal',ref:'Marcação FRONT PANEL',fn:'Liga a placa do botão de ligar e da luz. Na Series X, ligar um pino destes à massa liga a consola; aqui deve funcionar da mesma forma.',vin:'—',vout:'Sinal do botão para o SMC do southbridge',rails:[],conf:'c',vc:'e',src:['ifx','rsx'],r:[[101,287,61,32]]},
  {id:'usbf',f:'F',cat:'Ligações',n:'USB frontal',ref:'Marcação FRONT USB',fn:'A porta USB da frente da consola.',vin:'5 V',vout:'5 V (norma USB)',rails:['v5'],conf:'c',vc:'n',src:['ifx'],r:[[2,286,40,50]]},
- {id:'hdt',f:'F',cat:'Depuração',n:'Pontos de depuração HDT',ref:'Marcações DEBUG HDT e HDT',fn:'Contactos JTAG da AMD (HDT, Hardware Debug Tool), usados na fábrica para parar e testar o SoC com o adaptador Wombat da AMD. Não há pinagem nem níveis de tensão publicados. Na Xbox One o HDT pode ficar limitado pelo certificado da consola ou ser desligado no arranque; na Series S está muito provavelmente fechado. Não serve para diagnosticar: não ligues nada a estes pontos, porque podes reiniciar ou estragar o SoC.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx','xor'],r:[[243,92,26,22],[241,173,22,34]]},
+ {id:'hdt',f:'F',cat:'Depuração',n:'Pontos de depuração HDT',ref:'Marcações DEBUG HDT e HDT',fn:'Contactos JTAG da AMD (HDT, Hardware Debug Tool), usados na fábrica para parar e testar o SoC com o adaptador Wombat da AMD. Como funciona: dentro do SoC há uma máquina de estados (TAP). O TCK dá o ritmo, o TMS muda de estado, e os bits entram por TDI e saem por TDO. Assim a fábrica faz boundary scan, que lê e força os pinos do chip para testar soldaduras, e run-control, que para o CPU e lê registos e memória. Não há pinagem nem níveis de tensão publicados. Na Xbox One o HDT pode ficar limitado pelo certificado da consola ou ser desligado no arranque; na Series S está muito provavelmente fechado. Não serve para diagnosticar: não ligues nada a estes pontos, porque podes reiniciar ou estragar o SoC.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx','xor'],r:[[243,92,26,22],[241,173,22,34]]},
  {id:'leds',f:'F',cat:'Depuração',n:'Sinais WARM, COLD e PWR',ref:'Marcações WARM, COLD e PWR (pastilhas vazias)',fn:'Provavelmente os sinais de controlo da depuração HDT: reinício a quente (WARM), reinício a frio (COLD) e ligar (PWR). Na Xbox One, estes sinais servem para pôr o JTAG a funcionar e as pastilhas vêm vazias nas placas à venda. Não os ligues à massa.',vin:'—',vout:'—',rails:[],conf:'e',vc:'',src:['ifx','xor'],r:[[62,74,46,16]]},
  {id:'shield',f:'F',cat:'Mecânica',n:'Chapa metálica e massa térmica',ref:'Chapa à volta do SoC, com massa térmica azul',fn:'Cobre os 4 chips de memória e passa o calor deles para o dissipador através da massa térmica.',vin:'—',vout:'—',rails:[],conf:'c',vc:'',src:['ifx','th'],r:[[311,95,209,218]]},
  {id:'copper',f:'F',cat:'Mecânica',n:'Barra de cobre',ref:'Faixa de cobre por baixo da chapa',fn:'Provável contacto de massa ou blindagem com o dissipador.',vin:'—',vout:'—',rails:[],conf:'e',vc:'',src:['ifx'],r:[[362,300,140,20]]},
@@ -661,6 +662,7 @@ const P={
  usbf:{s:['usbp'],r:[['1','VBUS','5 V'],['2, 3','D− / D+','Sinal'],['4','GND','0 V'],['5–9','Pares SuperSpeed e GND_DRAIN','Sinal / 0 V']]},
  ssd:{s:['m2p'],r:[['2, 4, 12, 14, 16, 18','3,3 V','3,3 V'],['70, 72, 74','3,3 V','3,3 V'],['3, 9, 15, 21…','GND','0 V'],['Restantes','PCIe ×4, relógio e controlo','Sinal']]},
  eth:{s:['ethp'],r:[['1, 2','Par BI_DA','Sinal'],['3, 6','Par BI_DB','Sinal'],['4, 5','Par BI_DC','Sinal'],['7, 8','Par BI_DD','Sinal']]},
+ hdt:{s:['jtag','xor'],e:1,cap:' (sinais JTAG normais; a ordem na placa não foi publicada)',r:[['—','TCK: relógio, dá o ritmo','Sinal'],['—','TMS: muda o estado da máquina TAP','Sinal'],['—','TDI: dados a entrar no chip','Sinal'],['—','TDO: dados a sair do chip','Sinal'],['—','TRST: reinício da porta (opcional)','Sinal'],['—','DBREQ: pedido de depuração (na Xbox One)','Sinal'],['—','Massa','0 V']]},
  fan:{s:['rsx'],e:1,r:[['—','Massa','0 V'],['—','Alimentação','12 V'],['—','Tacómetro (velocidade)','Sinal'],['—','PWM (controlo)','Sinal']]}
 };
 const SIM=[
@@ -806,7 +808,7 @@ function list(){
  $('list').innerHTML=cats.map(k=>[k,rows.filter(c=>c.cat===k)]).filter(g=>g[1].length).map(([k,rs])=>`<details class="grp" data-k="${esc(k)}"${q||openG.has(k)?' open':''}><summary><span>${esc(k)}</span><span class="n">${rs.length}</span></summary><div class="gl">${rs.map(c=>`<button class="item" data-id="${c.id}"><b>${esc(c.n)}</b><span>${c.f==='F'?'Frente':'Verso'}</span><div class="vs">${c.rails.map(chip).join('')}</div></button>`).join('')}</div></details>`).join('')||'<p class="count">Nada encontrado.</p>';
 }
 
-function pinsHTML(id){const p=P[id];if(!p)return '';return `<details class="pinsd"><summary>Ver pinos${p.e?' (provável, como na Series X)':''}</summary><table class="pins"><thead><tr><th>Pino</th><th>Sinal</th><th>Tensão</th></tr></thead><tbody>${p.r.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></details>`}
+function pinsHTML(id){const p=P[id];if(!p)return '';return `<details class="pinsd"><summary>Ver pinos${p.e?(p.cap||' (provável, como na Series X)'):''}</summary><table class="pins"><thead><tr><th>Pino</th><th>Sinal</th><th>Tensão</th></tr></thead><tbody>${p.r.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></details>`}
 let sim=false,si=0,timer=null;
 function simShow(){
  const lit=new Set(SIM.slice(0,si+1).flatMap(s=>s[2]));
