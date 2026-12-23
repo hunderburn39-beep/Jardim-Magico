@@ -6,7 +6,9 @@ App UWP que abre um jogo HTML5 dentro do WebView2, em ecrã inteiro, com o coman
 
 | Caminho | O que é |
 | --- | --- |
-| `JardimArcade/Web/` | O jogo. Tudo o que estiver aqui entra na app e abre em `https://jogo.local/index.html`. |
+| `JardimArcade/Web/index.html` | Menu do Jardim Arcade, com a lista de jogos. Abre em `https://jogo.local/index.html`. |
+| `JardimArcade/Web/galo/` | Galo à Solta, jogo de plataformas 2D (5 níveis). |
+| `JardimArcade/Web/meteoros/` | Chuva de Meteoros, teste do comando. |
 | `JardimArcade/MainPage.xaml.cs` | Abre o WebView2 e liga a pasta `Web` ao endereço `jogo.local`. |
 | `JardimArcade/App.xaml.cs` | Desliga o modo rato da Xbox e usa o ecrã inteiro. |
 | `JardimArcade/Package.appxmanifest` | Nome, ícones e identidade da app. |
@@ -21,9 +23,10 @@ Também dá para correr à mão em **Actions → Xbox UWP (Jardim Arcade) → Ru
 O pacote fica em **Releases → xbox-latest**:
 https://github.com/hunderburn39-beep/Jardim-Magico/releases/tag/xbox-latest
 
-## Trocar o jogo
+## Juntar outro jogo
 
-Substitui o conteúdo de `JardimArcade/Web/` pelo teu jogo HTML5. O ficheiro de entrada tem de ser `index.html`.
+Cria uma pasta em `JardimArcade/Web/` com o jogo HTML5 (entrada `index.html`) e acrescenta-o à lista `GAMES` em `JardimArcade/Web/index.html`.
+Para voltar ao menu, o jogo pode abrir `../index.html`.
 Para o comando, usa a Gamepad API (`navigator.getGamepads()`): o botão B não fecha a app, fica para o jogo.
 
 ## Notas

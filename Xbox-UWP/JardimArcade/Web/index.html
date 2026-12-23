@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jardim Arcade: teste do comando</title>
+<title>Jardim Arcade</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#eef3f7}
+  html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden}
   canvas{position:absolute;inset:0;margin:auto;display:block}
 </style>
 </head>
@@ -13,100 +13,41 @@
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 "use strict";
-// ---------- Ecrã: 1920x1080, ajustado à janela com barras se for preciso
+// Menu do Jardim Arcade: escolhe o jogo com o comando (ou setas/Enter, ou toque)
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);cv.style.width=1920*s+'px';cv.style.height=1080*s+'px'}
 addEventListener('resize',fit);fit();
-const SAFE=96; // margem para TVs que cortam as bordas
-
-// ---------- Entrada: Gamepad API, com teclas como alternativa
-const NAMES=['A','B','X','Y','LB','RB','LT','RT','View','Menu','LS','RS','Cima','Baixo','Esq.','Dir.','Xbox'];
-const keys=new Set();let lastSource='—';
-const KEYMAP={ArrowLeft:14,ArrowRight:15,ArrowUp:12,ArrowDown:13,Enter:0,' ':0,Escape:1,GamepadA:0,GamepadB:1,GamepadX:2,GamepadY:3,
-  GamepadLeftShoulder:4,GamepadRightShoulder:5,GamepadView:8,GamepadMenu:9,GamepadDPadUp:12,GamepadDPadDown:13,GamepadDPadLeft:14,GamepadDPadRight:15,
-  GamepadLeftThumbstickLeft:14,GamepadLeftThumbstickRight:15,GamepadLeftThumbstickUp:12,GamepadLeftThumbstickDown:13};
-addEventListener('keydown',e=>{if(e.key in KEYMAP){keys.add(KEYMAP[e.key]);lastSource='Teclas ('+(e.key===' '?'Espaço':e.key)+')';e.preventDefault()}});
-addEventListener('keyup',e=>{if(e.key in KEYMAP){keys.delete(KEYMAP[e.key]);e.preventDefault()}});
-let pad=null,prev=new Array(17).fill(false),now=new Array(17).fill(false),axes=[0,0,0,0];
-function readInput(){
-  pad=null;const ps=navigator.getGamepads?navigator.getGamepads():[];
-  for(const p of ps){if(p&&p.connected){pad=p;break}}
-  prev=now.slice();
-  for(let i=0;i<17;i++){const b=pad&&pad.buttons[i];now[i]=!!(b&&(b.pressed||b.value>0.5))||keys.has(i)}
-  axes=pad?[0,1,2,3].map(i=>pad.axes[i]||0):[0,0,0,0];
-  if(pad&&(now.some(Boolean)||axes.some(a=>Math.abs(a)>0.3)))lastSource='Gamepad API ('+pad.id.slice(0,40)+')';
-}
-const hit=i=>now[i]&&!prev[i];
-function rumble(ms,strong){try{pad&&pad.vibrationActuator&&pad.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:strong})}catch(e){}}
-
-// ---------- Jogo
-let state='titulo',score=0,best=0,lives=3,t=0,ship,shots,rocks,parts,cool=0,spawn=0,showPanel=true;
-const stars=Array.from({length:140},()=>({x:Math.random()*1920,y:Math.random()*1080,s:Math.random()*2+0.5}));
-function reset(){ship={x:960,y:1080-SAFE-70,inv:0};shots=[];rocks=[];parts=[];score=0;lives=3;spawn=0}
-reset();
-function boom(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*9+2;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:40,c})}}
-
-function update(){
-  t++;readInput();
-  if(hit(8)||hit(3))showPanel=!showPanel;
-  for(const s of stars){s.y+=s.s*(state==='jogo'?3:1);if(s.y>1080){s.y=0;s.x=Math.random()*1920}}
-  if(state==='titulo'||state==='fim'){if(hit(0)||hit(9)){reset();state='jogo'}return}
-  if(state==='pausa'){if(hit(9))state='jogo';return}
-  if(hit(9)){state='pausa';return}
-  // nave
-  let dx=axes[0];if(Math.abs(dx)<0.2)dx=0;if(now[14])dx=-1;if(now[15])dx=1;
-  let dy=axes[1];if(Math.abs(dy)<0.2)dy=0;if(now[12])dy=-1;if(now[13])dy=1;
-  ship.x=Math.max(SAFE+40,Math.min(1920-SAFE-40,ship.x+dx*16));
-  ship.y=Math.max(540,Math.min(1080-SAFE-40,ship.y+dy*12));
-  if(ship.inv>0)ship.inv--;
-  cool--;if((now[0]||now[7])&&cool<=0){shots.push({x:ship.x,y:ship.y-40});cool=9}
-  for(const s of shots)s.y-=26;shots=shots.filter(s=>s.y>-20);
-  // meteoros
-  if(--spawn<=0){const r=Math.random()*40+30;rocks.push({x:SAFE+r+Math.random()*(1920-2*SAFE-2*r),y:-r,r,v:3+Math.random()*3+score/600,a:Math.random()*6,va:(Math.random()-.5)*0.06,hp:r>55?3:r>40?2:1});spawn=Math.max(14,46-score/80)}
-  for(const r of rocks){r.y+=r.v;r.a+=r.va}
-  for(const r of rocks)for(const s of shots){if(!s.dead&&Math.hypot(s.x-r.x,s.y-r.y)<r.r){s.dead=true;r.hp--;boom(s.x,s.y,'#ffd27a',6);if(r.hp<=0){r.dead=true;score+=Math.round(r.r);boom(r.x,r.y,'#ff8a3d',26);rumble(80,0.3)}}}
-  for(const r of rocks){if(!r.dead&&ship.inv===0&&Math.hypot(ship.x-r.x,ship.y-r.y)<r.r+28){r.dead=true;lives--;ship.inv=90;boom(ship.x,ship.y,'#6fd3ff',40);rumble(300,1);if(lives<=0){state='fim';best=Math.max(best,score)}}}
-  shots=shots.filter(s=>!s.dead);rocks=rocks.filter(r=>!r.dead&&r.y<1080+r.r);
-  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=0.95;p.vy*=0.95;p.l--}parts=parts.filter(p=>p.l>0);
-}
-
-// ---------- Desenho
-function txt(s,x,y,size,col,al){g.font=`700 ${size}px "Segoe UI",system-ui,sans-serif`;g.fillStyle=col||'#eef3f7';g.textAlign=al||'center';g.fillText(s,x,y)}
-function drawShip(x,y){g.save();g.translate(x,y);g.fillStyle='#6fd3ff';g.beginPath();g.moveTo(0,-38);g.lineTo(30,30);g.lineTo(0,16);g.lineTo(-30,30);g.closePath();g.fill();
-  g.fillStyle='#ff8a3d';g.beginPath();g.moveTo(-10,22);g.lineTo(0,40+Math.random()*16);g.lineTo(10,22);g.fill();g.restore()}
-function drawRock(r){g.save();g.translate(r.x,r.y);g.rotate(r.a);g.fillStyle=r.hp>2?'#8a6a55':r.hp>1?'#9c7b62':'#b08c70';g.beginPath();
-  for(let i=0;i<9;i++){const a=i/9*6.283,k=r.r*(0.78+0.22*Math.sin(i*2.7+r.r));g.lineTo(Math.cos(a)*k,Math.sin(a)*k)}g.closePath();g.fill();g.restore()}
-function drawPanel(){
-  const x=1920-SAFE-560,y=SAFE,w=560,h=430;
-  g.fillStyle='rgba(10,16,22,.82)';g.strokeStyle='#2c3a46';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,18);g.fill();g.stroke();
-  txt('Teste do comando',x+24,y+46,30,'#eef3f7','left');
-  txt(pad?'Comando ligado':'Sem comando: carrega num botão',x+24,y+82,20,pad?'#7be08a':'#ffb35c','left');
-  NAMES.forEach((n,i)=>{const cx=x+24+(i%6)*88,cy=y+112+Math.floor(i/6)*62;g.fillStyle=now[i]?'#ff8a3d':'#1d2833';g.beginPath();g.roundRect(cx,cy,80,48,10);g.fill();txt(n,cx+40,cy+32,20,now[i]?'#111':'#cfd8df')});
-  [['Stick esq.',axes[0],axes[1]],['Stick dir.',axes[2],axes[3]]].forEach(([n,ax,ay],k)=>{const cx=x+90+k*250,cy=y+340;
-    g.strokeStyle='#3a4a58';g.lineWidth=3;g.beginPath();g.arc(cx,cy,48,0,6.283);g.stroke();g.fillStyle='#6fd3ff';g.beginPath();g.arc(cx+ax*40,cy+ay*40,12,0,6.283);g.fill();
-    txt(n,cx+64,cy-12,18,'#cfd8df','left');txt(ax.toFixed(2)+'  '+ay.toFixed(2),cx+64,cy+16,18,'#8fa3b3','left')});
-  txt('Entrada: '+lastSource,x+24,y+h-18,16,'#8fa3b3','left');
-}
-function draw(){
-  g.fillStyle='#0b0f14';g.fillRect(0,0,1920,1080);
-  for(const s of stars){g.fillStyle=`rgba(220,235,255,${s.s/2.5})`;g.fillRect(s.x,s.y,s.s,s.s*(state==='jogo'?3:1))}
-  if(state!=='titulo'){
-    for(const s of shots){g.fillStyle='#ffe28a';g.fillRect(s.x-3,s.y-14,6,24)}
-    for(const r of rocks)drawRock(r);
-    for(const p of parts){g.globalAlpha=p.l/40;g.fillStyle=p.c;g.fillRect(p.x-3,p.y-3,6,6)}g.globalAlpha=1;
-    if(state!=='fim'&&(ship.inv===0||t%10<5))drawShip(ship.x,ship.y);
-    txt('Pontos '+score,SAFE,SAFE+40,40,'#eef3f7','left');
-    txt('♥'.repeat(Math.max(0,lives)),SAFE,SAFE+90,40,'#ff6b6b','left');
-  }
-  if(state==='titulo'){txt('JARDIM ARCADE',960,380,110,'#6fd3ff');txt('Chuva de Meteoros',960,460,50,'#eef3f7');
-    txt('Stick ou cruz para mover  ·  A ou RT para disparar  ·  Menu para pausa',960,600,32,'#cfd8df');
-    if(t%60<40)txt('Carrega em A para começar',960,720,44,'#ff8a3d');txt('View ou Y mostra e esconde o teste do comando',960,1080-SAFE,26,'#8fa3b3')}
-  if(state==='pausa'){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,1920,1080);txt('PAUSA',960,520,100,'#eef3f7');txt('Menu para continuar',960,600,36,'#cfd8df')}
-  if(state==='fim'){txt('FIM DE JOGO',960,460,100,'#ff6b6b');txt('Pontos '+score+'   ·   Recorde '+best,960,550,44,'#eef3f7');if(t%60<40)txt('A para jogar outra vez',960,660,40,'#ff8a3d')}
-  if(showPanel)drawPanel();
-}
-addEventListener('gamepadconnected',e=>{lastSource='Gamepad API ('+e.gamepad.id.slice(0,40)+')'});
-(function loop(){update();draw();requestAnimationFrame(loop)})();
+const GAMES=[
+  {name:'Galo à Solta',desc:'Plataformas · 5 níveis por Portugal',url:'galo/index.html',col:'#ffd34d'},
+  {name:'Chuva de Meteoros',desc:'Teste do comando · nave contra meteoros',url:'meteoros/index.html',col:'#6fd3ff'}
+];
+let sel=0;try{sel=+(localStorage.getItem('arcade-sel')||0)%GAMES.length}catch(e){}
+function px(rows,pal){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(pal[r[i]]){x.fillStyle=pal[r[i]];x.fillRect(i,j,1,1)}});return c}
+const GALO=px(["................","..........rr.r..",".........rrrrr..","...kk....kkkkk..","..kbbk..kkwwkky.","..kbgk..kkwkkyyy","...kgk..kkkkkr..","....kkkkkkkkrr..","...kkkkkkkkkk...","..kkkrrkkkkkk...","..kkrrrrkbkkk...","...kkrrkbybkk...","....kkkkkbkk....",".....kkkkkk.....","......y..y......",".....yy.yy......"],{k:'#1c1b26',r:'#e23b3b',y:'#f5b52e',w:'#ffffff',b:'#3d80e0',g:'#3fb35e'});
+const NATA=px(["...OOOOOO...","..OyyyyyyO..",".OyyYyyyyyO.","OyyYYyyyYyyO","OyyyyyyYYyyO","OyYyyyyyyyyO",".OyyyyyYyyO.",".oOyyyyyyOo.","..ooOOOOoo..","...oooooo..."],{o:'#a8611f',O:'#d8913a',y:'#ffd45e',Y:'#6b3510'});
+const keys=new Set(),tap=new Set();let prev={},touchPos=null,t=0,leaving=0;
+addEventListener('keydown',e=>{keys.add(e.key);tap.add(e.key);e.preventDefault()});addEventListener('keyup',e=>keys.delete(e.key));
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();touchPos=(e.clientX-r.left)/r.width*1920});
+function input(){const s={l:false,r:false,ok:false};for(const k of new Set([...keys,...tap])){if(['ArrowLeft','ArrowUp','a','w','GamepadDPadLeft','GamepadDPadUp','GamepadLeftThumbstickLeft','GamepadLeftThumbstickUp'].includes(k))s.l=true;if(['ArrowRight','ArrowDown','d','s','GamepadDPadRight','GamepadDPadDown','GamepadLeftThumbstickRight','GamepadLeftThumbstickDown'].includes(k))s.r=true;if(['Enter',' ','GamepadA'].includes(k))s.ok=true}
+  for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(!p||!p.connected)continue;const B=i=>p.buttons[i]&&p.buttons[i].pressed;if(B(14)||B(12)||p.axes[0]<-.5)s.l=true;if(B(15)||B(13)||p.axes[0]>.5)s.r=true;if(B(0))s.ok=true}
+  tap.clear();const e={l:s.l&&!prev.l,r:s.r&&!prev.r,ok:s.ok&&!prev.ok};prev=s;return e}
+function open(i){if(leaving)return;sel=i;try{localStorage.setItem('arcade-sel',i)}catch(e){}leaving=1}
+function txt(s,x,y,size,col,al){g.font=`800 ${size}px "Segoe UI",system-ui,sans-serif`;g.textAlign=al||'center';g.lineJoin='round';g.lineWidth=size/5;g.strokeStyle='#0b0f14';g.strokeText(s,x,y);g.fillStyle=col||'#eef3f7';g.fillText(s,x,y)}
+function card(i,x,y,w,h){const on=i===sel,G=GAMES[i];g.save();g.translate(x+w/2,y+h/2);const s=on?1.04+Math.sin(t*.08)*.01:1;g.scale(s,s);g.translate(-w/2,-h/2);
+  g.fillStyle=on?'#1c2733':'#141c25';g.strokeStyle=on?G.col:'#2c3a46';g.lineWidth=on?8:3;g.beginPath();g.roundRect(0,0,w,h,28);g.fill();g.stroke();
+  g.save();g.beginPath();g.roundRect(20,20,w-40,h-220,18);g.clip();
+  if(i===0){const gr=g.createLinearGradient(0,20,0,h-200);gr.addColorStop(0,'#7cc8f2');gr.addColorStop(1,'#ffe2c0');g.fillStyle=gr;g.fillRect(20,20,w-40,h-220);g.fillStyle='#857e76';g.fillRect(20,h-290,w-40,90);g.imageSmoothingEnabled=false;g.drawImage(GALO,w/2-90,h-452,180,180);for(let k=0;k<4;k++)g.drawImage(NATA,90+k*130,50+Math.sin(t*.06+k)*8,64,54)}
+  else{g.fillStyle='#0b0f14';g.fillRect(20,20,w-40,h-220);for(let k=0;k<60;k++){g.fillStyle='rgba(220,235,255,.7)';g.fillRect((k*97)%(w-40)+20,((k*53+t*2*(1+k%3))%(h-220))+20,3,6)}g.save();g.translate(w/2,h-330);g.fillStyle='#6fd3ff';g.beginPath();g.moveTo(0,-76);g.lineTo(60,60);g.lineTo(0,32);g.lineTo(-60,60);g.closePath();g.fill();g.fillStyle='#ff8a3d';g.beginPath();g.moveTo(-20,44);g.lineTo(0,90+Math.random()*20);g.lineTo(20,44);g.fill();g.restore();g.fillStyle='#9c7b62';g.beginPath();g.arc(140,140,44,0,7);g.fill();g.beginPath();g.arc(w-150,220,30,0,7);g.fill()}
+  g.restore();txt(G.name,w/2,h-120,58,on?G.col:'#eef3f7');txt(G.desc,w/2,h-60,30,'#8fa3b3');g.restore()}
+function loop(){t++;const e=input();if(e.l)sel=(sel+GAMES.length-1)%GAMES.length;if(e.r)sel=(sel+1)%GAMES.length;if(e.ok)open(sel);
+  if(touchPos!==null){const i=touchPos<960?0:1;if(i===sel)open(i);else sel=i;touchPos=null}
+  g.fillStyle='#0b0f14';g.fillRect(0,0,1920,1080);const gr=g.createRadialGradient(960,300,50,960,300,1100);gr.addColorStop(0,'#1a2a20');gr.addColorStop(1,'#0b0f14');g.fillStyle=gr;g.fillRect(0,0,1920,1080);
+  txt('JARDIM ARCADE',960,190,110,'#7be08a');txt('Escolhe um jogo',960,260,38,'#cfd8df');
+  card(0,250,330,660,620);card(1,1010,330,660,620);
+  txt('Cruz ou stick para escolher  ·  A para jogar  ·  botão Xbox para sair',960,1030,30,'#8fa3b3');
+  if(leaving){leaving++;g.fillStyle=`rgba(0,0,0,${Math.min(1,leaving/20)})`;g.fillRect(0,0,1920,1080);if(leaving===22){location.href=GAMES[sel].url;return}}
+  requestAnimationFrame(loop)}
+loop();
 </script>
 </body>
 </html>

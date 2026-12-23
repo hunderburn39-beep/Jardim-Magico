@@ -1,30 +1,37 @@
 JARDIM ARCADE PARA A XBOX (Modo Programador)
 
+JOGOS
+- Galo à Solta: plataformas 2D, 5 níveis (Ribeira do Porto, Douro, Alentejo, Lisboa e a Ponte).
+- Chuva de Meteoros: teste do comando, mostra todos os botões e sticks.
+
 O QUE VEM NESTE ZIP
 - JardimArcade_*.msix .......... a app
-- Microsoft.*.appx ............. dependencias (interface, motor .NET e bibliotecas)
+- Microsoft.*.appx ............. dependências (interface, motor .NET e bibliotecas)
 
-ANTES DE COMECAR (so da primeira vez)
+ANTES DE COMEÇAR (só da primeira vez)
 1. Liga a Xbox em Modo Programador (abre a Dev Home).
 2. Na Dev Home: Home > Remote Access > Remote Access Settings.
 3. Ativa "Enable Xbox Device Portal" e define um nome de utilizador e uma palavra-passe.
-4. Toma nota do endereco que aparece na Dev Home (por exemplo https://192.168.1.50:11443).
+4. Toma nota do endereço que aparece na Dev Home (por exemplo https://192.168.1.50:11443).
 
 INSTALAR (no iPad, iPhone ou computador, na mesma rede da Xbox)
 1. Descomprime este zip na app Ficheiros.
-2. Abre no Safari o endereco do Device Portal. Aparece um aviso de certificado: escolhe
+2. Abre no Safari o endereço do Device Portal. Aparece um aviso de certificado: escolhe
    "Mostrar detalhes" e "visitar este site". Entra com o utilizador que criaste.
 3. No separador Home, carrega em "Add" (Adicionar).
 4. Escolhe o ficheiro JardimArcade_*.msix e carrega em "Next".
-5. Quando pedir as dependencias, junta os ficheiros Microsoft.*.appx todos.
+5. Quando pedir as dependências, junta os ficheiros Microsoft.*.appx todos.
 6. Carrega em "Start". Quando acabar, a app aparece na Dev Home, em "My games & apps".
 
-JOGAR
-- Stick esquerdo ou cruz: mover
-- A ou RT: disparar
-- Menu: pausa
-- View ou Y: mostra ou esconde o teste do comando
-- Botao Xbox: sair para a Dev Home
+GALO À SOLTA
+- Stick esquerdo ou cruz: andar
+- A: saltar (segura para saltar mais alto)
+- X, RB ou gatilhos: correr e saltar mais longe
+- Menu: pausa (recomeçar, música, sair para o mapa)
+- Salta em cima dos caranguejos, gaivotas e pombos. Os ouriços picam: derruba-os
+  batendo no bloco por baixo deles.
+- Cada nível tem 3 azulejos de ouro escondidos.
+- O progresso fica guardado na Xbox.
 
 ATUALIZAR
 Instala o msix novo da mesma forma. Se der erro, desinstala primeiro a app antiga no Device Portal.

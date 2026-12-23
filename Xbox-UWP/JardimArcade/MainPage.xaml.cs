@@ -20,6 +20,8 @@ namespace JardimArcade
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
+            // Deixa o jogo tocar música logo ao abrir, sem esperar por um toque no ecrã.
+            Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required");
             await Web.EnsureCoreWebView2Async();
 
             // O jogo vem dentro do pacote, na pasta Web, servido como https://jogo.local/
