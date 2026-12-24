@@ -6,13 +6,15 @@
 <title>Jardim Arcade: teste do comando</title>
 <style>
   html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#eef3f7}
-  canvas{position:absolute;inset:0;margin:auto;display:block}
+  canvas{position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;display:block}
 </style>
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 "use strict";
+try{if('gamepadInputEmulation' in navigator)navigator.gamepadInputEmulation='gamepad'}catch(e){}
+function rrp(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 // ---------- Ecrã: 1920x1080, ajustado à janela com barras se for preciso
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);cv.style.width=1920*s+'px';cv.style.height=1080*s+'px'}
@@ -50,7 +52,7 @@ function update(){
   t++;readInput();
   if(hit(8)||hit(3))showPanel=!showPanel;
   for(const s of stars){s.y+=s.s*(state==='jogo'?3:1);if(s.y>1080){s.y=0;s.x=Math.random()*1920}}
-  if(state==='titulo'||state==='fim'){if(hit(0)||hit(9)){reset();state='jogo'}else if(hit(1)&&location.hostname==='jogo.local')location.href='../index.html';return}
+  if(state==='titulo'||state==='fim'){if(hit(0)||hit(9)){reset();state='jogo'}else if(hit(1)&&(location.hostname==='jogo.local'||location.protocol==='ms-appx-web:'))location.href='../index.html';return}
   if(state==='pausa'){if(hit(9))state='jogo';return}
   if(hit(9)){state='pausa';return}
   // nave
@@ -78,10 +80,10 @@ function drawRock(r){g.save();g.translate(r.x,r.y);g.rotate(r.a);g.fillStyle=r.h
   for(let i=0;i<9;i++){const a=i/9*6.283,k=r.r*(0.78+0.22*Math.sin(i*2.7+r.r));g.lineTo(Math.cos(a)*k,Math.sin(a)*k)}g.closePath();g.fill();g.restore()}
 function drawPanel(){
   const x=1920-SAFE-560,y=SAFE,w=560,h=430;
-  g.fillStyle='rgba(10,16,22,.82)';g.strokeStyle='#2c3a46';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,18);g.fill();g.stroke();
+  g.fillStyle='rgba(10,16,22,.82)';g.strokeStyle='#2c3a46';g.lineWidth=2;rrp(g,x,y,w,h,18);g.fill();g.stroke();
   txt('Teste do comando',x+24,y+46,30,'#eef3f7','left');
   txt(pad?'Comando ligado':'Sem comando: carrega num botão',x+24,y+82,20,pad?'#7be08a':'#ffb35c','left');
-  NAMES.forEach((n,i)=>{const cx=x+24+(i%6)*88,cy=y+112+Math.floor(i/6)*62;g.fillStyle=now[i]?'#ff8a3d':'#1d2833';g.beginPath();g.roundRect(cx,cy,80,48,10);g.fill();txt(n,cx+40,cy+32,20,now[i]?'#111':'#cfd8df')});
+  NAMES.forEach((n,i)=>{const cx=x+24+(i%6)*88,cy=y+112+Math.floor(i/6)*62;g.fillStyle=now[i]?'#ff8a3d':'#1d2833';rrp(g,cx,cy,80,48,10);g.fill();txt(n,cx+40,cy+32,20,now[i]?'#111':'#cfd8df')});
   [['Stick esq.',axes[0],axes[1]],['Stick dir.',axes[2],axes[3]]].forEach(([n,ax,ay],k)=>{const cx=x+90+k*250,cy=y+340;
     g.strokeStyle='#3a4a58';g.lineWidth=3;g.beginPath();g.arc(cx,cy,48,0,6.283);g.stroke();g.fillStyle='#6fd3ff';g.beginPath();g.arc(cx+ax*40,cy+ay*40,12,0,6.283);g.fill();
     txt(n,cx+64,cy-12,18,'#cfd8df','left');txt(ax.toFixed(2)+'  '+ay.toFixed(2),cx+64,cy+16,18,'#8fa3b3','left')});

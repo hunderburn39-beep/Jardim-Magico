@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 using Windows.ApplicationModel;
 using Windows.UI.Core;
@@ -10,31 +11,107 @@ namespace JardimArcade
 {
     public sealed partial class MainPage : Page
     {
+        private Microsoft.UI.Xaml.Controls.WebView2 web2;
+        private WebView legacy;
+        private string version = "";
+
         public MainPage()
         {
             InitializeComponent();
             Loaded += OnLoaded;
             // O botão B não fecha a app: fica para o jogo.
             SystemNavigationManager.GetForCurrentView().BackRequested += (s, e) => { e.Handled = true; };
+            try
+            {
+                var v = Package.Current.Id.Version;
+                version = v.Major + "." + v.Minor + "." + v.Build;
+            }
+            catch { }
+            Status.Text = "Jardim Arcade " + version + "\nA carregar...";
+            App.ShowError = msg => { var _ = Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => ShowMessage(msg, false)); };
+            if (App.PendingError != null) ShowMessage(App.PendingError, false);
+        }
+
+        private void ShowMessage(string msg, bool autoHide)
+        {
+            Status.Text = "Jardim Arcade " + version + "\n" + msg;
+            Status.Visibility = Visibility.Visible;
+            if (autoHide)
+            {
+                var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+                t.Tick += (s, e) => { t.Stop(); Status.Visibility = Visibility.Collapsed; };
+                t.Start();
+            }
         }
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
-            // Deixa o jogo tocar música logo ao abrir, sem esperar por um toque no ecrã.
+            try
+            {
+                await StartWebView2();
+            }
+            catch (Exception ex)
+            {
+                StartLegacy("O motor novo (WebView2) falhou: " + ex.Message);
+            }
+        }
+
+        // Motor novo, baseado no Chromium.
+        private async Task StartWebView2()
+        {
             Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required");
-            await Web.EnsureCoreWebView2Async();
+            web2 = new Microsoft.UI.Xaml.Controls.WebView2();
+            Root.Children.Insert(0, web2);
+
+            var init = web2.EnsureCoreWebView2Async().AsTask();
+            if (await Task.WhenAny(init, Task.Delay(15000)) != init)
+                throw new TimeoutException("não respondeu em 15 segundos");
+            await init;
 
             // O jogo vem dentro do pacote, na pasta Web, servido como https://jogo.local/
             string folder = Path.Combine(Package.Current.InstalledLocation.Path, "Web");
-            Web.CoreWebView2.SetVirtualHostNameToFolderMapping(
-                "jogo.local", folder, CoreWebView2HostResourceAccessKind.Allow);
+            web2.CoreWebView2.SetVirtualHostNameToFolderMapping("jogo.local", folder, CoreWebView2HostResourceAccessKind.Allow);
+            web2.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+            web2.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            web2.CoreWebView2.Settings.IsZoomControlEnabled = false;
+            web2.CoreWebView2.ProcessFailed += (s, a) =>
+            {
+                var _ = Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => StartLegacy("O motor novo parou (" + a.ProcessFailedKind + ")."));
+            };
+            web2.NavigationCompleted += (s, a) =>
+            {
+                if (a.IsSuccess) Status.Visibility = Visibility.Collapsed;
+                else ShowMessage("A página não abriu: " + a.WebErrorStatus, false);
+            };
+            web2.Source = new Uri("https://jogo.local/index.html");
+            web2.Focus(FocusState.Programmatic);
+        }
 
-            Web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-            Web.CoreWebView2.Settings.IsStatusBarEnabled = false;
-            Web.CoreWebView2.Settings.IsZoomControlEnabled = false;
-
-            Web.Source = new Uri("https://jogo.local/index.html");
-            Web.Focus(FocusState.Programmatic);
+        // Motor antigo da Xbox (EdgeHTML), usado só se o novo falhar.
+        private void StartLegacy(string why)
+        {
+            if (legacy != null) return;
+            try
+            {
+                if (web2 != null) { Root.Children.Remove(web2); web2 = null; }
+            }
+            catch { }
+            ShowMessage(why + "\nA usar o motor antigo da Xbox.", true);
+            try
+            {
+                legacy = new WebView(WebViewExecutionMode.SeparateThread);
+                Root.Children.Insert(0, legacy);
+                legacy.NavigationCompleted += (s, a) =>
+                {
+                    if (!a.IsSuccess) ShowMessage("A página não abriu no motor antigo: " + a.WebErrorStatus, false);
+                };
+                legacy.Navigate(new Uri("ms-appx-web:///Web/index.html"));
+                legacy.Focus(FocusState.Programmatic);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage(why + "\nO motor antigo também falhou: " + ex.Message, false);
+            }
         }
     }
 }

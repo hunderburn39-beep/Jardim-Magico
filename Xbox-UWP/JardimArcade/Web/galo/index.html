@@ -6,20 +6,21 @@
 <title>Galo à Solta</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas{position:absolute;inset:0;margin:auto;display:block;image-rendering:pixelated}
+canvas{position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;display:block;image-rendering:pixelated}
 </style>
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 "use strict";
+try{if('gamepadInputEmulation' in navigator)navigator.gamepadInputEmulation='gamepad'}catch(e){}
 // ============ Ecrã: mundo a 480x270, ampliado 4x para 1920x1080
 const SW=1920,SH=1080,W=480,H=270,T=16;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const buf=document.createElement('canvas');buf.width=W;buf.height=H;const g=buf.getContext('2d');
 function fit(){const s=Math.min(innerWidth/SW,innerHeight/SH);cv.style.width=SW*s+'px';cv.style.height=SH*s+'px'}
 addEventListener('resize',fit);fit();
-const XBOX=location.hostname==='jogo.local';
+const XBOX=(location.hostname==='jogo.local'||location.protocol==='ms-appx-web:');
 const URLP=new URLSearchParams(location.search);
 
 // ============ Utilitários

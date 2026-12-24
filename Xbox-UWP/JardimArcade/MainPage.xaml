@@ -2,9 +2,12 @@
     x:Class="JardimArcade.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
     Background="Black">
-    <Grid>
-        <controls:WebView2 x:Name="Web" />
+    <Grid x:Name="Root">
+        <TextBlock x:Name="Status" Canvas.ZIndex="10"
+                   Text="A carregar o Jardim Arcade..."
+                   Foreground="#CFD8DF" FontSize="30" TextWrapping="Wrap"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   TextAlignment="Center" Margin="120" />
     </Grid>
 </Page>

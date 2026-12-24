@@ -6,13 +6,15 @@
 <title>Jardim Arcade</title>
 <style>
   html,body{margin:0;height:100%;background:#0b0f14;overflow:hidden}
-  canvas{position:absolute;inset:0;margin:auto;display:block}
+  canvas{position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;display:block}
 </style>
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 "use strict";
+try{if('gamepadInputEmulation' in navigator)navigator.gamepadInputEmulation='gamepad'}catch(e){}
+function rrp(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 // Menu do Jardim Arcade: escolhe o jogo com o comando (ou setas/Enter, ou toque)
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);cv.style.width=1920*s+'px';cv.style.height=1080*s+'px'}
@@ -34,8 +36,8 @@ function input(){const s={l:false,r:false,ok:false};for(const k of new Set([...k
 function open(i){if(leaving)return;sel=i;try{localStorage.setItem('arcade-sel',i)}catch(e){}leaving=1}
 function txt(s,x,y,size,col,al){g.font=`800 ${size}px "Segoe UI",system-ui,sans-serif`;g.textAlign=al||'center';g.lineJoin='round';g.lineWidth=size/5;g.strokeStyle='#0b0f14';g.strokeText(s,x,y);g.fillStyle=col||'#eef3f7';g.fillText(s,x,y)}
 function card(i,x,y,w,h){const on=i===sel,G=GAMES[i];g.save();g.translate(x+w/2,y+h/2);const s=on?1.04+Math.sin(t*.08)*.01:1;g.scale(s,s);g.translate(-w/2,-h/2);
-  g.fillStyle=on?'#1c2733':'#141c25';g.strokeStyle=on?G.col:'#2c3a46';g.lineWidth=on?8:3;g.beginPath();g.roundRect(0,0,w,h,28);g.fill();g.stroke();
-  g.save();g.beginPath();g.roundRect(20,20,w-40,h-220,18);g.clip();
+  g.fillStyle=on?'#1c2733':'#141c25';g.strokeStyle=on?G.col:'#2c3a46';g.lineWidth=on?8:3;rrp(g,0,0,w,h,28);g.fill();g.stroke();
+  g.save();rrp(g,20,20,w-40,h-220,18);g.clip();
   if(i===0){const gr=g.createLinearGradient(0,20,0,h-200);gr.addColorStop(0,'#7cc8f2');gr.addColorStop(1,'#ffe2c0');g.fillStyle=gr;g.fillRect(20,20,w-40,h-220);g.fillStyle='#857e76';g.fillRect(20,h-290,w-40,90);g.imageSmoothingEnabled=false;g.drawImage(GALO,w/2-90,h-452,180,180);for(let k=0;k<4;k++)g.drawImage(NATA,90+k*130,50+Math.sin(t*.06+k)*8,64,54)}
   else{g.fillStyle='#0b0f14';g.fillRect(20,20,w-40,h-220);for(let k=0;k<60;k++){g.fillStyle='rgba(220,235,255,.7)';g.fillRect((k*97)%(w-40)+20,((k*53+t*2*(1+k%3))%(h-220))+20,3,6)}g.save();g.translate(w/2,h-330);g.fillStyle='#6fd3ff';g.beginPath();g.moveTo(0,-76);g.lineTo(60,60);g.lineTo(0,32);g.lineTo(-60,60);g.closePath();g.fill();g.fillStyle='#ff8a3d';g.beginPath();g.moveTo(-20,44);g.lineTo(0,90+Math.random()*20);g.lineTo(20,44);g.fill();g.restore();g.fillStyle='#9c7b62';g.beginPath();g.arc(140,140,44,0,7);g.fill();g.beginPath();g.arc(w-150,220,30,0,7);g.fill()}
   g.restore();txt(G.name,w/2,h-120,58,on?G.col:'#eef3f7');txt(G.desc,w/2,h-60,30,'#8fa3b3');g.restore()}
