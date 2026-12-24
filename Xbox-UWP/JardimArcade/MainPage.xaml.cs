@@ -44,16 +44,11 @@ namespace JardimArcade
             }
         }
 
-        private async void OnLoaded(object sender, RoutedEventArgs e)
+        // Na Xbox o jogo corre bem no motor próprio da consola, por isso arranca logo com ele.
+        // O motor novo (WebView2) fica disponível em StartWebView2 para experiências futuras.
+        private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                await StartWebView2();
-            }
-            catch (Exception ex)
-            {
-                StartLegacy("O motor novo (WebView2) falhou no passo \"" + step + "\": " + ex.GetType().Name + " - " + ex.Message);
-            }
+            StartLegacy(null);
         }
 
         // Motor novo, baseado no Chromium.
@@ -113,14 +108,15 @@ namespace JardimArcade
                 if (web2 != null) { Root.Children.Remove(web2); web2 = null; }
             }
             catch { }
-            ShowMessage(why + "\nA usar o motor antigo da Xbox.", true, 20);
+            if (why != null) ShowMessage(why + "\nA usar o motor antigo da Xbox.", true, 20);
             try
             {
                 legacy = new WebView(WebViewExecutionMode.SeparateThread);
                 Root.Children.Insert(0, legacy);
                 legacy.NavigationCompleted += (s, a) =>
                 {
-                    if (!a.IsSuccess) ShowMessage("A página não abriu no motor antigo: " + a.WebErrorStatus, false);
+                    if (!a.IsSuccess) ShowMessage("A página não abriu: " + a.WebErrorStatus, false);
+                    else if (why == null) Status.Visibility = Visibility.Collapsed;
                 };
                 legacy.Navigate(new Uri("ms-appx-web:///Web/index.html"));
                 legacy.Focus(FocusState.Programmatic);
