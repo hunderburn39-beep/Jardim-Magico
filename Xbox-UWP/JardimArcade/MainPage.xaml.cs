@@ -61,10 +61,11 @@ namespace JardimArcade
 
         private async Task StartWebView2()
         {
-            step = "opções";
-            Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required");
             step = "criar o controlo";
             web2 = new Microsoft.UI.Xaml.Controls.WebView2();
+            // Guarda o motivo verdadeiro quando o Chromium não arranca.
+            Exception initError = null;
+            web2.CoreWebView2Initialized += (s, a) => { if (a.Exception != null) initError = a.Exception; };
             var loaded = new TaskCompletionSource<bool>();
             web2.Loaded += (s, a) => loaded.TrySetResult(true);
             Root.Children.Insert(0, web2);
@@ -76,7 +77,12 @@ namespace JardimArcade
             if (await Task.WhenAny(init, Task.Delay(15000)) != init)
                 throw new TimeoutException("não respondeu em 15 segundos");
             await init;
-            if (web2.CoreWebView2 == null) throw new InvalidOperationException("o Chromium não arrancou");
+            if (web2.CoreWebView2 == null)
+            {
+                if (initError != null)
+                    throw new InvalidOperationException("o Chromium não arrancou: " + initError.Message.Trim() + " (0x" + initError.HResult.ToString("X8") + ")");
+                throw new InvalidOperationException("o Chromium não arrancou (sem motivo indicado)");
+            }
             step = "ligar a pasta do jogo";
 
             // O jogo vem dentro do pacote, na pasta Web, servido como https://jogo.local/

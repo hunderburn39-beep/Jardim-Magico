@@ -6,8 +6,8 @@
     <Grid x:Name="Root">
         <TextBlock x:Name="Status" Canvas.ZIndex="10"
                    Text="A carregar o Jardim Arcade..."
-                   Foreground="#CFD8DF" FontSize="30" TextWrapping="Wrap"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   TextAlignment="Center" Margin="120" />
+                   Foreground="#CFD8DF" FontSize="22" TextWrapping="Wrap"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                   TextAlignment="Center" Margin="120,0,120,40" />
     </Grid>
 </Page>
