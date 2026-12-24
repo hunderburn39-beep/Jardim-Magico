@@ -32,13 +32,13 @@ namespace JardimArcade
             if (App.PendingError != null) ShowMessage(App.PendingError, false);
         }
 
-        private void ShowMessage(string msg, bool autoHide)
+        private void ShowMessage(string msg, bool autoHide, int seconds = 8)
         {
             Status.Text = "Jardim Arcade " + version + "\n" + msg;
             Status.Visibility = Visibility.Visible;
             if (autoHide)
             {
-                var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+                var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
                 t.Tick += (s, e) => { t.Stop(); Status.Visibility = Visibility.Collapsed; };
                 t.Start();
             }
@@ -52,21 +52,32 @@ namespace JardimArcade
             }
             catch (Exception ex)
             {
-                StartLegacy("O motor novo (WebView2) falhou: " + ex.Message);
+                StartLegacy("O motor novo (WebView2) falhou no passo \"" + step + "\": " + ex.GetType().Name + " - " + ex.Message);
             }
         }
 
         // Motor novo, baseado no Chromium.
+        private string step = "início";
+
         private async Task StartWebView2()
         {
+            step = "opções";
             Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required");
+            step = "criar o controlo";
             web2 = new Microsoft.UI.Xaml.Controls.WebView2();
+            var loaded = new TaskCompletionSource<bool>();
+            web2.Loaded += (s, a) => loaded.TrySetResult(true);
             Root.Children.Insert(0, web2);
+            step = "esperar pelo ecrã";
+            await Task.WhenAny(loaded.Task, Task.Delay(5000));
 
+            step = "iniciar o Chromium";
             var init = web2.EnsureCoreWebView2Async().AsTask();
             if (await Task.WhenAny(init, Task.Delay(15000)) != init)
                 throw new TimeoutException("não respondeu em 15 segundos");
             await init;
+            if (web2.CoreWebView2 == null) throw new InvalidOperationException("o Chromium não arrancou");
+            step = "ligar a pasta do jogo";
 
             // O jogo vem dentro do pacote, na pasta Web, servido como https://jogo.local/
             string folder = Path.Combine(Package.Current.InstalledLocation.Path, "Web");
@@ -96,7 +107,7 @@ namespace JardimArcade
                 if (web2 != null) { Root.Children.Remove(web2); web2 = null; }
             }
             catch { }
-            ShowMessage(why + "\nA usar o motor antigo da Xbox.", true);
+            ShowMessage(why + "\nA usar o motor antigo da Xbox.", true, 20);
             try
             {
                 legacy = new WebView(WebViewExecutionMode.SeparateThread);
