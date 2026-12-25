@@ -44,3 +44,13 @@ GALO À SOLTA
 
 ATUALIZAR
 Instala o msix novo da mesma forma. Se der erro, desinstala primeiro a app antiga no Device Portal.
+
+GALO À SOLTA 3D
+- No Jardim Arcade escolhe o cartão "Galo à Solta 3D".
+- 5 mundos livres: Ribeira do Porto, Socalcos do Douro, Planície Alentejana,
+  Telhados de Lisboa e a Ponte 25 de Abril (gaivota gigante).
+- Stick esquerdo: andar. Stick direito: rodar a câmara (clica-o para a pôr atrás).
+- A: saltar (segura no ar para bater as asas e planar). B: bicada.
+- Y ou LB: investida com as asas. X ou gatilhos: correr. Menu: pausa.
+- Em cada mundo há 3 azulejos de ouro escondidos (barcos, telhados, pranchas…).
+- No ecrã inicial do 3D, B volta ao Jardim Arcade.

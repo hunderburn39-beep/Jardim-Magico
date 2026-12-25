@@ -20,8 +20,9 @@ const cv=document.getElementById('c'),g=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);cv.style.width=1920*s+'px';cv.style.height=1080*s+'px'}
 addEventListener('resize',fit);fit();
 const GAMES=[
-  {name:'Galo à Solta',desc:'Plataformas · 5 níveis por Portugal',url:'galo/index.html',col:'#ffd34d'},
-  {name:'Chuva de Meteoros',desc:'Teste do comando · nave contra meteoros',url:'meteoros/index.html',col:'#6fd3ff'}
+  {name:'Galo à Solta',desc:'Plataformas 2D · 5 níveis',url:'galo/index.html',col:'#ffd34d'},
+  {name:'Galo à Solta 3D',desc:'Mundos 3D livres por Portugal',url:'galo3d/index.html',col:'#ff7a6a'},
+  {name:'Chuva de Meteoros',desc:'Teste do comando',url:'meteoros/index.html',col:'#6fd3ff'}
 ];
 let sel=0;try{sel=+(localStorage.getItem('arcade-sel')||0)%GAMES.length}catch(e){}
 const OUT='rgba(12,8,16,.78)';
@@ -116,13 +117,18 @@ function card(i,x,y,w,h){const on=i===sel,G=GAMES[i];g.save();g.translate(x+w/2,
   g.fillStyle=on?'#1c2733':'#141c25';g.strokeStyle=on?G.col:'#2c3a46';g.lineWidth=on?8:3;rrp(g,0,0,w,h,28);g.fill();g.stroke();
   g.save();rrp(g,20,20,w-40,h-220,18);g.clip();
   if(i===0){const gr=g.createLinearGradient(0,20,0,h-200);gr.addColorStop(0,'#7cc8f2');gr.addColorStop(1,'#ffe2c0');g.fillStyle=gr;g.fillRect(20,20,w-40,h-220);g.fillStyle='#857e76';g.fillRect(20,h-290,w-40,90);g.drawImage(GALO,w/2-110,h-480);for(let k=0;k<4;k++)g.drawImage(NATA,90+k*130,50+Math.sin(t*.06+k)*8,64,54)}
+  else if(i===1){const gr=g.createLinearGradient(0,20,0,h-200);gr.addColorStop(0,'#4a8ad8');gr.addColorStop(1,'#d4e4f0');g.fillStyle=gr;g.fillRect(20,20,w-40,h-220);const hy=h-340,cols=['#e8c060','#e8a8a0','#9cc0d8','#d88a4a','#efe9dc','#b8483a'];
+   for(let k=0;k<6;k++){const s2=k%2?1:-1,j=Math.floor(k/2),x0=w/2+s2*(70+j*70),x1=w/2+s2*(150+j*120);g.fillStyle=cols[k];g.beginPath();g.moveTo(x0,hy+10-j*10);g.lineTo(x1,hy+40-j*12);g.lineTo(x1,hy-190-j*60);g.lineTo(x0,hy-120-j*30);g.closePath();g.fill();g.fillStyle='rgba(30,40,60,.55)';for(let r=0;r<3;r++){const t2=.3,xa=x0+(x1-x0)*t2,ya=hy-100-j*25-r*35;g.fillRect(Math.min(xa,xa+s2*14),ya,14,20)}}
+   g.fillStyle='#8a8478';g.beginPath();g.moveTo(20,h-200);g.lineTo(w-20,h-200);g.lineTo(w/2+70,hy);g.lineTo(w/2-70,hy);g.closePath();g.fill();g.strokeStyle='rgba(40,36,30,.45)';g.lineWidth=2;
+   for(let k=-6;k<=6;k++){g.beginPath();g.moveTo(w/2+k*11,hy);g.lineTo(w/2+k*(w/12),h-200);g.stroke()}for(let k=1;k<8;k++){const yy=hy+(h-200-hy)*Math.pow(k/8,1.8);g.beginPath();g.moveTo(w/2-70-(k/8)*(w/2-90),yy);g.lineTo(w/2+70+(k/8)*(w/2-90),yy);g.stroke()}
+   g.drawImage(GALO,w/2-110,h-470);txt('3D',w-95,105,90,'#ff5a4a')}
   else{g.fillStyle='#0b0f14';g.fillRect(20,20,w-40,h-220);for(let k=0;k<60;k++){g.fillStyle='rgba(220,235,255,.7)';g.fillRect((k*97)%(w-40)+20,((k*53+t*2*(1+k%3))%(h-220))+20,3,6)}g.save();g.translate(w/2,h-330);g.fillStyle='#6fd3ff';g.beginPath();g.moveTo(0,-76);g.lineTo(60,60);g.lineTo(0,32);g.lineTo(-60,60);g.closePath();g.fill();g.fillStyle='#ff8a3d';g.beginPath();g.moveTo(-20,44);g.lineTo(0,90+Math.random()*20);g.lineTo(20,44);g.fill();g.restore();g.fillStyle='#9c7b62';g.beginPath();g.arc(140,140,44,0,7);g.fill();g.beginPath();g.arc(w-150,220,30,0,7);g.fill()}
   g.restore();txt(G.name,w/2,h-120,58,on?G.col:'#eef3f7');txt(G.desc,w/2,h-60,30,'#8fa3b3');g.restore()}
 function loop(){t++;const e=input();if(e.l)sel=(sel+GAMES.length-1)%GAMES.length;if(e.r)sel=(sel+1)%GAMES.length;if(e.ok)open(sel);
-  if(touchPos!==null){const i=touchPos<960?0:1;if(i===sel)open(i);else sel=i;touchPos=null}
+  if(touchPos!==null){const i=touchPos<640?0:touchPos<1280?1:2;if(i===sel)open(i);else sel=i;touchPos=null}
   g.fillStyle='#0b0f14';g.fillRect(0,0,1920,1080);const gr=g.createRadialGradient(960,300,50,960,300,1100);gr.addColorStop(0,'#1a2a20');gr.addColorStop(1,'#0b0f14');g.fillStyle=gr;g.fillRect(0,0,1920,1080);
   txt('JARDIM ARCADE',960,190,110,'#7be08a');txt('Escolhe um jogo',960,260,38,'#cfd8df');
-  card(0,250,330,660,620);card(1,1010,330,660,620);
+  card(0,70,330,560,620);card(1,680,330,560,620);card(2,1290,330,560,620);
   txt('Cruz ou stick para escolher  ·  A para jogar  ·  botão Xbox para sair',960,1030,30,'#8fa3b3');
   if(leaving){leaving++;g.fillStyle=`rgba(0,0,0,${Math.min(1,leaving/20)})`;g.fillRect(0,0,1920,1080);if(leaving===22){location.href=GAMES[sel].url;return}}
   requestAnimationFrame(loop)}
