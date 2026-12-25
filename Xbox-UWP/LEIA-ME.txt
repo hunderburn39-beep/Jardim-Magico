@@ -26,9 +26,14 @@ INSTALAR (no iPad, iPhone ou computador, na mesma rede da Xbox)
 GALO À SOLTA
 - Stick esquerdo ou cruz: andar
 - A: saltar. Segura A no ar para bater as asas e planar.
-- B: bicada. Os bichos assustam-se e fogem (o ouriço enrola-se e foge a rolar).
-  Tocar num bicho magoa o galo.
-- X, RB ou gatilhos: correr e saltar mais longe
+  Contra uma parede, carrega A outra vez para ressaltar.
+- B: bicada (também no ar: acertar num bicho dá um pulo extra).
+  Os bichos assustam-se e fogem. Tocar num bicho magoa o galo.
+- Y ou LB: investida com as asas (atravessa e assusta os bichos).
+- Baixo enquanto corres: deslizar.
+- X, RB ou gatilhos: correr. Correr muito tempo dá ainda mais velocidade.
+- Cuidado: pipas a rolar, um touro no Alentejo, vasos, pedras e telhas
+  a cair e gaivotas ao ataque. Encadear natas e bichos faz combos.
 - Menu: pausa (recomeçar, música, sair para o mapa)
 - As natas estão em bancas, mesas e pratos; o milho dá vida.
 - Os candeeiros acesos guardam o progresso. Cada nível acaba num sítio real
