@@ -25,11 +25,15 @@ INSTALAR (no iPad, iPhone ou computador, na mesma rede da Xbox)
 
 GALO À SOLTA
 - Stick esquerdo ou cruz: andar
-- A: saltar (segura para saltar mais alto)
+- A: saltar. Segura A no ar para bater as asas e planar.
+- B: bicada. Os bichos assustam-se e fogem (o ouriço enrola-se e foge a rolar).
+  Tocar num bicho magoa o galo.
 - X, RB ou gatilhos: correr e saltar mais longe
 - Menu: pausa (recomeçar, música, sair para o mapa)
-- Salta em cima dos caranguejos, gaivotas e pombos. Os ouriços picam: derruba-os
-  batendo no bloco por baixo deles.
+- As natas estão em bancas, mesas e pratos; o milho dá vida.
+- Os candeeiros acesos guardam o progresso. Cada nível acaba num sítio real
+  (pastelaria, quinta, monte alentejano, café).
+- Na gaivota gigante: quando ela ficar tonta no chão, dá-lhe bicadas.
 - Cada nível tem 3 azulejos de ouro escondidos.
 - O progresso fica guardado na Xbox.
 
