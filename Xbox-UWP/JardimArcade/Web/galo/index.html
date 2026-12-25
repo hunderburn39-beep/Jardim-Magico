@@ -587,7 +587,7 @@ function respawn(L){const p=L.p;Object.assign(p,{x:L.respawn.x,y:L.respawn.y,vx:
 function kill(L,e,flip){e.alive=false;if(flip){e.dying=true;e.vy=-3.5}else e.squish=24;burst(L,e.x+e.w/2,e.y+e.h/2,'#fff4d0',8);sfx('stomp')}
 function bump(L,tx,ty){const c=L.t[ty][tx];L.bumps[tx+','+ty]=8;
  if(c==='A'){L.t[ty][tx]='U';L.got++;sfx('nata');L.fx.push({k:'nata',x:tx*T+2,y:ty*T-8,vy:-3.5,life:26})}
- else if(c==='H'){L.t[ty][tx]='U';L.hearts.push({x:tx*T+3,y:ty*T,w:9,h:8,taken:false,rise:9});sfx('drop')}
+ else if(c==='H'){L.t[ty][tx]='U';L.hearts.push({x:tx*T+3,y:ty*T,w:9,h:8,taken:false,rise:9,fromBlock:true});sfx('drop')}
  else sfx('bump');
  for(const e of L.en)if(e.alive&&e.kind!=='g'&&e.kind!=='s'&&e.x+e.w>tx*T&&e.x<tx*T+T&&Math.abs(e.y+e.h-ty*T)<3)kill(L,e,true);
  for(const n of L.natas)if(!n.taken&&n.x+n.w>tx*T&&n.x<tx*T+T&&n.y+n.h>ty*T-16&&n.y<ty*T){n.taken=true;L.got++;sfx('nata')}}
@@ -645,7 +645,11 @@ function updEnemies(L){const p=L.p;
 function updPickups(L){const p=L.p;if(p.dead)return;
  for(const n of L.natas){if(n.fall){n.vy=Math.min((n.vy||0)+.2,4);n.y+=n.vy;if(n.y+n.h>=224){n.y=224-n.h;n.fall=false}}if(!n.taken&&hit(p,n)){n.taken=true;L.got++;sfx('nata');burst(L,n.x+6,n.y+5,'#ffe08a',6)}}
  for(const gd of L.golds)if(!gd.taken&&hit(p,gd)){gd.taken=true;sfx('gold');burst(L,gd.x+6,gd.y+6,'#fff0a0',16,2.5)}
- for(const hh of L.hearts){if(hh.rise>0){hh.y--;hh.rise--}if(!hh.taken&&hh.rise<=0&&hit(p,hh)){hh.taken=true;p.hp=Math.min(3,p.hp+1);sfx('heart')}}
+ for(const hh of L.hearts){if(hh.taken)continue;
+  if(hh.rise>0){hh.y--;hh.rise--;if(hh.rise===0&&hh.fromBlock){hh.vx=(p.x+p.w/2<hh.x+hh.w/2)?.8:-.8;hh.vy=0;hh.moving=true}}
+  else if(hh.moving){hh.vy=Math.min(hh.vy+.25,4);const d=Math.sign(hh.vx);if(moveX(L,hh,hh.vx))hh.vx=-d*.8;const r=moveY(L,hh,hh.vy);if(r&&r.d===1)hh.vy=0;
+   if(hh.y>L.h*T+10||tileAt(L,Math.floor((hh.x+4)/T),Math.floor((hh.y+4)/T))==='~'){hh.taken=true;continue}}
+  if(hh.rise<=0&&hit(p,hh)){hh.taken=true;p.hp=Math.min(3,p.hp+1);sfx('heart')}}
  for(const cp of L.cps)if(!cp.on&&p.x+p.w/2>=cp.x+4){cp.on=true;L.respawn={x:cp.x+3,y:cp.y+2};sfx('cp');burst(L,cp.x+8,cp.y,'#ffd34d',10)}
  const gl=L.goal;if(gl&&!L.cleared&&p.x+p.w>gl.x+4&&p.x<gl.x+12&&p.y+p.h>gl.y-36){L.cleared=true;L.clearT=0;stopMusic();sfx('goal');burst(L,gl.x+8,gl.y-30,'#ffd34d',24,3)}}
 
@@ -758,7 +762,7 @@ function renderWorld(){const L=LV,th=L.th,p=L.p,sx=shake?(Math.random()*4-2):0,s
  const bob=Math.sin(G.t*.08)*1.5;
  for(const n of L.natas)if(!n.taken)dI(SPR.nata,q(n.x-2-cx),q(n.y-2-cy+(n.fall?0:bob)));
  for(const gd of L.golds)if(!gd.taken){dI(SPR.gold,q(gd.x-cx),q(gd.y-cy+bob));const tw=(G.t%90)/90;if(tw<.3){ctx.globalAlpha=1-tw/.3;ell(ctx,gd.x-cx+9,gd.y-cy+2.5+bob,1.2,1.2,'#ffffff');ctx.globalAlpha=1}}
- for(const hh of L.hearts)if(!hh.taken)dI(SPR.heart,q(hh.x-cx),q(hh.y-cy+(hh.rise>0?0:bob)));
+ for(const hh of L.hearts)if(!hh.taken)dI(SPR.heart,q(hh.x-cx),q(hh.y-cy+(hh.rise>0||hh.moving?0:bob)));
  for(const f of L.fx)dI(SPR.nata,q(f.x-2-cx),q(f.y-2-cy));
  for(const e of L.en){if(!e.alive&&!e.dying&&!(e.squish>0))continue;const X=e.x-cx,Y=e.y-cy;if(X<-30||X>W+30)continue;
   if(e.kind==='s'){if(e.state==='wait'&&e.alive)continue;const si=SPR.s[Math.floor(G.t/3)%6],sw=si.width/si.u,sh=si.height/si.u;ctx.save();ctx.translate(q(X+e.w/2),q(Y+e.h/2));ctx.rotate(clamp((e.vy+7.6)/15.2,0,1)*Math.PI);ctx.drawImage(si,-sw/2,-sh/2,sw,sh);ctx.restore();continue}
