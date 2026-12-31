@@ -54,3 +54,6 @@ GALO À SOLTA 3D
 - Y ou LB: investida com as asas. X ou gatilhos: correr. Menu: pausa.
 - Em cada mundo há 3 azulejos de ouro escondidos (barcos, telhados, pranchas…).
 - No ecrã inicial do 3D, B volta ao Jardim Arcade.
+- Gráficos: casas com janelas, portas, varandas e portadas em 3D, vidros e rio
+  a refletir o céu, nuvens, árvores com folhas, relva e Sés com torres e rosáceas.
+- Se a Xbox abrandar, o jogo baixa sozinho as sombras e a resolução.
