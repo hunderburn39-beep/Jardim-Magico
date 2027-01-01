@@ -4036,6 +4036,7 @@ function buildFacades() {
       top: null
     });
     for (const [n, a, b] of faces) {
+      if (q.only && !q.only.some(o => o[0] === n[0] && o[1] === n[2])) continue;
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (L < 2.2) continue;
       const tx = (b[0] - a[0]) / L,
@@ -4994,7 +4995,8 @@ function builder(root) {
         fac,
         quoins: o.quoins !== undefined ? o.quoins : LV.th.quoins,
         shops: o.shops !== undefined ? o.shops : LV.th.shops,
-        ground: o.ground
+        ground: o.ground,
+        only: o.only
       });
       box(fx, y0, fz, Fx, y0 + h, Fz, {
         side: det ? FACMAP[fac][0] : fac,
@@ -5301,6 +5303,28 @@ function waterAt(x, z) {
   for (const w of W.water) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1) return w.y;
   return null;
 }
+function inBounds(x, z) {
+  const bs = LV.def.bounds;
+  if (!bs) return true;
+  for (const b of bs) if (x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]) return true;
+  return false;
+}
+function keepIn(o, px, pz) {
+  if (inBounds(o.x, o.z) || !inBounds(px, pz)) return;
+  if (inBounds(o.x, pz)) {
+    o.z = pz;
+    o.vz = 0;
+    return;
+  }
+  if (inBounds(px, o.z)) {
+    o.x = px;
+    o.vx = 0;
+    return;
+  }
+  o.x = px;
+  o.z = pz;
+  o.vx = o.vz = 0;
+}
 function updPlayer(dt) {
   const p = LV.p,
     H = IN.held;
@@ -5460,8 +5484,11 @@ function updPlayer(dt) {
   }
   if (p.peckT > 0) p.peckT -= dt;
   const wasOn = p.onG,
-    fv = p.vy;
+    fv = p.vy,
+    bx0 = p.x,
+    bz0 = p.z;
   moveBody(p, dt);
+  keepIn(p, bx0, bz0);
   if (p.onG && !wasOn && fv < -4) {
     p.land = 1;
     puff(p.x, p.y + .05, p.z, fv < -14 ? 8 : 4, '#d8ccb4', fv < -14 ? 3 : 1.6, .4, .5);
@@ -6706,6 +6733,31 @@ function decoHouses(B, x0, x1, z, y, depth, seed, facing) {
     x += w + (R() < .2 ? 1.5 : 0);
   }
 }
+function parapet(B, x0, z0, x1, z1, y, h) {
+  B.box(x0, y, z0, x1, y + (h || .9), z1, {
+    top: 'stoneL',
+    side: 'stoneL'
+  });
+}
+function fillHouses(B, x0, x1, z0, z1, y, h0, h1, seed) {
+  const R = rng(seed),
+    F = ['fY', 'fP', 'fB', 'fO', 'fW', 'fG', 'fA', 'fR'];
+  let x = x0;
+  while (x < x1 - .5) {
+    let w = 4 + R() * 4;
+    if (x1 - (x + w) < 3) w = x1 - x;
+    const h = h0 + R() * (h1 - h0),
+      f = F[R() * F.length | 0];
+    B.box(x, y, z0, x + w, y + h, z1, {
+      side: f,
+      top: 'stone',
+      vy0: y,
+      solid: false
+    });
+    B.gable(x - .2, z0 - .2, x + w + .2, z1 + .2, y + h, 1.2 + R() * .8, 'x', false);
+    x += w;
+  }
+}
 function decoHill(B, x0, z0, x1, z1, y, top, solid) {
   B.box(x0, -2, z0, x1, y, z1, {
     top: top || 'grass',
@@ -6786,8 +6838,9 @@ const LEVELS = [
     sunI: 2.25,
     hemi: [0xcfe2ff, 0x6a5642],
     hemiI: .8,
-    fog: [90, 380]
+    fog: [70, 300]
   },
+  bounds: [[-45.7, -79.7, 39.2, 21]],
   build(B) {
     const QY = 1.5,
       UY = 6.5,
@@ -6817,7 +6870,11 @@ const LEVELS = [
       decoHouses(B, -150 + k * 13, 120 - k * 9, z, y - .5, 9, 40 + k, -1);
     }
     // cais
-    B.ground(-46, -6, 36, 10, QY, 'cobble', 'stone', 6);
+    B.ground(-46, -6, 40, 10, QY, 'cobble', 'stone', 6);
+    B.box(39.4, QY, -6, 40.2, QY + 1, 10, {
+      top: 'stoneL',
+      side: 'stoneL'
+    });
     for (let x = -42; x <= 32; x += 7) propBollard(x, QY, 9.3);
     for (const x of [-38, -26, -6, 8, 24]) propLamp(x, QY, -4.4);
     const HQ = [[-46, -36, 10, 'fY'], [-36, -30, 12, 'fP'], [-30, -24, 9, 'fB'], [-24, -18, 13, 'fG'], [-18, -12, 10, 'fO'], [-8, -2, 11, 'fR'], [-2, 4, 6.7, 'fW', 1], [4, 12, 12, 'fA'], [16, 22, 10, 'fY'], [22, 36, 13, 'fP']];
@@ -6967,15 +7024,28 @@ const LEVELS = [
     B.house(36, -18, 46, -6, QY, 14, 'fB', {
       roof: 'z'
     });
-    B.box(36, UY, -28, 38, UY + 1, -18, {
+    B.box(36, UY, -28, 40.2, UY + 1, -18, {
       top: 'stoneL',
       side: 'stoneL'
     });
-    B.box(-220, -2, -130, 220, UY, -80, {
+    B.box(-160, -2, -130, 160, UY, -92, {
       top: 'cobble',
-      side: 'stone'
+      side: 'stone',
+      solid: false
     });
-    for (const [x0, z0, x1, z1] of [[-12, -80.4, 40, -80], [39.6, -80, 40, -40], [-12.4, -54, -12, -40]]) B.box(x0, TY, z0, x1, TY + .9, z1, {
+    for (const [x0, z0, x1, z1, h, f] of [[-60, -46, 'fB', 12], [-46, -34, 'fO', 11], [-34, -23, 'fG', 13], [-23, -12, 'fP', 12], [-12, 1, 'fY', 17], [1, 13, 'fR', 18], [13, 27, 'fW', 16], [27, 40, 'fA', 17], [40, 50, 'fB', 15]].map(a => [a[0], -92, a[1], -80, a[3], a[2]])) B.house(x0, z0, x1, z1, UY, h, f, {
+      roof: 'x',
+      only: [[0, 1]]
+    });
+    B.house(-60, -80, -46, -60, UY, 11, 'fR', {
+      roof: 'z',
+      only: [[1, 0]]
+    });
+    B.house(-60, -60, -46, -40, UY, 12, 'fW', {
+      roof: 'z',
+      only: [[1, 0]]
+    });
+    for (const [x0, z0, x1, z1] of [[39.6, -80, 40, -40], [-12.4, -54, -12, -40]]) B.box(x0, TY, z0, x1, TY + .9, z1, {
       top: 'stoneL',
       side: 'stoneL'
     });
@@ -7041,8 +7111,9 @@ const LEVELS = [
     sunI: 2.3,
     hemi: [0xd8e4ff, 0x6a5034],
     hemiI: .75,
-    fog: [90, 360]
+    fog: [70, 300]
   },
+  bounds: [[-57.6, -82.4, 57.6, 43.6]],
   build(B) {
     const RB = 1.5,
       T1 = 4.5,
@@ -7063,6 +7134,14 @@ const LEVELS = [
       }
     }
     decoHill(B, -260, -200, 300, -90, 24, 'grass');
+    B.box(-58, 13.5, -83.4, 58, 14.7, -82.6, {
+      top: 'schist',
+      side: 'schist'
+    });
+    {
+      const R3 = rng(57);
+      for (let x = -52; x <= 52; x += 9) propTree(x + R3() * 3, 13.5, -86.5 - R3() * 2, 1 + R3() * .3, R3() < .5 ? 'olive' : 'pine');
+    }
     // margem e socalcos de xisto
     B.ground(-58, 2, 58, 10, RB, 'dirt', 'schist', 3);
     B.ground(-58, -10, 58, 2, T1, 'grass', 'schist', 6);
@@ -7261,39 +7340,43 @@ const LEVELS = [
     sunI: 2.45,
     hemi: [0xdde8ff, 0x8a7044],
     hemiI: .8,
-    fog: [100, 420]
+    fog: [55, 230]
   },
+  bounds: [[-69.6, -103.6, 53.6, 27.6]],
   build(B) {
     const Y = 0;
-    B.ramp(-120, -150, 120, -110, -2, Y, 9, 'z', -1, 'dry', 'dirt');
-    B.box(-300, -2, -400, 300, 9, -150, {
+    // muro caiado à volta e campos lá fora (sem colisão)
+    for (const [x0, z0, x1, z1] of [[-70.2, -104.2, 54.2, -103.6], [-70.2, 27.6, 54.2, 28.2], [-70.2, -104.2, -69.6, 28.2], [53.6, -104.2, 54.2, 28.2]]) {
+      B.box(x0, Y, z0, x1, Y + 1.5, z1, {
+        top: 'white',
+        side: 'white'
+      });
+      B.box(x0 - .04, Y, z0 - .04, x1 + .04, Y + .35, z1 + .04, {
+        side: 'blue',
+        top: 'blue',
+        solid: false
+      });
+    }
+    B.box(-200, -3, -230, 200, Y - .06, 170, {
       top: 'dry',
-      side: 'dirt'
-    });
-    B.ramp(-120, 40, 120, 80, -2, Y, 7, 'z', 1, 'dry', 'dirt');
-    B.box(-300, -2, 80, 300, 7, 400, {
-      top: 'dry',
-      side: 'dirt'
-    });
-    B.ramp(-120, -110, -80, 40, -2, Y, 8, 'x', -1, 'dry', 'dirt');
-    B.box(-300, -2, -150, -120, 8, 80, {
-      top: 'dry',
-      side: 'dirt'
-    });
-    B.ramp(80, -110, 120, 40, -2, Y, 8, 'x', 1, 'dry', 'dirt');
-    B.box(120, -2, -150, 300, 8, 80, {
-      top: 'dry',
-      side: 'dirt'
+      side: 'dirt',
+      solid: false
     });
     {
       const R2 = rng(91);
-      for (let i = 0; i < 40; i++) {
-        const a = R2() * TAU,
-          r = 150 + R2() * 80;
-        const x = Math.cos(a) * r,
-          z = -35 + Math.sin(a) * r * .9;
-        const yy = x > 120 || x < -120 ? 8 : z < -150 ? 9 : z > 80 ? 7 : 8;
-        propTree(x, yy, z, 1.4 + R2() * .8, R2() < .6 ? 'sobro' : 'olive');
+      for (let i = 0; i < 18; i++) {
+        const sx = 24 + R2() * 14,
+          a = i / 18 * TAU + R2() * .2,
+          r = 112 + sx + R2() * 30,
+          sy = 5 + R2() * 7;
+        B.addGeom('dry', GS.sph, mtx(-8 + Math.cos(a) * r * 1.05, Y - sy * .35, -38 + Math.sin(a) * r, R2() * 3, sx, sy, sx * .8));
+      }
+      for (let i = 0; i < 34; i++) {
+        const a = R2() * TAU;
+        let x = -8 + Math.cos(a) * (70 + R2() * 35),
+          z = -38 + Math.sin(a) * (75 + R2() * 35);
+        if (x > -76 && x < 60 && z > -110 && z < 34) continue;
+        propTree(x, Y, z, 1.1 + R2() * .5, R2() < .6 ? 'sobro' : 'olive');
       }
     }
     B.ground(-80, -110, 80, -28, Y, 'dry', 'dirt', 2);
@@ -7323,10 +7406,10 @@ const LEVELS = [
       top: 'schist',
       side: 'schist'
     });
-    wall(-80, -6, -30, -5.4);
-    wall(30, -6, 80, -5.4);
-    wall(-80, -70, -36, -69.4);
-    wall(36, -70, 80, -69.4);
+    wall(-69.6, -6, -30, -5.4);
+    wall(30, -6, 53.6, -5.4);
+    wall(-69.6, -70, -36, -69.4);
+    wall(36, -70, 53.6, -69.4);
     // pastagem do touro com cerca
     const fence = (x0, z0, x1, z1) => {
       B.box(x0, Y, z0, x1, Y + 1.1, z1, {
@@ -7352,8 +7435,8 @@ const LEVELS = [
     // sobreiros, oliveiras, fardos
     const R = rng(17);
     for (let i = 0; i < 26; i++) {
-      const x = -74 + R() * 148,
-        z = -104 + R() * 136;
+      const x = -67 + R() * 118,
+        z = -101 + R() * 126;
       if (Math.abs(x) < 30 && z > -48 && z < -12) continue;
       if (x < -34 && x > -56 && z > -32 && z < -8) continue;
       if (Math.abs(x) < 6) continue;
@@ -7496,8 +7579,9 @@ const LEVELS = [
     sunI: 2.2,
     hemi: [0xd8d8ff, 0x6a4a3a],
     hemiI: .8,
-    fog: [90, 380]
+    fog: [70, 300]
   },
+  bounds: [[-59.6, -14, 59.6, 21.6], [-14, -42, 14, -2], [-29.7, -60, 29.7, -34], [-39.6, -109.6, 39.6, -60]],
   build(B) {
     const PY = 1,
       LY = 9,
@@ -7657,6 +7741,27 @@ const LEVELS = [
     B.gold(-8.6, LY + 10.9, -55.1, 'pole');
     // miradouro com o café
     B.ground(-40, -110, 40, -60, MY, 'calcada', 'stone', 16);
+    parapet(B, -40.4, -110.4, 40.4, -110, MY);
+    parapet(B, -40.4, -110, -40, -60.4, MY);
+    parapet(B, 40, -110, 40.4, -60.4, MY);
+    parapet(B, 30, -62, 30.4, -42, LY);
+    parapet(B, -30.4, -62, -30, -59, LY);
+    parapet(B, -30.4, -48, -30, -42, LY);
+    // casario à volta (cenário)
+    for (const s of [-1, 1]) {
+      const A = (a, b) => s > 0 ? [a, b] : [-b, -a];
+      let r = A(14.6, 26);
+      fillHouses(B, r[0], r[1], -14, -2, PY, 8, 13, 60 + s);
+      r = A(14.6, 62);
+      fillHouses(B, r[0], r[1], -24, -14, PY, 12, 19, 62 + s);
+      r = A(14.6, 62);
+      fillHouses(B, r[0], r[1], -34, -24, PY, 14, 21, 64 + s);
+      r = A(30.5, 62);
+      fillHouses(B, r[0], r[1], -62, -34, PY, 14, 22, 66 + s);
+      r = A(40.5, 72);
+      fillHouses(B, r[0], r[1], -112, -62, PY, 11, 17, 68 + s);
+    }
+    fillHouses(B, -72, 72, -124, -110.6, MY - 9, 8, 13, 70);
     for (const [x0, x1] of [[-40, -12.2], [-7.8, 22], [24.2, 40]]) B.box(x0, MY, -60.4, x1, MY + .9, -60, {
       top: 'stoneL',
       side: 'stoneL'
@@ -7746,8 +7851,9 @@ const LEVELS = [
     sunI: 2.4,
     hemi: [0xc8c0ff, 0x5a3a30],
     hemiI: .85,
-    fog: [120, 520]
+    fog: [100, 420]
   },
+  bounds: [[-11.4, -63, 11.4, 64]],
   build(B) {
     const D = 40;
     B.water(-500, -500, 500, 500, 0);
@@ -7818,6 +7924,11 @@ const LEVELS = [
       r: 1.8,
       locked: true
     };
+    for (const zb of [-63.7, 64.7]) {
+      B.solidBox(-12, D, zb - .3, 12, D + 1.3, zb + .3);
+      for (let k = 0; k < 12; k++) B.addGeom(k % 2 ? 'white2' : 'red', GS.box, mtx(-11 + k * 2, D + 1, zb, 0, 2, .36, .22));
+      for (const x of [-10, -4, 4, 10]) B.addGeom('iron', GS.box, mtx(x, D + .42, zb, 0, .14, .84, .14));
+    }
     B.start(0, D, -55, 0);
     B.lantern(-9, D, -58);
     for (let i = 0; i < 24; i++) {

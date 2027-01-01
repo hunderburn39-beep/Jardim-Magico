@@ -57,3 +57,5 @@ GALO À SOLTA 3D
 - Gráficos: casas com janelas, portas, varandas e portadas em 3D, vidros e rio
   a refletir o céu, nuvens, árvores com folhas, relva e Sés com torres e rosáceas.
 - Se a Xbox abrandar, o jogo baixa sozinho as sombras e a resolução.
+- Cada mundo tem limites: muros, casas e barreiras à volta; já não dá para fugir
+  para fora do mapa nem cair das pontas.
